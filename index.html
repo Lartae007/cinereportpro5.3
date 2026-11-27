@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Cine Report Pro</title>
@@ -15,7 +15,6 @@
             background-color: #0d0d0f; color: #e0e0e0; 
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
             overscroll-behavior: none !important;
-            touch-action: pan-x pan-y;
             overflow: hidden; margin: 0; padding: 0;
         }
         
@@ -41,6 +40,18 @@
         .sidus-card:active {
             border-color: #3b82f6;
             box-shadow: 0 0 12px rgba(59, 130, 246, 0.3);
+        }
+
+        /* พื้นที่ PDF Preview รองรับการใช้นิ้วถ่างซูม (Pinch-to-Zoom) และลากเลื่อนอิสระ */
+        #previewScrollArea {
+            overflow: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+            touch-action: pan-x pan-y pinch-zoom !important;
+            overscroll-behavior: contain;
+        }
+        #previewSheetContent {
+            touch-action: pan-x pan-y pinch-zoom !important;
+            user-select: text;
         }
 
         /* รูปแบบเอกสาร PDF มาตรฐานกองถ่าย (พื้นหลังขาว 100% แนวนอน) */
@@ -91,7 +102,7 @@
                     <p class="text-[10px] text-gray-500">Select or Create a Project to Start</p>
                 </div>
             </div>
-            <span class="text-[10px] bg-red-950 text-red-400 border border-red-800 px-2.5 py-0.5 rounded font-mono font-bold">v3.0</span>
+            <span class="text-[10px] bg-red-950 text-red-400 border border-red-800 px-2.5 py-0.5 rounded font-mono font-bold">v3.2</span>
         </div>
 
         <div class="bg-[#16161c] border border-gray-800 p-3 rounded-2xl mb-4 shrink-0 shadow-lg flex space-x-2">
@@ -146,7 +157,7 @@
         <main class="flex-1 relative w-full overflow-hidden">
             
             <!-- ===================================================================== -->
-            <!-- TAB 1: CAMERA SLATE & TAKE (เฉพาะส่วนของกล้องล้วนๆ) -->
+            <!-- TAB 1: CAMERA SLATE & TAKE -->
             <!-- ===================================================================== -->
             <div id="view-slate" class="absolute inset-0 flex flex-col p-3 gap-3 bg-[#0f0f11] overflow-y-auto scroll-custom">
                 
@@ -207,17 +218,35 @@
                     </div>
                 </div>
 
-                <!-- ติดดาว ★ และสถานะฝั่งกล้อง -->
+                <!-- ติดดาว 1-5 ดาว และสถานะฝั่งกล้อง -->
                 <div class="glass-panel p-3 flex flex-col gap-2.5 shrink-0">
                     <div class="flex justify-between items-center">
-                        <span class="text-[10px] text-gray-300 font-bold uppercase">1. ติดดาวเทคดี (กดซ้ำเพื่อยกเลิกดาว)</span>
-                        <span id="starStatusBadge" class="text-[10px] text-gray-500 font-mono">ยังไม่ติดดาว</span>
+                        <span class="text-[10px] text-gray-300 font-bold uppercase">1. ให้คะแนนดาวเทคนี้ (กดซ้ำเพื่อยกเลิกดาว)</span>
+                        <span id="starStatusBadge" class="text-[10px] text-gray-500 font-mono">0 ดาว</span>
                     </div>
                     
-                    <button type="button" id="btnCircledStar" onclick="toggleStar()" class="w-full py-2.5 rounded-xl border border-gray-700 bg-gray-800/80 text-gray-300 font-black text-sm flex items-center justify-center gap-2 transition-all btn-press">
-                        <i class="fa-solid fa-star text-base" id="starIcon"></i>
-                        <span id="starBtnText">CIRCLED TAKE (ติดดาวเทคนี้)</span>
-                    </button>
+                    <div class="grid grid-cols-5 gap-1.5" id="camStarSelectorGrid">
+                        <button type="button" onclick="setCamStarRating(1)" data-star="1" class="cam-star-btn py-2.5 rounded-xl border border-gray-700 bg-gray-800/80 text-gray-400 font-black text-xs flex flex-col items-center justify-center gap-0.5 btn-press">
+                            <span class="text-sm leading-none">★</span>
+                            <span class="text-[9px]">1 ดาว</span>
+                        </button>
+                        <button type="button" onclick="setCamStarRating(2)" data-star="2" class="cam-star-btn py-2.5 rounded-xl border border-gray-700 bg-gray-800/80 text-gray-400 font-black text-xs flex flex-col items-center justify-center gap-0.5 btn-press">
+                            <span class="text-sm leading-none">★★</span>
+                            <span class="text-[9px]">2 ดาว</span>
+                        </button>
+                        <button type="button" onclick="setCamStarRating(3)" data-star="3" class="cam-star-btn py-2.5 rounded-xl border border-gray-700 bg-gray-800/80 text-gray-400 font-black text-xs flex flex-col items-center justify-center gap-0.5 btn-press">
+                            <span class="text-sm leading-none">★★★</span>
+                            <span class="text-[9px]">3 ดาว</span>
+                        </button>
+                        <button type="button" onclick="setCamStarRating(4)" data-star="4" class="cam-star-btn py-2.5 rounded-xl border border-gray-700 bg-gray-800/80 text-gray-400 font-black text-xs flex flex-col items-center justify-center gap-0.5 btn-press">
+                            <span class="text-sm leading-none">★★★★</span>
+                            <span class="text-[9px]">4 ดาว</span>
+                        </button>
+                        <button type="button" onclick="setCamStarRating(5)" data-star="5" class="cam-star-btn py-2.5 rounded-xl border border-gray-700 bg-gray-800/80 text-gray-400 font-black text-xs flex flex-col items-center justify-center gap-0.5 btn-press">
+                            <span class="text-sm leading-none">★★★★★</span>
+                            <span class="text-[9px]">5 ดาว</span>
+                        </button>
+                    </div>
 
                     <div class="text-[10px] text-gray-400 font-bold uppercase pt-1 border-t border-gray-800/80">2. ระบุสาเหตุเทคเสียฝั่งภาพ/แสดง (ถ้ามี)</div>
                     <div class="grid grid-cols-4 gap-1.5">
@@ -238,7 +267,7 @@
                             <span class="text-[8px] text-gray-400">All</span>
                         </button>
                     </div>
-                    <input type="hidden" id="isCircledVal" value="false">
+                    <input type="hidden" id="camStarRatingVal" value="0">
                     <input type="hidden" id="issueStatusVal" value="-">
                 </div>
 
@@ -261,7 +290,7 @@
             </div>
 
             <!-- ===================================================================== -->
-            <!-- TAB 2: SOUND REPORT & LOGGER (ย้ายส่วน Sound ทั้งหมดมาไว้ที่นี่) -->
+            <!-- TAB 2: SOUND REPORT & LOGGER -->
             <!-- ===================================================================== -->
             <div id="view-sound" class="absolute inset-0 flex flex-col p-3 gap-3 bg-[#0f0f11] overflow-y-auto scroll-custom hidden">
                 
@@ -281,7 +310,7 @@
                     </div>
                 </div>
 
-                <!-- Sound Scene / Shot / Take (กด Sync กับกล้องหรือปรับแยกได้อิสระ) -->
+                <!-- Sound Scene / Shot / Take -->
                 <div class="glass-panel p-3 flex flex-col gap-2.5 shrink-0">
                     <div class="flex justify-between items-center border-b border-gray-800 pb-1.5">
                         <span class="text-[9px] text-purple-400 font-bold uppercase"><i class="fa-solid fa-wave-square mr-1"></i> Sound Slate</span>
@@ -364,13 +393,32 @@
                     </div>
                 </div>
 
-                <!-- Sound Star, NGS & Sound Note -->
+                <!-- Sound Star 1-5, NGS & Sound Note -->
                 <div class="glass-panel p-3 flex flex-col gap-2 shrink-0">
-                    <div class="grid grid-cols-3 gap-1.5">
-                        <button type="button" id="btnSndStar" onclick="toggleSndStar()" class="py-2 rounded-lg border border-gray-700 bg-gray-800 text-gray-300 font-bold text-[10px] flex items-center justify-center gap-1 btn-press">
-                            <i class="fa-solid fa-star" id="sndStarIcon"></i>
-                            <span id="sndStarText">ติดดาว ★</span>
+                    <div class="flex justify-between items-center">
+                        <span class="text-[9px] text-gray-400 font-bold uppercase">ให้คะแนนดาวเสียง (1-5 ดาว)</span>
+                        <span id="sndStarStatusBadge" class="text-[9px] text-gray-500 font-mono">0 ดาว</span>
+                    </div>
+
+                    <div class="grid grid-cols-5 gap-1.5" id="sndStarSelectorGrid">
+                        <button type="button" onclick="setSndStarRating(1)" data-star="1" class="snd-star-btn py-2 rounded-lg border border-gray-700 bg-gray-800 text-gray-400 font-bold text-[10px] flex flex-col items-center btn-press">
+                            <span>★</span><span class="text-[8px]">1</span>
                         </button>
+                        <button type="button" onclick="setSndStarRating(2)" data-star="2" class="snd-star-btn py-2 rounded-lg border border-gray-700 bg-gray-800 text-gray-400 font-bold text-[10px] flex flex-col items-center btn-press">
+                            <span>★★</span><span class="text-[8px]">2</span>
+                        </button>
+                        <button type="button" onclick="setSndStarRating(3)" data-star="3" class="snd-star-btn py-2 rounded-lg border border-gray-700 bg-gray-800 text-gray-400 font-bold text-[10px] flex flex-col items-center btn-press">
+                            <span>★★★</span><span class="text-[8px]">3</span>
+                        </button>
+                        <button type="button" onclick="setSndStarRating(4)" data-star="4" class="snd-star-btn py-2 rounded-lg border border-gray-700 bg-gray-800 text-gray-400 font-bold text-[10px] flex flex-col items-center btn-press">
+                            <span>★★★★</span><span class="text-[8px]">4</span>
+                        </button>
+                        <button type="button" onclick="setSndStarRating(5)" data-star="5" class="snd-star-btn py-2 rounded-lg border border-gray-700 bg-gray-800 text-gray-400 font-bold text-[10px] flex flex-col items-center btn-press">
+                            <span>★★★★★</span><span class="text-[8px]">5</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-1.5 pt-1">
                         <button type="button" onclick="toggleSndIssue('NGS', this)" class="snd-issue-btn py-2 bg-gray-800 rounded-lg border border-gray-700 text-purple-400 font-bold text-[10px] btn-press">
                             NGS (Soundเสีย)
                         </button>
@@ -378,7 +426,7 @@
                             NG (ไม่ใช้)
                         </button>
                     </div>
-                    <input type="hidden" id="isSndStarredVal" value="false">
+                    <input type="hidden" id="sndStarRatingVal" value="0">
                     <input type="hidden" id="sndIssueStatusVal" value="-">
 
                     <div class="flex space-x-1.5 overflow-x-auto py-0.5">
@@ -398,7 +446,7 @@
             </div>
 
             <!-- ===================================================================== -->
-            <!-- TAB 3: CAM SPECS & CREW (เฉพาะข้อมูลกล้องและกองถ่าย) -->
+            <!-- TAB 3: CAM SPECS & CREW -->
             <!-- ===================================================================== -->
             <div id="view-specs" class="absolute inset-0 flex flex-col p-3 gap-3 bg-[#0f0f11] overflow-y-auto scroll-custom hidden">
                 
@@ -506,7 +554,7 @@
             </div>
 
             <!-- ===================================================================== -->
-            <!-- TAB 4: WRAP REPORT (ตารางกระชับสบายตา + สลับดู Cam/Sound + PDF Preview) -->
+            <!-- TAB 4: WRAP REPORT -->
             <!-- ===================================================================== -->
             <div id="view-log" class="absolute inset-0 flex flex-col p-2.5 bg-[#0f0f11] hidden">
                 
@@ -520,7 +568,7 @@
                     </button>
                 </div>
 
-                <!-- ปุ่มเปิด PDF Preview (ซูมดูก่อนส่งออก) & ส่งออก CSV / ALE -->
+                <!-- ปุ่มเปิด PDF Preview & ส่งออก CSV / ALE -->
                 <div class="grid grid-cols-5 gap-1 mb-2 shrink-0">
                     <button onclick="openPDFPreview('master')" class="bg-red-950 text-red-200 border border-red-700 py-1.5 rounded text-[8px] font-bold btn-press flex flex-col items-center justify-center gap-0.5">
                         <i class="fa-solid fa-eye"></i> Cam PDF
@@ -539,15 +587,19 @@
                     </button>
                 </div>
 
-                <!-- ค้นหาซีนด่วนเวลาผู้กำกับถาม -->
+                <!-- ค้นหาซีนด่วน + ปุ่มเรียงลำดับ 1-51 / 51-1 (มีผลกับ PDF & Export) -->
                 <div class="bg-[#16161c] border border-gray-800 rounded-xl p-2 mb-2 shrink-0 space-y-1.5">
                     <div class="flex items-center gap-1.5">
                         <div class="relative flex-1">
                             <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-gray-500 text-[10px]"></i>
-                            <input type="text" id="wrapSearchInput" oninput="renderLogs()" placeholder="ค้นหาซีน, ช็อต, เลขคลิป หรือโน้ต..." class="w-full bg-black border border-gray-700 rounded-lg pl-7 pr-2 py-1 text-[10px] text-white">
+                            <input type="text" id="wrapSearchInput" oninput="renderLogs()" placeholder="ค้นหาซีน, ช็อต, คลิป..." class="w-full bg-black border border-gray-700 rounded-lg pl-7 pr-2 py-1 text-[10px] text-white">
                         </div>
-                        <button type="button" id="btnFilterStarOnly" onclick="toggleStarFilter()" class="px-2.5 py-1 rounded-lg border border-gray-700 bg-gray-800 text-gray-300 text-[9px] font-bold btn-press shrink-0">
-                            <i class="fa-solid fa-star text-yellow-400 mr-1"></i> เฉพาะดาว
+                        <button type="button" id="btnSortOrder" onclick="toggleSortOrder()" class="px-2 py-1 rounded-lg border border-blue-700/80 bg-blue-950/60 text-blue-300 text-[9px] font-bold btn-press shrink-0 flex items-center gap-1" title="สลับลำดับการแสดงผลและส่งออก PDF">
+                            <i class="fa-solid fa-arrow-down-9-1" id="sortOrderIcon"></i>
+                            <span id="sortOrderText">ล่าสุด → 1</span>
+                        </button>
+                        <button type="button" id="btnFilterStarOnly" onclick="toggleStarFilter()" class="px-2 py-1 rounded-lg border border-gray-700 bg-gray-800 text-gray-300 text-[9px] font-bold btn-press shrink-0">
+                            <i class="fa-solid fa-star text-yellow-400"></i> 1-5★
                         </button>
                     </div>
                     <div class="flex items-center space-x-1 overflow-x-auto pb-0.5" id="quickScenePillsContainer"></div>
@@ -562,12 +614,10 @@
                     <div id="sceneSummaryList" class="space-y-1 text-[9px] text-gray-300"></div>
                 </div>
 
-                <!-- ตารางแสดงผลแบบกระชับสบายตา (ซ่อนสเปกย่อยไว้เบื้องหลัง แล้วดึงออกตอนสร้าง PDF) -->
+                <!-- ตารางแสดงผลแบบกระชับสบายตา -->
                 <div id="logTableContainer" class="flex-1 overflow-auto scroll-custom border border-gray-800 rounded-lg bg-black relative">
                     <table class="w-full text-left text-xs whitespace-nowrap" id="logTable">
-                        <thead class="bg-[#16161a] text-gray-400 border-b border-gray-800 sticky top-0 z-10" id="logTableHead">
-                            <!-- หัวตารางเปลี่ยนอัตโนมัติตาม Camera / Sound -->
-                        </thead>
+                        <thead class="bg-[#16161a] text-gray-400 border-b border-gray-800 sticky top-0 z-10" id="logTableHead"></thead>
                         <tbody id="logBody" class="divide-y divide-gray-800/50 text-gray-300"></tbody>
                     </table>
                     <div id="emptyLogMsg" class="text-center text-gray-600 py-8 italic hidden">ไม่พบข้อมูลตามเงื่อนไขที่ค้นหา</div>
@@ -577,44 +627,43 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- PDF PREVIEW & ZOOM MODAL (ตรวจสอบและซูมดู Report ก่อนส่งออก PDF) -->
+    <!-- PDF PREVIEW & ZOOM MODAL (ตรงหน้ากระดาษจริง + ใช้นิ้วถ่างซูมและเลื่อนได้) -->
     <!-- ===================================================================== -->
     <div id="pdfPreviewModal" class="fixed inset-0 bg-black/95 z-50 hidden flex flex-col">
-        <!-- แถบควบคุมการซูมและสั่งพิมพ์ PDF -->
         <div class="bg-[#16161c] border-b border-gray-800 px-3 py-2.5 flex items-center justify-between shrink-0">
             <div class="flex items-center space-x-2">
                 <button onclick="closePDFPreview()" class="px-2.5 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded-lg text-[10px] font-bold border border-gray-700 btn-press">
                     <i class="fa-solid fa-xmark mr-1"></i> ปิด
                 </button>
-                <span class="text-[11px] font-black text-white hidden sm:inline" id="previewModalTitle">PDF PREVIEW</span>
+                <span class="text-[10px] font-bold text-gray-400 hidden sm:inline" id="previewModalTitle">PDF PREVIEW (A4 Landscape)</span>
             </div>
 
-            <!-- ปุ่มซูมเข้า / ซูมออก / 100% -->
             <div class="flex items-center space-x-1 bg-black px-2 py-1 rounded-lg border border-gray-700">
                 <button onclick="adjustPreviewZoom(-0.15)" class="w-7 h-7 bg-gray-800 hover:bg-gray-700 rounded text-white font-bold btn-press" title="ซูมออก">
                     <i class="fa-solid fa-magnifying-glass-minus text-[10px]"></i>
                 </button>
-                <span id="previewZoomLevel" class="text-[10px] font-mono font-bold text-yellow-400 px-2">100%</span>
+                <span id="previewZoomLevel" class="text-[10px] font-mono font-bold text-yellow-400 px-2">Fit</span>
                 <button onclick="adjustPreviewZoom(0.15)" class="w-7 h-7 bg-gray-800 hover:bg-gray-700 rounded text-white font-bold btn-press" title="ซูมเข้า">
                     <i class="fa-solid fa-magnifying-glass-plus text-[10px]"></i>
                 </button>
-                <button onclick="resetPreviewZoom()" class="px-2 h-7 bg-gray-800 hover:bg-gray-700 rounded text-[9px] text-gray-300 font-bold btn-press ml-1">
+                <button onclick="resetPreviewZoom()" class="px-2 h-7 bg-blue-900/70 hover:bg-blue-800 border border-blue-600 rounded text-[9px] text-blue-200 font-bold btn-press ml-1">
                     Fit
                 </button>
             </div>
 
-            <!-- ปุ่มส่งออก PDF จริง -->
             <button onclick="triggerPrintFromPreview()" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white rounded-lg text-[10px] font-black shadow-lg border border-red-400 btn-press flex items-center gap-1.5">
                 <i class="fa-solid fa-print"></i> ส่งออก PDF
             </button>
         </div>
 
-        <!-- พื้นที่แสดงหน้ากระดาษตัวอย่าง (เลื่อนดูได้ทั้งแนวตั้งและแนวนอน) -->
-        <div class="flex-1 overflow-auto bg-[#26262e] p-4 flex justify-center items-start" id="previewScrollArea">
-            <div id="previewSheetWrapper" style="transform-origin: top left; transition: transform 0.15s ease;">
-                <div id="previewSheetContent" class="bg-white text-black shadow-2xl rounded-sm" style="width: 1020px; min-height: 680px; padding: 18px;">
-                    <!-- เนื้อหา Report สีขาวจะถูกใส่ที่นี่ -->
-                </div>
+        <div class="bg-[#111115] text-[9px] text-gray-400 text-center py-1 border-b border-gray-800/80 shrink-0">
+            <i class="fa-solid fa-hand-pointer text-blue-400 mr-1"></i> ใช้นิ้วถ่างซูม (Pinch) หรือลากเลื่อนดูหน้ากระดาษ A4 ได้อิสระ • กด <b>Fit</b> เพื่อปรับให้พอดีจอ
+        </div>
+
+        <!-- พื้นที่จำลองกระดาษ A4 แนวนอน (1122px x 794px) -->
+        <div class="flex-1 bg-[#26262e] p-3" id="previewScrollArea">
+            <div id="previewSheetWrapper" style="margin: 0 auto; width: fit-content;">
+                <div id="previewSheetContent" class="bg-white text-black shadow-2xl border border-gray-400" style="width: 1122px; min-height: 794px; padding: 24px; box-sizing: border-box;"></div>
             </div>
         </div>
     </div>
@@ -690,10 +739,11 @@
 
         let logsData = [];
         let soundLogsData = [];
-        let wrapReportMode = 'camera'; // 'camera' | 'sound'
+        let wrapReportMode = 'camera';
+        let wrapSortOrder = 'desc'; // 'desc' = มากไปน้อย (51 -> 1), 'asc' = น้อยไปมาก (1 -> 51)
         let selectedSceneFilter = 'ALL';
         let filterStarOnly = false;
-        let modalTarget = 'cam'; // 'cam' | 'snd'
+        let modalTarget = 'cam';
         let previewZoom = 1.0;
 
         const stateFields = [
@@ -705,6 +755,22 @@
 
         function saveAppData() { setSafeItem('cine_app_data', JSON.stringify(appData)); }
         function getCurrentProject() { return appData.projects.find(p => p.id === appData.currentProjectId) || appData.projects[0]; }
+
+        function getStarRating(log) {
+            if (typeof log.starRating === 'number') return Math.max(0, Math.min(5, log.starRating));
+            return log.isStarred ? 1 : 0;
+        }
+
+        // คืนค่ารายการตามลำดับที่เลือกไว้ ('asc' = 1 -> 51, 'desc' = 51 -> 1) พร้อมเลขลำดับจริง (seqNum) และ index เดิม (origIdx)
+        function getOrderedEntries(rawList) {
+            const total = rawList.length;
+            const mapped = rawList.map((item, idx) => ({
+                item,
+                origIdx: idx,
+                seqNum: total - idx
+            }));
+            return wrapSortOrder === 'asc' ? mapped.reverse() : mapped;
+        }
 
         window.onload = () => { openProjectLauncher(); };
 
@@ -795,9 +861,14 @@
             soundLogsData = project.soundLogs;
 
             logsData.forEach(l => {
-                if (l.isStarred === undefined) {
-                    l.isStarred = (l.status === 'Circled Take');
+                if (l.starRating === undefined) {
+                    l.starRating = (l.isStarred || l.status === 'Circled Take') ? 1 : 0;
                     if (l.status === 'Circled Take') l.status = '-';
+                }
+            });
+            soundLogsData.forEach(l => {
+                if (l.starRating === undefined) {
+                    l.starRating = l.isStarred ? 1 : 0;
                 }
             });
 
@@ -824,6 +895,7 @@
             }
             updateQuickHeader();
             generateLensButtons();
+            updateSortButtonUI();
             renderLogs();
         }
 
@@ -949,7 +1021,6 @@
             saveState();
         }
 
-        // ฟังก์ชันควบคุม Sound Slate
         function syncSoundSlateFromCam() {
             document.getElementById('sndPrefixBtn').innerText = document.getElementById('prefixBtn').innerText;
             document.getElementById('sndSceneVal').value = document.getElementById('sceneVal').value;
@@ -992,23 +1063,28 @@
             saveState();
         }
 
-        function toggleSndStar() {
-            const input = document.getElementById('isSndStarredVal');
-            const btn = document.getElementById('btnSndStar');
-            const icon = document.getElementById('sndStarIcon');
-            const text = document.getElementById('sndStarText');
-            const isStarred = input.value === 'true';
+        function setSndStarRating(rating) {
+            const input = document.getElementById('sndStarRatingVal');
+            const badge = document.getElementById('sndStarStatusBadge');
+            const current = parseInt(input.value, 10) || 0;
+            const nextVal = (current === rating) ? 0 : rating;
+            input.value = nextVal;
 
-            if (isStarred) {
-                input.value = 'false';
-                btn.className = "py-2 rounded-lg border border-gray-700 bg-gray-800 text-gray-300 font-bold text-[10px] flex items-center justify-center gap-1 btn-press";
-                icon.className = "fa-solid fa-star text-gray-500";
-                text.innerText = "ติดดาว ★";
+            document.querySelectorAll('.snd-star-btn').forEach(btn => {
+                const btnStar = parseInt(btn.getAttribute('data-star'), 10);
+                if (nextVal > 0 && btnStar === nextVal) {
+                    btn.className = "snd-star-btn py-2 rounded-lg border-2 border-yellow-400 bg-yellow-950/70 text-yellow-300 font-black text-[10px] flex flex-col items-center shadow-md btn-press";
+                } else {
+                    btn.className = "snd-star-btn py-2 rounded-lg border border-gray-700 bg-gray-800 text-gray-400 font-bold text-[10px] flex flex-col items-center btn-press";
+                }
+            });
+
+            if (nextVal > 0) {
+                badge.innerText = `${'★'.repeat(nextVal)} (${nextVal} ดาว)`;
+                badge.className = "text-[9px] text-yellow-400 font-mono font-bold";
             } else {
-                input.value = 'true';
-                btn.className = "py-2 rounded-lg border-2 border-yellow-400 bg-yellow-950/60 text-yellow-300 font-bold text-[10px] flex items-center justify-center gap-1 btn-press";
-                icon.className = "fa-solid fa-star text-yellow-400";
-                text.innerText = "★ ติดดาวแล้ว";
+                badge.innerText = "0 ดาว";
+                badge.className = "text-[9px] text-gray-500 font-mono";
             }
         }
 
@@ -1030,29 +1106,28 @@
             i.value = i.value.trim() === '' ? f : i.value + ', ' + f;
         }
 
-        // ฟังก์ชันดาว & สถานะฝั่งกล้อง
-        function toggleStar() {
-            const input = document.getElementById('isCircledVal');
-            const btn = document.getElementById('btnCircledStar');
-            const icon = document.getElementById('starIcon');
-            const text = document.getElementById('starBtnText');
+        function setCamStarRating(rating) {
+            const input = document.getElementById('camStarRatingVal');
             const badge = document.getElementById('starStatusBadge');
+            const current = parseInt(input.value, 10) || 0;
+            const nextVal = (current === rating) ? 0 : rating;
+            input.value = nextVal;
 
-            const isStarred = input.value === 'true';
-            if (isStarred) {
-                input.value = 'false';
-                btn.className = "w-full py-2.5 rounded-xl border border-gray-700 bg-gray-800/80 text-gray-300 font-black text-sm flex items-center justify-center gap-2 transition-all btn-press";
-                icon.className = "fa-solid fa-star text-base text-gray-500";
-                text.innerText = "CIRCLED TAKE (ติดดาวเทคนี้)";
-                badge.innerText = "ยังไม่ติดดาว";
-                badge.className = "text-[10px] text-gray-500 font-mono";
-            } else {
-                input.value = 'true';
-                btn.className = "w-full py-2.5 rounded-xl border-2 border-yellow-400 bg-yellow-950/60 text-yellow-300 font-black text-sm flex items-center justify-center gap-2 shadow-lg transition-all btn-press";
-                icon.className = "fa-solid fa-star text-base text-yellow-400";
-                text.innerText = "★ CIRCLED TAKE (ติดดาวแล้ว - กดซ้ำเพื่อยกเลิก)";
-                badge.innerText = "★ ติดดาวแล้ว";
+            document.querySelectorAll('.cam-star-btn').forEach(btn => {
+                const btnStar = parseInt(btn.getAttribute('data-star'), 10);
+                if (nextVal > 0 && btnStar === nextVal) {
+                    btn.className = "cam-star-btn py-2.5 rounded-xl border-2 border-yellow-400 bg-yellow-950/70 text-yellow-300 font-black text-xs flex flex-col items-center justify-center gap-0.5 shadow-lg btn-press";
+                } else {
+                    btn.className = "cam-star-btn py-2.5 rounded-xl border border-gray-700 bg-gray-800/80 text-gray-400 font-black text-xs flex flex-col items-center justify-center gap-0.5 btn-press";
+                }
+            });
+
+            if (nextVal > 0) {
+                badge.innerText = `${'★'.repeat(nextVal)} (${nextVal} ดาว)`;
                 badge.className = "text-[10px] text-yellow-400 font-mono font-bold";
+            } else {
+                badge.innerText = "0 ดาว";
+                badge.className = "text-[10px] text-gray-500 font-mono";
             }
         }
 
@@ -1142,18 +1217,18 @@
             closeShotModal();
         }
 
-        // บันทึกเทคฝั่งกล้อง (ฝังข้อมูล T-Stop/F-Stop, ISO, FPS, WB, ND ไว้ใน Object)
         function logTake() {
             const prefix = document.getElementById('prefixBtn').innerText;
+            const stars = parseInt(document.getElementById('camStarRatingVal').value, 10) || 0;
             const logEntry = {
                 scene: (prefix !== '-' ? prefix + ' ' : '') + document.getElementById('sceneVal').value,
                 shot: document.getElementById('shotVal').value,
                 take: document.getElementById('takeVal').value,
-                isStarred: document.getElementById('isCircledVal').value === 'true',
+                starRating: stars,
+                isStarred: stars > 0,
                 status: document.getElementById('issueStatusVal').value || '-',
                 camRoll: document.getElementById('camRoll').value || 'A001',
                 camClip: document.getElementById('camClip').value || 'C001',
-                // สเปกกล้องที่ฝังไว้เพื่อดึงตอนออก PDF
                 camType: document.getElementById('camType').value || '-',
                 multiCamMode: document.getElementById('multiCamMode').value || 'Single Cam',
                 camID: document.getElementById('camID').value || 'A-Cam',
@@ -1174,7 +1249,7 @@
             saveAppData();
             
             document.getElementById('takeNote').value = '';
-            if (document.getElementById('isCircledVal').value === 'true') toggleStar();
+            if (stars > 0) setCamStarRating(stars);
             document.getElementById('issueStatusVal').value = '-';
             document.querySelectorAll('.issue-btn').forEach(b => b.classList.remove('ring-2', 'ring-white', 'bg-gray-700'));
             
@@ -1183,14 +1258,15 @@
             updateCamClip(1);
         }
 
-        // บันทึกเทคฝั่งเสียงแยกต่างหาก (Sound Report)
         function logSoundTake() {
             const prefix = document.getElementById('sndPrefixBtn').innerText;
+            const stars = parseInt(document.getElementById('sndStarRatingVal').value, 10) || 0;
             const sndEntry = {
                 scene: (prefix !== '-' ? prefix + ' ' : '') + document.getElementById('sndSceneVal').value,
                 shot: document.getElementById('sndShotVal').value,
                 take: document.getElementById('sndTakeVal').value,
-                isStarred: document.getElementById('isSndStarredVal').value === 'true',
+                starRating: stars,
+                isStarred: stars > 0,
                 status: document.getElementById('sndIssueStatusVal').value || '-',
                 soundRoll: document.getElementById('soundRoll').value || 'SR001',
                 soundClip: document.getElementById('soundClip').value || 'S001',
@@ -1208,7 +1284,7 @@
             saveAppData();
 
             document.getElementById('sndTakeNote').value = '';
-            if (document.getElementById('isSndStarredVal').value === 'true') toggleSndStar();
+            if (stars > 0) setSndStarRating(stars);
             document.getElementById('sndIssueStatusVal').value = '-';
             document.querySelectorAll('.snd-issue-btn').forEach(b => b.classList.remove('ring-2', 'ring-white', 'bg-gray-700'));
 
@@ -1218,8 +1294,29 @@
         }
 
         // =========================================================================
-        // 🔎 WRAP REPORT (ตารางกระชับสบายตา ไม่มีช่อง Status แตะแก้ไข)
+        // 🔎 WRAP REPORT & SORT ORDER (1-51 / 51-1)
         // =========================================================================
+
+        function updateSortButtonUI() {
+            const icon = document.getElementById('sortOrderIcon');
+            const text = document.getElementById('sortOrderText');
+            const activeList = wrapReportMode === 'sound' ? soundLogsData : logsData;
+            const maxNum = activeList.length > 0 ? activeList.length : 1;
+
+            if (wrapSortOrder === 'asc') {
+                icon.className = "fa-solid fa-arrow-up-1-9";
+                text.innerText = activeList.length > 1 ? `1 → ${maxNum}` : `น้อย → มาก`;
+            } else {
+                icon.className = "fa-solid fa-arrow-down-9-1";
+                text.innerText = activeList.length > 1 ? `${maxNum} → 1` : `มาก → น้อย`;
+            }
+        }
+
+        function toggleSortOrder() {
+            wrapSortOrder = (wrapSortOrder === 'desc') ? 'asc' : 'desc';
+            updateSortButtonUI();
+            renderLogs();
+        }
 
         function setWrapReportMode(mode) {
             wrapReportMode = mode;
@@ -1234,6 +1331,7 @@
                 btnCam.className = "py-1.5 rounded-lg text-[10px] font-black text-gray-400 hover:text-white btn-press";
                 btnSnd.className = "py-1.5 rounded-lg text-[10px] font-black bg-purple-600 text-white btn-press";
             }
+            updateSortButtonUI();
             renderLogs();
         }
 
@@ -1243,29 +1341,32 @@
             filterStarOnly = !filterStarOnly;
             const btn = document.getElementById('btnFilterStarOnly');
             btn.className = filterStarOnly 
-                ? "px-2.5 py-1 rounded-lg border border-yellow-400 bg-yellow-950/60 text-yellow-300 text-[9px] font-bold btn-press shrink-0"
-                : "px-2.5 py-1 rounded-lg border border-gray-700 bg-gray-800 text-gray-300 text-[9px] font-bold btn-press shrink-0";
+                ? "px-2 py-1 rounded-lg border border-yellow-400 bg-yellow-950/60 text-yellow-300 text-[9px] font-bold btn-press shrink-0"
+                : "px-2 py-1 rounded-lg border border-gray-700 bg-gray-800 text-gray-300 text-[9px] font-bold btn-press shrink-0";
             renderLogs();
         }
 
-        function toggleActiveLogStar(index) {
+        function cycleActiveLogStar(origIndex) {
             const list = wrapReportMode === 'sound' ? soundLogsData : logsData;
-            list[index].isStarred = !list[index].isStarred;
+            const current = getStarRating(list[origIndex]);
+            const next = (current + 1) % 6;
+            list[origIndex].starRating = next;
+            list[origIndex].isStarred = next > 0;
             saveAppData();
             renderLogs();
         }
 
-        function updateActiveLogField(index, field, value) {
+        function updateActiveLogField(origIndex, field, value) {
             const list = wrapReportMode === 'sound' ? soundLogsData : logsData;
-            list[index][field] = value;
+            list[origIndex][field] = value;
             saveAppData();
             renderSceneSummaryOnly();
         }
 
-        function deleteActiveLog(index) {
+        function deleteActiveLog(origIndex) {
             if (!confirm("ลบรายการนี้?")) return;
             const list = wrapReportMode === 'sound' ? soundLogsData : logsData;
-            list.splice(index, 1);
+            list.splice(origIndex, 1);
             saveAppData();
             renderLogs();
         }
@@ -1276,12 +1377,13 @@
 
             chronologicalLogs.forEach(log => {
                 const sc = log.scene || 'Unknown Scene';
+                const stars = getStarRating(log);
                 if (!summaryMap[sc]) {
                     summaryMap[sc] = { scene: sc, count: 0, circledCount: 0, clips: [] };
                 }
                 summaryMap[sc].count += 1;
-                if (log.isStarred) summaryMap[sc].circledCount += 1;
-                const starMark = log.isStarred ? '★' : '';
+                if (stars > 0) summaryMap[sc].circledCount += 1;
+                const starMark = stars > 0 ? '★'.repeat(stars) : '';
                 const clipCode = isSound ? `${log.soundRoll || ''}_${log.soundClip || 'S001'}` : `${log.camRoll || ''}_${log.camClip || 'C001'}`;
                 summaryMap[sc].clips.push(`${clipCode} (${log.shot}-T${log.take}${starMark})`);
             });
@@ -1331,15 +1433,15 @@
             document.getElementById('camLogCount').innerText = logsData.length;
             document.getElementById('sndLogCount').innerText = soundLogsData.length;
             document.getElementById('logCountBadge').innerText = logsData.length + soundLogsData.length;
+            updateSortButtonUI();
 
             const isSound = wrapReportMode === 'sound';
             const activeList = isSound ? soundLogsData : logsData;
 
-            // หัวตารางแบบกระชับสบายตา (ไม่มีคอลัมน์ Status แตะแก้ไข และไม่รกสเปกย่อย)
             thead.innerHTML = isSound
                 ? `<tr>
                     <th class="p-1.5 w-7 bg-[#16161a]">#</th>
-                    <th class="p-1.5 text-center bg-[#16161a]">★</th>
+                    <th class="p-1.5 text-center bg-[#16161a]">★ (1-5)</th>
                     <th class="p-1.5 bg-[#16161a]">Scene</th>
                     <th class="p-1.5 bg-[#16161a]">Shot</th>
                     <th class="p-1.5 text-center bg-[#16161a]">Take</th>
@@ -1350,7 +1452,7 @@
                 </tr>`
                 : `<tr>
                     <th class="p-1.5 w-7 bg-[#16161a]">#</th>
-                    <th class="p-1.5 text-center bg-[#16161a]">★</th>
+                    <th class="p-1.5 text-center bg-[#16161a]">★ (1-5)</th>
                     <th class="p-1.5 bg-[#16161a]">Scene</th>
                     <th class="p-1.5 bg-[#16161a]">Shot</th>
                     <th class="p-1.5 text-center bg-[#16161a]">Take</th>
@@ -1359,7 +1461,6 @@
                     <th class="p-1.5 text-center w-8 bg-[#16161a]">Del</th>
                 </tr>`;
 
-            // ปุ่มกรองซีนด่วน
             const allScenes = [...new Set(activeList.map(l => l.scene))];
             let pillsHtml = `<button onclick="setSceneFilter('ALL')" class="px-2 py-1 rounded-md text-[9px] font-bold shrink-0 btn-press ${selectedSceneFilter === 'ALL' ? (isSound ? 'bg-purple-600 text-white' : 'bg-red-600 text-white') : 'bg-gray-800 text-gray-400 border border-gray-700'}">ทั้งหมด (${activeList.length})</button>`;
             allScenes.forEach(sc => {
@@ -1374,50 +1475,53 @@
             tbody.innerHTML = '';
             let visibleCount = 0;
 
-            activeList.forEach((log, index) => {
+            const orderedEntries = getOrderedEntries(activeList);
+
+            orderedEntries.forEach(({ item: log, origIdx, seqNum }) => {
+                const stars = getStarRating(log);
                 if (selectedSceneFilter !== 'ALL' && log.scene !== selectedSceneFilter) return;
-                if (filterStarOnly && !log.isStarred) return;
+                if (filterStarOnly && stars <= 0) return;
                 if (searchQuery) {
-                    const hay = `${log.scene} ${log.shot} ${log.take} ${log.camRoll || ''} ${log.camClip || ''} ${log.soundRoll || ''} ${log.soundClip || ''} ${log.notes || ''}`.toLowerCase();
+                    const hay = `${seqNum} ${log.scene} ${log.shot} ${log.take} ${log.camRoll || ''} ${log.camClip || ''} ${log.soundRoll || ''} ${log.soundClip || ''} ${log.notes || ''}`.toLowerCase();
                     if (!hay.includes(searchQuery)) return;
                 }
 
                 visibleCount++;
                 const tr = document.createElement('tr');
-                tr.className = log.isStarred ? "bg-yellow-950/15 hover:bg-gray-900 border-b border-gray-800/40" : "hover:bg-gray-900 border-b border-gray-800/40";
+                tr.className = stars > 0 ? "bg-yellow-950/15 hover:bg-gray-900 border-b border-gray-800/40" : "hover:bg-gray-900 border-b border-gray-800/40";
                 
-                const starIcon = log.isStarred 
-                    ? '<i class="fa-solid fa-star text-yellow-400 text-xs"></i>' 
-                    : '<i class="fa-regular fa-star text-gray-600 text-xs"></i>';
+                const starCellHtml = stars > 0 
+                    ? `<span class="text-yellow-400 font-bold text-[10px] tracking-tighter">${'★'.repeat(stars)}</span>` 
+                    : `<span class="text-gray-600 text-[10px]">☆</span>`;
 
                 if (isSound) {
                     tr.innerHTML = `
-                        <td class="p-1.5 text-gray-500">${activeList.length - index}</td>
-                        <td class="p-1.5 text-center cursor-pointer" onclick="toggleActiveLogStar(${index})">${starIcon}</td>
-                        <td class="p-1.5"><input type="text" value="${log.scene || ''}" onchange="updateActiveLogField(${index}, 'scene', this.value)" class="w-16 bg-transparent border-b border-gray-800 font-bold text-white text-[10px] px-1 py-0.5"></td>
-                        <td class="p-1.5"><input type="text" value="${log.shot || ''}" onchange="updateActiveLogField(${index}, 'shot', this.value)" class="w-10 bg-transparent border-b border-gray-800 font-bold text-yellow-400 text-center text-[10px] px-1 py-0.5"></td>
-                        <td class="p-1.5 text-center"><input type="text" value="${log.take || ''}" onchange="updateActiveLogField(${index}, 'take', this.value)" class="w-9 bg-transparent border-b border-gray-800 font-mono font-bold text-purple-400 text-center text-[10px] px-1 py-0.5"></td>
+                        <td class="p-1.5 text-gray-400 font-mono font-bold">${seqNum}</td>
+                        <td class="p-1.5 text-center cursor-pointer" onclick="cycleActiveLogStar(${origIdx})" title="แตะเพื่อเปลี่ยนระดับดาว 1-5">${starCellHtml}</td>
+                        <td class="p-1.5"><input type="text" value="${log.scene || ''}" onchange="updateActiveLogField(${origIdx}, 'scene', this.value)" class="w-16 bg-transparent border-b border-gray-800 font-bold text-white text-[10px] px-1 py-0.5"></td>
+                        <td class="p-1.5"><input type="text" value="${log.shot || ''}" onchange="updateActiveLogField(${origIdx}, 'shot', this.value)" class="w-10 bg-transparent border-b border-gray-800 font-bold text-yellow-400 text-center text-[10px] px-1 py-0.5"></td>
+                        <td class="p-1.5 text-center"><input type="text" value="${log.take || ''}" onchange="updateActiveLogField(${origIdx}, 'take', this.value)" class="w-9 bg-transparent border-b border-gray-800 font-mono font-bold text-purple-400 text-center text-[10px] px-1 py-0.5"></td>
                         <td class="p-1.5 font-mono">
                             <span class="text-purple-400">${log.soundRoll || '-'}</span> / 
-                            <input type="text" value="${log.soundClip || ''}" onchange="updateActiveLogField(${index}, 'soundClip', this.value)" class="w-12 bg-transparent border-b border-gray-800 text-purple-200 font-bold text-[10px] px-1 py-0.5">
+                            <input type="text" value="${log.soundClip || ''}" onchange="updateActiveLogField(${origIdx}, 'soundClip', this.value)" class="w-12 bg-transparent border-b border-gray-800 text-purple-200 font-bold text-[10px] px-1 py-0.5">
                         </td>
                         <td class="p-1.5"><span class="px-1.5 py-0.5 rounded text-[8px] font-bold ${log.soundSync === 'SYNC' ? 'bg-green-950 text-green-400' : 'bg-red-950 text-red-400'}">${log.soundSync}</span></td>
-                        <td class="p-1.5"><input type="text" value="${log.notes || ''}" onchange="updateActiveLogField(${index}, 'notes', this.value)" placeholder="-" class="w-full bg-transparent border-b border-gray-800 text-[10px] text-gray-300 px-1 py-0.5"></td>
-                        <td class="p-1.5 text-center"><button onclick="deleteActiveLog(${index})" class="text-gray-600 hover:text-red-500"><i class="fa-solid fa-trash-can"></i></button></td>
+                        <td class="p-1.5"><input type="text" value="${log.notes || ''}" onchange="updateActiveLogField(${origIdx}, 'notes', this.value)" placeholder="-" class="w-full bg-transparent border-b border-gray-800 text-[10px] text-gray-300 px-1 py-0.5"></td>
+                        <td class="p-1.5 text-center"><button onclick="deleteActiveLog(${origIdx})" class="text-gray-600 hover:text-red-500"><i class="fa-solid fa-trash-can"></i></button></td>
                     `;
                 } else {
                     tr.innerHTML = `
-                        <td class="p-1.5 text-gray-500">${activeList.length - index}</td>
-                        <td class="p-1.5 text-center cursor-pointer" onclick="toggleActiveLogStar(${index})">${starIcon}</td>
-                        <td class="p-1.5"><input type="text" value="${log.scene || ''}" onchange="updateActiveLogField(${index}, 'scene', this.value)" class="w-16 bg-transparent border-b border-gray-800 font-bold text-white text-[10px] px-1 py-0.5"></td>
-                        <td class="p-1.5"><input type="text" value="${log.shot || ''}" onchange="updateActiveLogField(${index}, 'shot', this.value)" class="w-10 bg-transparent border-b border-gray-800 font-bold text-yellow-400 text-center text-[10px] px-1 py-0.5"></td>
-                        <td class="p-1.5 text-center"><input type="text" value="${log.take || ''}" onchange="updateActiveLogField(${index}, 'take', this.value)" class="w-9 bg-transparent border-b border-gray-800 font-mono font-bold text-red-400 text-center text-[10px] px-1 py-0.5"></td>
+                        <td class="p-1.5 text-gray-400 font-mono font-bold">${seqNum}</td>
+                        <td class="p-1.5 text-center cursor-pointer" onclick="cycleActiveLogStar(${origIdx})" title="แตะเพื่อเปลี่ยนระดับดาว 1-5">${starCellHtml}</td>
+                        <td class="p-1.5"><input type="text" value="${log.scene || ''}" onchange="updateActiveLogField(${origIdx}, 'scene', this.value)" class="w-16 bg-transparent border-b border-gray-800 font-bold text-white text-[10px] px-1 py-0.5"></td>
+                        <td class="p-1.5"><input type="text" value="${log.shot || ''}" onchange="updateActiveLogField(${origIdx}, 'shot', this.value)" class="w-10 bg-transparent border-b border-gray-800 font-bold text-yellow-400 text-center text-[10px] px-1 py-0.5"></td>
+                        <td class="p-1.5 text-center"><input type="text" value="${log.take || ''}" onchange="updateActiveLogField(${origIdx}, 'take', this.value)" class="w-9 bg-transparent border-b border-gray-800 font-mono font-bold text-red-400 text-center text-[10px] px-1 py-0.5"></td>
                         <td class="p-1.5 font-mono">
                             <span class="text-blue-400">${log.camRoll || '-'}</span> / 
-                            <input type="text" value="${log.camClip || ''}" onchange="updateActiveLogField(${index}, 'camClip', this.value)" class="w-12 bg-transparent border-b border-gray-800 text-emerald-300 font-bold text-[10px] px-1 py-0.5">
+                            <input type="text" value="${log.camClip || ''}" onchange="updateActiveLogField(${origIdx}, 'camClip', this.value)" class="w-12 bg-transparent border-b border-gray-800 text-emerald-300 font-bold text-[10px] px-1 py-0.5">
                         </td>
-                        <td class="p-1.5"><input type="text" value="${log.notes || ''}" onchange="updateActiveLogField(${index}, 'notes', this.value)" placeholder="-" class="w-full bg-transparent border-b border-gray-800 text-[10px] text-gray-300 px-1 py-0.5"></td>
-                        <td class="p-1.5 text-center"><button onclick="deleteActiveLog(${index})" class="text-gray-600 hover:text-red-500"><i class="fa-solid fa-trash-can"></i></button></td>
+                        <td class="p-1.5"><input type="text" value="${log.notes || ''}" onchange="updateActiveLogField(${origIdx}, 'notes', this.value)" placeholder="-" class="w-full bg-transparent border-b border-gray-800 text-[10px] text-gray-300 px-1 py-0.5"></td>
+                        <td class="p-1.5 text-center"><button onclick="deleteActiveLog(${origIdx})" class="text-gray-600 hover:text-red-500"><i class="fa-solid fa-trash-can"></i></button></td>
                     `;
                 }
                 tbody.appendChild(tr);
@@ -1428,7 +1532,7 @@
         }
 
         // =========================================================================
-        // 🔍 PDF PREVIEW WITH ZOOM + FULL SPEC EXTRACTION (T-Stop/F-Stop, ISO, FPS)
+        // 🔍 PDF PREVIEW WITH TRUE PAPER FIT & PINCH-TO-ZOOM + SCROLL
         // =========================================================================
 
         function getIssueBadgeText(status) {
@@ -1443,6 +1547,7 @@
         function buildReportDocumentHTML(mode = 'master') {
             const isSound = mode === 'sound';
             const targetList = isSound ? soundLogsData : logsData;
+            const orderedEntries = getOrderedEntries(targetList);
 
             const proj = getCurrentProject();
             const prodName = document.getElementById('prodName').value || proj.name || 'Project';
@@ -1455,22 +1560,21 @@
             const multiCamMode = document.getElementById('multiCamMode').value || 'Single Cam';
 
             const reportTitle = isSound ? 'DAILY SOUND REPORT' : 'DAILY MASTER CAMERA REPORT';
+            const sortBadge = wrapSortOrder === 'asc' ? 'Order: 1 → Latest' : 'Order: Latest → 1';
 
-            // สรุปรายซีน
             const summaries = buildSceneSummaryData(targetList, isSound);
             const sceneSummaryRowsHtml = summaries.map(s => `
                 <tr>
                     <td style="padding: 4px 6px; border: 1px solid #cbd5e1; font-weight: bold; width: 15%;">${s.scene}</td>
                     <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #15803d; width: 15%;">${s.count} คลิป (★${s.circledCount})</td>
-                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 8px; color: #1e293b;">${s.clips.join(', ')}</td>
+                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 8.5px; color: #1e293b;">${s.clips.join(', ')}</td>
                 </tr>
             `).join('');
 
-            // ดึงข้อมูลทั้งหมดที่ฝังไว้ในแต่ละเทค (รวมถึง T-Stop/F-Stop, ISO, FPS สำหรับกล้อง และ Track Map สำหรับเสียง)
             let tableHeaderHtml = isSound
-                ? `<tr style="background-color: #1e293b; color: #ffffff; text-align: left; font-size: 8.5px;">
-                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 25px;">#</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 28px;">Star</th>
+                ? `<tr style="background-color: #1e293b; color: #ffffff; text-align: left; font-size: 9px;">
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 28px;">#</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 58px;">Stars</th>
                     <th style="padding: 5px; border: 1px solid #0f172a;">Scene</th>
                     <th style="padding: 5px; border: 1px solid #0f172a;">Shot</th>
                     <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">Take</th>
@@ -1481,9 +1585,9 @@
                     <th style="padding: 5px; border: 1px solid #0f172a;">Track Map</th>
                     <th style="padding: 5px; border: 1px solid #0f172a;">Notes</th>
                 </tr>`
-                : `<tr style="background-color: #1e293b; color: #ffffff; text-align: left; font-size: 8.5px;">
-                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 25px;">#</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 28px;">Star</th>
+                : `<tr style="background-color: #1e293b; color: #ffffff; text-align: left; font-size: 9px;">
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 28px;">#</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 58px;">Stars</th>
                     <th style="padding: 5px; border: 1px solid #0f172a;">Scene</th>
                     <th style="padding: 5px; border: 1px solid #0f172a;">Shot</th>
                     <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">Take</th>
@@ -1498,15 +1602,17 @@
                     <th style="padding: 5px; border: 1px solid #0f172a;">Notes</th>
                 </tr>`;
 
-            let tableRowsHtml = targetList.map((log, index) => {
-                const num = targetList.length - index;
-                const rowBg = log.isStarred ? '#fefce8' : (index % 2 === 0 ? '#ffffff' : '#f8fafc');
-                const starCell = log.isStarred ? '<span style="color:#ca8a04; font-weight:bold; font-size:11px;">★</span>' : '-';
+            let tableRowsHtml = orderedEntries.map(({ item: log, seqNum }, rowIdx) => {
+                const stars = getStarRating(log);
+                const rowBg = stars > 0 ? '#fefce8' : (rowIdx % 2 === 0 ? '#ffffff' : '#f8fafc');
+                const starCell = stars > 0 
+                    ? `<span style="color:#ca8a04; font-weight:bold; font-size:10px;">${'★'.repeat(stars)}</span> <small style="color:#854d0e;">(${stars})</small>` 
+                    : '-';
                 const issueBadge = getIssueBadgeText(log.status);
 
                 if (isSound) {
-                    return `<tr style="background-color: ${rowBg}; border-bottom: 1px solid #e2e8f0; font-size: 8px; color: #000000;">
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #64748b;">${num}</td>
+                    return `<tr style="background-color: ${rowBg}; border-bottom: 1px solid #e2e8f0; font-size: 8.5px; color: #000000;">
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #475569;">${seqNum}</td>
                         <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center;">${starCell}</td>
                         <td style="padding: 4px; border: 1px solid #cbd5e1; font-weight: bold;">${log.scene}</td>
                         <td style="padding: 4px; border: 1px solid #cbd5e1; font-weight: bold; color: #d97706;">${log.shot}</td>
@@ -1515,12 +1621,12 @@
                         <td style="padding: 4px; border: 1px solid #cbd5e1; font-family: monospace;">${log.soundRoll || '-'} / <b>${log.soundClip || '-'}</b></td>
                         <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold;">${log.soundSync || 'SYNC'}</td>
                         <td style="padding: 4px; border: 1px solid #cbd5e1;">${log.soundAudioSpec || '-'}<br><small style="color:#475569;">TC: ${log.soundTCFps || '-'}</small></td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 7.5px;">${log.soundTrack || '-'}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 8px;">${log.soundTrack || '-'}</td>
                         <td style="padding: 4px; border: 1px solid #cbd5e1; color: #0f172a;">${log.notes || ''}</td>
                     </tr>`;
                 } else {
-                    return `<tr style="background-color: ${rowBg}; border-bottom: 1px solid #e2e8f0; font-size: 8px; color: #000000;">
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #64748b;">${num}</td>
+                    return `<tr style="background-color: ${rowBg}; border-bottom: 1px solid #e2e8f0; font-size: 8.5px; color: #000000;">
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #475569;">${seqNum}</td>
                         <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center;">${starCell}</td>
                         <td style="padding: 4px; border: 1px solid #cbd5e1; font-weight: bold;">${log.scene}</td>
                         <td style="padding: 4px; border: 1px solid #cbd5e1; font-weight: bold; color: #d97706;">${log.shot}</td>
@@ -1532,7 +1638,7 @@
                         <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #0f172a;">${log.camTStop || '-'}</td>
                         <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-family: monospace;">${log.camISO || '-'}</td>
                         <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #1d4ed8;">${log.camSensorFPS || '-'}</td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-size: 7.5px;">WB: ${log.camWB || '-'}<br>ND: ${log.camND || 'Clear'}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-size: 8px;">WB: ${log.camWB || '-'}<br>ND: ${log.camND || 'Clear'}</td>
                         <td style="padding: 4px; border: 1px solid #cbd5e1; color: #0f172a;">${log.notes || ''}</td>
                     </tr>`;
                 }
@@ -1542,16 +1648,16 @@
                 <div style="font-family: Arial, sans-serif; color: #000000; background-color: #ffffff; width: 100%; box-sizing: border-box;">
                     <div style="border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-end;">
                         <div>
-                            <h1 style="margin: 0; font-size: 16px; font-weight: 900; letter-spacing: 0.5px; color: #0f172a;">${reportTitle}</h1>
-                            <div style="font-size: 10.5px; font-weight: bold; color: ${isSound ? '#7e22ce' : '#dc2626'}; margin-top: 2px;">PROJECT: ${prodName.toUpperCase()}</div>
+                            <h1 style="margin: 0; font-size: 17px; font-weight: 900; letter-spacing: 0.5px; color: #0f172a;">${reportTitle}</h1>
+                            <div style="font-size: 11px; font-weight: bold; color: ${isSound ? '#7e22ce' : '#dc2626'}; margin-top: 2px;">PROJECT: ${prodName.toUpperCase()}</div>
                         </div>
-                        <div style="text-align: right; font-size: 8.5px; color: #334155;">
+                        <div style="text-align: right; font-size: 9px; color: #334155;">
                             <div><b>DATE:</b> ${date || '-'} | <b>SHOOT DAY:</b> ${shootDay}</div>
-                            <div><b>TOTAL SCENES:</b> ${summaries.length} | <b>TOTAL TAKES:</b> ${targetList.length}</div>
+                            <div><b>TOTAL SCENES:</b> ${summaries.length} | <b>TOTAL TAKES:</b> ${targetList.length} (${sortBadge})</div>
                         </div>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 8px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px; margin-bottom: 8px; border-radius: 4px; color: #0f172a;">
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 8.5px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px; margin-bottom: 8px; border-radius: 4px; color: #0f172a;">
                         <div><b>DIRECTOR:</b> ${director}</div>
                         <div><b>DOP:</b> ${dop}</div>
                         <div><b>SOUND MIXER:</b> ${sndMixer}</div>
@@ -1559,8 +1665,8 @@
                     </div>
 
                     <div style="margin-bottom: 10px;">
-                        <div style="font-size: 9px; font-weight: bold; color: #0f172a; margin-bottom: 3px; text-transform: uppercase;">Scene Summary (สรุปรายการคลิปรายซีน)</div>
-                        <table style="width: 100%; border-collapse: collapse; text-align: left; background: #ffffff; font-size: 8.5px;">
+                        <div style="font-size: 9.5px; font-weight: bold; color: #0f172a; margin-bottom: 3px; text-transform: uppercase;">Scene Summary (สรุปรายการคลิปรายซีน)</div>
+                        <table style="width: 100%; border-collapse: collapse; text-align: left; background: #ffffff; font-size: 9px;">
                             <thead>
                                 <tr style="background-color: #e2e8f0; color: #0f172a;">
                                     <th style="padding: 4px 6px; border: 1px solid #cbd5e1;">Scene</th>
@@ -1572,18 +1678,25 @@
                         </table>
                     </div>
 
-                    <div style="font-size: 9px; font-weight: bold; color: #0f172a; margin-bottom: 3px; text-transform: uppercase;">Detailed ${isSound ? 'Sound' : 'Camera'} Take Log</div>
+                    <div style="font-size: 9.5px; font-weight: bold; color: #0f172a; margin-bottom: 3px; text-transform: uppercase;">Detailed ${isSound ? 'Sound' : 'Camera'} Take Log (${sortBadge})</div>
                     <table style="width: 100%; border-collapse: collapse; text-align: left; background: #ffffff;">
                         <thead>${tableHeaderHtml}</thead>
                         <tbody>${tableRowsHtml}</tbody>
                     </table>
 
-                    <div style="margin-top: 12px; border-top: 1px solid #cbd5e1; padding-top: 4px; display: flex; justify-content: space-between; font-size: 7.5px; color: #64748b;">
+                    <div style="margin-top: 12px; border-top: 1px solid #cbd5e1; padding-top: 4px; display: flex; justify-content: space-between; font-size: 8px; color: #64748b;">
                         <span>Generated by Cine Report Pro System</span>
                         <span>Confidential - For Internal Production Use Only</span>
                     </div>
                 </div>
             `;
+        }
+
+        function calculateFitZoom() {
+            const scrollArea = document.getElementById('previewScrollArea');
+            const availableW = (scrollArea && scrollArea.clientWidth > 0 ? scrollArea.clientWidth : window.innerWidth) - 24;
+            const paperW = 1122; // A4 Landscape 96 DPI width
+            return Math.min(1.0, Math.max(0.25, +(availableW / paperW).toFixed(3)));
         }
 
         function openPDFPreview(mode = 'master') {
@@ -1593,16 +1706,19 @@
             }
 
             const html = buildReportDocumentHTML(mode);
-            document.getElementById('previewModalTitle').innerText = mode === 'sound' ? 'SOUND REPORT PREVIEW' : 'MASTER CAMERA REPORT PREVIEW';
+            document.getElementById('previewModalTitle').innerText = mode === 'sound' ? 'SOUND REPORT (A4)' : 'MASTER CAMERA REPORT (A4)';
             document.getElementById('previewSheetContent').innerHTML = html;
             document.getElementById('mobilePrintContainer').innerHTML = html;
 
-            // คำนวณสเกลเริ่มต้นให้พอดีกับความกว้างหน้าจอมือถือ/แท็บเล็ต
-            const screenW = window.innerWidth - 32;
-            previewZoom = screenW < 1020 ? Math.max(0.35, +(screenW / 1020).toFixed(2)) : 1.0;
-            applyPreviewZoom();
-
             document.getElementById('pdfPreviewModal').classList.remove('hidden');
+
+            // คำนวณ Fit หลัง Modal แสดงผลจริงเพื่อให้ได้ความกว้างพื้นที่เป๊ะตรงหน้ากระดาษ
+            requestAnimationFrame(() => {
+                previewZoom = calculateFitZoom();
+                applyPreviewZoom();
+                const area = document.getElementById('previewScrollArea');
+                if (area) { area.scrollTop = 0; area.scrollLeft = 0; }
+            });
         }
 
         function closePDFPreview() {
@@ -1610,19 +1726,21 @@
         }
 
         function adjustPreviewZoom(delta) {
-            previewZoom = Math.min(2.2, Math.max(0.3, +(previewZoom + delta).toFixed(2)));
+            previewZoom = Math.min(2.2, Math.max(0.25, +(previewZoom + delta).toFixed(2)));
             applyPreviewZoom();
         }
 
         function resetPreviewZoom() {
-            const screenW = window.innerWidth - 32;
-            previewZoom = screenW < 1020 ? Math.max(0.35, +(screenW / 1020).toFixed(2)) : 1.0;
+            previewZoom = calculateFitZoom();
             applyPreviewZoom();
+            const area = document.getElementById('previewScrollArea');
+            if (area) { area.scrollTop = 0; area.scrollLeft = 0; }
         }
 
         function applyPreviewZoom() {
-            const wrapper = document.getElementById('previewSheetWrapper');
-            wrapper.style.transform = `scale(${previewZoom})`;
+            const sheet = document.getElementById('previewSheetContent');
+            // ใช้ CSS zoom เพื่อให้กล่องเลื่อน (Scroll Container) คำนวณพื้นที่กระดาษ A4 ได้ตรงตามจริงไม่เพี้ยน
+            sheet.style.zoom = previewZoom;
             document.getElementById('previewZoomLevel').innerText = `${Math.round(previewZoom * 100)}%`;
         }
 
@@ -1631,7 +1749,7 @@
         }
 
         // =========================================================================
-        // 🚀 EXPORT CSV & AVID ALE
+        // 🚀 EXPORT CSV & AVID ALE (เรียงลำดับตามที่เลือกไว้ใน Wrap Report)
         // =========================================================================
 
         async function exportCSV(mode = 'master') {
@@ -1639,26 +1757,28 @@
             const targetList = isSound ? soundLogsData : logsData;
             if (!targetList || targetList.length === 0) return alert('ไม่มีข้อมูล Take ในหมวดนี้');
 
+            const orderedEntries = getOrderedEntries(targetList);
             const proj = getCurrentProject();
             const projName = proj.name || 'Project';
             const date = (proj.state && proj.state.shootDate) ? proj.state.shootDate : '';
             const fileName = `${isSound ? 'Sound_Report' : 'Master_Camera_Report'}_${projName}_${date}.csv`.replace(/\s+/g, '_');
 
             let headers = isSound
-                ? ["Scene", "Shot", "Take", "Circled Star", "Issue Status", "Sound Roll", "Sound File", "Sound Sync", "Audio Format", "TC FPS", "Track Map", "Notes"]
-                : ["Scene", "Shot", "Take", "Circled Star", "Issue Status", "Cam Type", "Multi-Cam", "Cam ID", "Cam Roll", "Cam Clip", "Lens", "T/F-Stop", "ISO", "FPS", "WB", "ND", "Notes"];
+                ? ["#", "Scene", "Shot", "Take", "Star Rating (1-5)", "Issue Status", "Sound Roll", "Sound File", "Sound Sync", "Audio Format", "TC FPS", "Track Map", "Notes"]
+                : ["#", "Scene", "Shot", "Take", "Star Rating (1-5)", "Issue Status", "Cam Type", "Multi-Cam", "Cam ID", "Cam Roll", "Cam Clip", "Lens", "T/F-Stop", "ISO", "FPS", "WB", "ND", "Notes"];
 
-            let rows = targetList.map(log => {
-                const starTxt = log.isStarred ? 'STAR (Circled)' : '-';
+            let rows = orderedEntries.map(({ item: log, seqNum }) => {
+                const stars = getStarRating(log);
+                const starTxt = stars > 0 ? `${stars} Star (${'★'.repeat(stars)})` : '-';
                 if (isSound) {
                     return [
-                        log.scene || '-', log.shot || '-', log.take || '-', starTxt, log.status || '-',
+                        seqNum, log.scene || '-', log.shot || '-', log.take || '-', starTxt, log.status || '-',
                         log.soundRoll || '-', log.soundClip || '-', log.soundSync || 'SYNC',
                         log.soundAudioSpec || '-', log.soundTCFps || '-', log.soundTrack || '-', log.notes || ''
                     ];
                 } else {
                     return [
-                        log.scene || '-', log.shot || '-', log.take || '-', starTxt, log.status || '-',
+                        seqNum, log.scene || '-', log.shot || '-', log.take || '-', starTxt, log.status || '-',
                         log.camType || '-', log.multiCamMode || 'Single Cam', log.camID || 'A-Cam', 
                         log.camRoll || '-', log.camClip || '-', log.lens || '-', log.camTStop || '-',
                         log.camISO || '-', log.camSensorFPS || '-', log.camWB || '-', log.camND || 'Clear', log.notes || ''
@@ -1688,15 +1808,17 @@
         async function exportALE() {
             if (!logsData || logsData.length === 0) return alert('ไม่มีข้อมูล Take สำหรับสร้าง ALE');
 
+            const orderedEntries = getOrderedEntries(logsData);
             const proj = getCurrentProject();
             const projName = proj.name || 'PROJECT';
             const dateStr = (proj.state && proj.state.shootDate) ? proj.state.shootDate : new Date().toISOString().split('T')[0];
             const fileName = `${projName}_${dateStr}.ale`.replace(/\s+/g, '_');
 
-            let ale = `Heading\nFIELD_DELIM\tTABS\nVIDEO_FORMAT\t1080\nFPS\t24\n\nColumn\nName\tScene\tTake\tTape\tClip\tCircled\tCamera\tTStop\tISO\tNotes\n\nData\n`;
-            logsData.forEach(row => {
+            let ale = `Heading\nFIELD_DELIM\tTABS\nVIDEO_FORMAT\t1080\nFPS\t24\n\nColumn\nName\tScene\tTake\tTape\tClip\tCircled\tRating\tCamera\tTStop\tISO\tNotes\n\nData\n`;
+            orderedEntries.forEach(({ item: row }) => {
+                const stars = getStarRating(row);
                 const clipName = `${row.camRoll || 'A001'}_${row.camClip || 'C001'}_${row.scene}_${row.shot}_T${row.take}`;
-                ale += `${clipName}\t${row.scene}${row.shot}\t${row.take}\t${row.camRoll || 'A001'}\t${row.camClip || 'C001'}\t${row.isStarred ? 'YES' : 'NO'}\t${row.camType || '-'}\t${row.camTStop || '-'}\t${row.camISO || '-'}\t${row.notes || ''}\n`;
+                ale += `${clipName}\t${row.scene}${row.shot}\t${row.take}\t${row.camRoll || 'A001'}\t${row.camClip || 'C001'}\t${stars > 0 ? 'YES' : 'NO'}\t${stars}\t${row.camType || '-'}\t${row.camTStop || '-'}\t${row.camISO || '-'}\t${row.notes || ''}\n`;
             });
 
             const blob = new Blob([ale], { type: 'text/plain;charset=utf-8;' });
