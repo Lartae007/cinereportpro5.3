@@ -58,7 +58,7 @@
                 background-color: #ffffff !important; 
                 color: #000000 !important; 
             }
-            #view-project-launcher, #view-workspace, .no-print { 
+            #view-project-launcher, #view-workspace, #pdfPreviewModal, .no-print { 
                 display: none !important; 
             }
             #mobilePrintContainer { 
@@ -91,7 +91,7 @@
                     <p class="text-[10px] text-gray-500">Select or Create a Project to Start</p>
                 </div>
             </div>
-            <span class="text-[10px] bg-red-950 text-red-400 border border-red-800 px-2.5 py-0.5 rounded font-mono font-bold">v2.1</span>
+            <span class="text-[10px] bg-red-950 text-red-400 border border-red-800 px-2.5 py-0.5 rounded font-mono font-bold">v3.0</span>
         </div>
 
         <div class="bg-[#16161c] border border-gray-800 p-3 rounded-2xl mb-4 shrink-0 shadow-lg flex space-x-2">
@@ -127,27 +127,30 @@
             </button>
         </header>
 
-        <!-- 3-TAB NAVIGATION BAR -->
-        <nav class="grid grid-cols-3 bg-[#141418] border-b border-gray-800 shrink-0 z-10">
-            <button onclick="switchMainTab('slate')" id="tab-main-slate" class="py-2.5 text-[11px] font-bold border-b-2 border-red-500 text-red-500 tracking-wide flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-clapperboard"></i> 1. SLATE & TAKE
+        <!-- 4-TAB NAVIGATION BAR -->
+        <nav class="grid grid-cols-4 bg-[#141418] border-b border-gray-800 shrink-0 z-10">
+            <button onclick="switchMainTab('slate')" id="tab-main-slate" class="py-2.5 text-[10px] font-bold border-b-2 border-red-500 text-red-500 tracking-wide flex items-center justify-center gap-1">
+                <i class="fa-solid fa-camera"></i> 1. CAM SLATE
             </button>
-            <button onclick="switchMainTab('specs')" id="tab-main-specs" class="py-2.5 text-[11px] font-bold text-gray-500 hover:text-white tracking-wide flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-sliders"></i> 2. CAM & SOUND
+            <button onclick="switchMainTab('sound')" id="tab-main-sound" class="py-2.5 text-[10px] font-bold text-gray-500 hover:text-white tracking-wide flex items-center justify-center gap-1">
+                <i class="fa-solid fa-microphone-lines"></i> 2. SOUND
             </button>
-            <button onclick="switchMainTab('log')" id="tab-main-log" class="py-2.5 text-[11px] font-bold text-gray-500 hover:text-white tracking-wide flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-list-check"></i> 3. WRAP (<span id="logCountBadge">0</span>)
+            <button onclick="switchMainTab('specs')" id="tab-main-specs" class="py-2.5 text-[10px] font-bold text-gray-500 hover:text-white tracking-wide flex items-center justify-center gap-1">
+                <i class="fa-solid fa-sliders"></i> 3. CAM SPECS
+            </button>
+            <button onclick="switchMainTab('log')" id="tab-main-log" class="py-2.5 text-[10px] font-bold text-gray-500 hover:text-white tracking-wide flex items-center justify-center gap-1">
+                <i class="fa-solid fa-list-check"></i> 4. WRAP (<span id="logCountBadge">0</span>)
             </button>
         </nav>
 
         <main class="flex-1 relative w-full overflow-hidden">
             
             <!-- ===================================================================== -->
-            <!-- TAB 1: SLATE & TAKE -->
+            <!-- TAB 1: CAMERA SLATE & TAKE (เฉพาะส่วนของกล้องล้วนๆ) -->
             <!-- ===================================================================== -->
             <div id="view-slate" class="absolute inset-0 flex flex-col p-3 gap-3 bg-[#0f0f11] overflow-y-auto scroll-custom">
                 
-                <!-- แถว 1: Cam Roll & Cam Clip # -->
+                <!-- Cam Roll & Cam Clip # -->
                 <div class="grid grid-cols-2 gap-2.5 shrink-0">
                     <div class="glass-panel p-2.5">
                         <label class="text-[9px] uppercase text-gray-400 font-bold block mb-1">Camera Roll</label>
@@ -163,7 +166,7 @@
                     </div>
                 </div>
 
-                <!-- แถว 2: Scene & Shot & Prefix & Take Counter + Reset Take -->
+                <!-- Prefix, Scene, Shot, Take -->
                 <div class="glass-panel p-3 flex flex-col gap-2.5 shrink-0">
                     <div class="grid grid-cols-12 gap-2">
                         <div class="col-span-3 flex flex-col">
@@ -171,18 +174,18 @@
                             <button onclick="cyclePrefix()" id="prefixBtn" class="w-full h-11 bg-gray-800 hover:bg-gray-700 rounded-xl text-sm font-black border border-gray-700 text-yellow-400 btn-press">INT.</button>
                         </div>
                         <div class="col-span-5 flex flex-col">
-                            <span class="text-[9px] text-gray-400 font-bold uppercase mb-1 text-center">Scene (เปลี่ยน=รีเซ็ตTake)</span>
+                            <span class="text-[9px] text-gray-400 font-bold uppercase mb-1 text-center">Scene</span>
                             <div class="flex items-center w-full">
                                 <button onclick="updateScene(-1)" class="w-8 h-11 shrink-0 bg-gray-800 hover:bg-gray-700 rounded-l-xl font-bold text-base border border-gray-700 btn-press">-</button>
-                                <input type="text" id="sceneVal" value="1" onclick="openSceneModal()" readonly class="w-full min-w-0 h-11 bg-black border-y border-gray-700 text-lg font-black text-center cursor-pointer hover:border-red-500 text-white px-0">
+                                <input type="text" id="sceneVal" value="1" onclick="openSceneModal('cam')" readonly class="w-full min-w-0 h-11 bg-black border-y border-gray-700 text-lg font-black text-center cursor-pointer hover:border-red-500 text-white px-0">
                                 <button onclick="updateScene(1)" class="w-8 h-11 shrink-0 bg-gray-800 hover:bg-gray-700 rounded-r-xl font-bold text-base border border-gray-700 btn-press">+</button>
                             </div>
                         </div>
                         <div class="col-span-4 flex flex-col">
-                            <span class="text-[9px] text-gray-400 font-bold uppercase mb-1 text-center">Shot (เปลี่ยน=รีเซ็ตTake)</span>
+                            <span class="text-[9px] text-gray-400 font-bold uppercase mb-1 text-center">Shot</span>
                             <div class="flex items-center w-full">
                                 <button onclick="updateShot(-1)" class="w-8 h-11 shrink-0 bg-gray-800 hover:bg-gray-700 rounded-l-xl font-bold text-base border border-gray-700 btn-press">-</button>
-                                <input type="text" id="shotVal" value="A" onclick="openShotModal()" readonly class="w-full min-w-0 h-11 bg-black border-y border-gray-700 text-lg font-black text-center cursor-pointer hover:border-red-500 text-yellow-400 uppercase px-0">
+                                <input type="text" id="shotVal" value="A" onclick="openShotModal('cam')" readonly class="w-full min-w-0 h-11 bg-black border-y border-gray-700 text-lg font-black text-center cursor-pointer hover:border-red-500 text-yellow-400 uppercase px-0">
                                 <button onclick="updateShot(1)" class="w-8 h-11 shrink-0 bg-gray-800 hover:bg-gray-700 rounded-r-xl font-bold text-base border border-gray-700 btn-press">+</button>
                             </div>
                         </div>
@@ -204,7 +207,7 @@
                     </div>
                 </div>
 
-                <!-- แถว 3: ระบบดาว (★ Circled) และสถานะปัญหาเทค (NGA / NGS / NGC / NG) -->
+                <!-- ติดดาว ★ และสถานะฝั่งกล้อง -->
                 <div class="glass-panel p-3 flex flex-col gap-2.5 shrink-0">
                     <div class="flex justify-between items-center">
                         <span class="text-[10px] text-gray-300 font-bold uppercase">1. ติดดาวเทคดี (กดซ้ำเพื่อยกเลิกดาว)</span>
@@ -216,8 +219,8 @@
                         <span id="starBtnText">CIRCLED TAKE (ติดดาวเทคนี้)</span>
                     </button>
 
-                    <div class="text-[10px] text-gray-400 font-bold uppercase pt-1 border-t border-gray-800/80">2. ระบุสาเหตุเทคเสีย / ไม่ผ่าน (ถ้ามี)</div>
-                    <div class="grid grid-cols-5 gap-1.5">
+                    <div class="text-[10px] text-gray-400 font-bold uppercase pt-1 border-t border-gray-800/80">2. ระบุสาเหตุเทคเสียฝั่งภาพ/แสดง (ถ้ามี)</div>
+                    <div class="grid grid-cols-4 gap-1.5">
                         <button type="button" onclick="toggleIssue('B-Negative', this)" class="issue-btn py-2 bg-gray-800 rounded-lg border border-gray-700 btn-press flex flex-col items-center">
                             <span class="font-bold text-yellow-400 text-[10px]">B-Neg</span>
                             <span class="text-[8px] text-gray-400">สำรอง</span>
@@ -225,10 +228,6 @@
                         <button type="button" onclick="toggleIssue('NGA', this)" class="issue-btn py-2 bg-gray-800 rounded-lg border border-gray-700 btn-press flex flex-col items-center">
                             <span class="font-bold text-orange-400 text-[10px]">NGA</span>
                             <span class="text-[8px] text-gray-400">Actor</span>
-                        </button>
-                        <button type="button" onclick="toggleIssue('NGS', this)" class="issue-btn py-2 bg-gray-800 rounded-lg border border-gray-700 btn-press flex flex-col items-center">
-                            <span class="font-bold text-purple-400 text-[10px]">NGS</span>
-                            <span class="text-[8px] text-gray-400">Sound</span>
                         </button>
                         <button type="button" onclick="toggleIssue('NGC', this)" class="issue-btn py-2 bg-gray-800 rounded-lg border border-gray-700 btn-press flex flex-col items-center">
                             <span class="font-bold text-pink-400 text-[10px]">NGC</span>
@@ -243,27 +242,163 @@
                     <input type="hidden" id="issueStatusVal" value="-">
                 </div>
 
-                <!-- แถว 4: ช่อง Note + ปุ่มลัดที่ใช้บ่อย -->
+                <!-- Note ฝั่งกล้อง -->
                 <div class="glass-panel p-2.5 flex flex-col gap-2 shrink-0">
                     <div class="flex space-x-1.5 overflow-x-auto pb-1">
                         <button type="button" onclick="appendNoteFlag('Soft Focus')" class="bg-gray-800 border border-gray-700 px-2 py-1 text-[9px] rounded-md text-yellow-300 shrink-0 btn-press">+ Soft Focus</button>
                         <button type="button" onclick="appendNoteFlag('Boom in frame')" class="bg-gray-800 border border-gray-700 px-2 py-1 text-[9px] rounded-md text-yellow-300 shrink-0 btn-press">+ Boom In</button>
-                        <button type="button" onclick="appendNoteFlag('Plane Noise')" class="bg-gray-800 border border-gray-700 px-2 py-1 text-[9px] rounded-md text-yellow-300 shrink-0 btn-press">+ Plane</button>
-                        <button type="button" onclick="appendNoteFlag('Dialogue Overlap')" class="bg-gray-800 border border-gray-700 px-2 py-1 text-[9px] rounded-md text-yellow-300 shrink-0 btn-press">+ Overlap</button>
                         <button type="button" onclick="appendNoteFlag('Handheld')" class="bg-gray-800 border border-gray-700 px-2 py-1 text-[9px] rounded-md text-yellow-300 shrink-0 btn-press">+ Handheld</button>
+                        <button type="button" onclick="appendNoteFlag('Steadicam')" class="bg-gray-800 border border-gray-700 px-2 py-1 text-[9px] rounded-md text-yellow-300 shrink-0 btn-press">+ Steadicam</button>
+                        <button type="button" onclick="appendNoteFlag('Lens Flare')" class="bg-gray-800 border border-gray-700 px-2 py-1 text-[9px] rounded-md text-yellow-300 shrink-0 btn-press">+ Flare</button>
                     </div>
-                    <input type="text" id="takeNote" placeholder="พิมพ์ Note เพิ่มเติมสำหรับเทคนี้..." class="w-full bg-black border border-gray-700 text-xs py-2 px-3 rounded-xl text-white focus:border-red-500">
+                    <input type="text" id="takeNote" placeholder="พิมพ์ Note ฝั่งกล้องสำหรับเทคนี้..." class="w-full bg-black border border-gray-700 text-xs py-2 px-3 rounded-xl text-white focus:border-red-500">
                 </div>
 
-                <!-- ปุ่มบันทึกเทคใหญ่พิเศษ -->
                 <button onclick="logTake()" class="w-full mt-auto bg-red-600 hover:bg-red-500 text-white font-black text-base py-3.5 rounded-2xl shadow-lg border border-red-400 btn-press flex items-center justify-center space-x-2 shrink-0">
                     <i class="fa-solid fa-circle-plus text-xl"></i>
-                    <span>LOG TAKE NOW</span>
+                    <span>LOG CAMERA TAKE</span>
                 </button>
             </div>
 
             <!-- ===================================================================== -->
-            <!-- TAB 2: CAM & SOUND SPECS -->
+            <!-- TAB 2: SOUND REPORT & LOGGER (ย้ายส่วน Sound ทั้งหมดมาไว้ที่นี่) -->
+            <!-- ===================================================================== -->
+            <div id="view-sound" class="absolute inset-0 flex flex-col p-3 gap-3 bg-[#0f0f11] overflow-y-auto scroll-custom hidden">
+                
+                <!-- Sound Roll & Sound File # -->
+                <div class="grid grid-cols-2 gap-2.5 shrink-0">
+                    <div class="glass-panel p-2.5">
+                        <label class="text-[9px] uppercase text-purple-400 font-bold block mb-1">Sound Roll</label>
+                        <input type="text" id="soundRoll" value="SR001" class="w-full font-mono font-bold text-center py-1.5 text-sm bg-black border-gray-700 text-white">
+                    </div>
+                    <div class="glass-panel p-2.5">
+                        <label class="text-[9px] uppercase text-purple-300 font-bold block mb-1">Sound File # (รันอัตโนมัติ)</label>
+                        <div class="flex items-center">
+                            <button type="button" onclick="updateSoundClip(-1)" class="w-9 h-9 bg-gray-800 hover:bg-gray-700 rounded-l-lg font-bold text-sm border border-gray-700 btn-press">-</button>
+                            <input type="text" id="soundClip" value="S001" class="w-full h-9 font-mono font-bold text-center text-sm bg-black text-purple-300 rounded-none border-y border-gray-700">
+                            <button type="button" onclick="updateSoundClip(1)" class="w-9 h-9 bg-gray-800 hover:bg-gray-700 rounded-r-lg font-bold text-sm border border-gray-700 btn-press">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sound Scene / Shot / Take (กด Sync กับกล้องหรือปรับแยกได้อิสระ) -->
+                <div class="glass-panel p-3 flex flex-col gap-2.5 shrink-0">
+                    <div class="flex justify-between items-center border-b border-gray-800 pb-1.5">
+                        <span class="text-[9px] text-purple-400 font-bold uppercase"><i class="fa-solid fa-wave-square mr-1"></i> Sound Slate</span>
+                        <button type="button" onclick="syncSoundSlateFromCam()" class="text-[9px] bg-purple-950/70 text-purple-300 border border-purple-700 px-2 py-0.5 rounded font-bold btn-press">
+                            <i class="fa-solid fa-arrows-rotate mr-1"></i> ดึงเลข Scene/Shot จากกล้อง
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-12 gap-2">
+                        <div class="col-span-3 flex flex-col">
+                            <span class="text-[9px] text-gray-400 font-bold uppercase mb-1 text-center">Prefix</span>
+                            <button onclick="cycleSndPrefix()" id="sndPrefixBtn" class="w-full h-10 bg-gray-800 hover:bg-gray-700 rounded-xl text-xs font-black border border-gray-700 text-yellow-400 btn-press">INT.</button>
+                        </div>
+                        <div class="col-span-5 flex flex-col">
+                            <span class="text-[9px] text-gray-400 font-bold uppercase mb-1 text-center">Scene</span>
+                            <div class="flex items-center w-full">
+                                <button onclick="updateSndScene(-1)" class="w-8 h-10 shrink-0 bg-gray-800 hover:bg-gray-700 rounded-l-xl font-bold text-base border border-gray-700 btn-press">-</button>
+                                <input type="text" id="sndSceneVal" value="1" onclick="openSceneModal('snd')" readonly class="w-full min-w-0 h-10 bg-black border-y border-gray-700 text-base font-black text-center cursor-pointer text-white px-0">
+                                <button onclick="updateSndScene(1)" class="w-8 h-10 shrink-0 bg-gray-800 hover:bg-gray-700 rounded-r-xl font-bold text-base border border-gray-700 btn-press">+</button>
+                            </div>
+                        </div>
+                        <div class="col-span-4 flex flex-col">
+                            <span class="text-[9px] text-gray-400 font-bold uppercase mb-1 text-center">Shot</span>
+                            <div class="flex items-center w-full">
+                                <button onclick="updateSndShot(-1)" class="w-8 h-10 shrink-0 bg-gray-800 hover:bg-gray-700 rounded-l-xl font-bold text-base border border-gray-700 btn-press">-</button>
+                                <input type="text" id="sndShotVal" value="A" onclick="openShotModal('snd')" readonly class="w-full min-w-0 h-10 bg-black border-y border-gray-700 text-base font-black text-center cursor-pointer text-yellow-400 uppercase px-0">
+                                <button onclick="updateSndShot(1)" class="w-8 h-10 shrink-0 bg-gray-800 hover:bg-gray-700 rounded-r-xl font-bold text-base border border-gray-700 btn-press">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-800/80">
+                        <span class="text-[10px] text-gray-400 font-bold uppercase">SOUND TAKE:</span>
+                        <div class="flex items-center space-x-1.5">
+                            <button onclick="updateSndTake(-1)" class="w-9 h-9 bg-gray-800 hover:bg-gray-700 rounded-xl font-bold text-lg border border-gray-700 btn-press">-</button>
+                            <input type="number" id="sndTakeVal" value="1" class="w-14 h-9 bg-black border border-gray-700 rounded-xl text-xl font-mono font-black text-center text-purple-400">
+                            <button onclick="updateSndTake(1)" class="w-9 h-9 bg-gray-800 hover:bg-gray-700 rounded-xl font-bold text-lg border border-gray-700 btn-press">+</button>
+                            <button type="button" onclick="resetSndTake()" class="h-9 px-2.5 bg-gray-800 hover:bg-purple-950 text-gray-300 hover:text-purple-300 border border-gray-700 rounded-xl text-[10px] font-bold btn-press flex items-center gap-1">
+                                <i class="fa-solid fa-rotate-left"></i> 1
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sound Sync & Audio Specs & Track Map -->
+                <div class="glass-panel p-3 space-y-2.5 shrink-0">
+                    <div>
+                        <label class="text-[9px] text-gray-400 font-bold uppercase block mb-1">Sound Sync / Track Type</label>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button type="button" onclick="setSoundSync('SYNC', this)" class="sound-sync-btn bg-purple-900 border border-purple-500 text-white py-1.5 text-[9px] rounded-lg font-bold btn-press">SYNC</button>
+                            <button type="button" onclick="setSoundSync('MOS', this)" class="sound-sync-btn bg-gray-800 border border-gray-700 text-gray-300 py-1.5 text-[9px] rounded-lg font-bold btn-press">MOS</button>
+                            <button type="button" onclick="setSoundSync('WILD', this)" class="sound-sync-btn bg-gray-800 border border-gray-700 text-gray-300 py-1.5 text-[9px] rounded-lg font-bold btn-press">WILD</button>
+                            <button type="button" onclick="setSoundSync('ROOM TONE', this)" class="sound-sync-btn bg-gray-800 border border-gray-700 text-gray-300 py-1.5 text-[9px] rounded-lg font-bold btn-press">ROOM TONE</button>
+                        </div>
+                        <input type="hidden" id="soundSyncVal" value="SYNC">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-[9px] text-gray-400 block mb-0.5">Audio Format</label>
+                            <select id="soundAudioSpec" class="w-full text-xs py-1 bg-gray-800 border-gray-700">
+                                <option value="48kHz / 24-bit">48kHz / 24-bit</option>
+                                <option value="96kHz / 24-bit">96kHz / 24-bit</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[9px] text-gray-400 block mb-0.5">TC Frame Rate</label>
+                            <select id="soundTCFps" class="w-full text-xs py-1 bg-gray-800 border-gray-700">
+                                <option value="23.976 fps">23.976 fps</option>
+                                <option value="24.00 fps">24.00 fps</option>
+                                <option value="25.00 fps">25.00 fps</option>
+                                <option value="29.97 fps">29.97 fps</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-[9px] text-gray-400 block mb-0.5">Track Map (Tr 1-4)</label>
+                        <input type="text" id="soundTrackMap" value="Tr1: Mix | Tr2: Boom | Tr3: Lav A | Tr4: Lav B" class="w-full text-xs py-1.5 font-mono">
+                    </div>
+                </div>
+
+                <!-- Sound Star, NGS & Sound Note -->
+                <div class="glass-panel p-3 flex flex-col gap-2 shrink-0">
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" id="btnSndStar" onclick="toggleSndStar()" class="py-2 rounded-lg border border-gray-700 bg-gray-800 text-gray-300 font-bold text-[10px] flex items-center justify-center gap-1 btn-press">
+                            <i class="fa-solid fa-star" id="sndStarIcon"></i>
+                            <span id="sndStarText">ติดดาว ★</span>
+                        </button>
+                        <button type="button" onclick="toggleSndIssue('NGS', this)" class="snd-issue-btn py-2 bg-gray-800 rounded-lg border border-gray-700 text-purple-400 font-bold text-[10px] btn-press">
+                            NGS (Soundเสีย)
+                        </button>
+                        <button type="button" onclick="toggleSndIssue('No Good', this)" class="snd-issue-btn py-2 bg-gray-800 rounded-lg border border-gray-700 text-red-400 font-bold text-[10px] btn-press">
+                            NG (ไม่ใช้)
+                        </button>
+                    </div>
+                    <input type="hidden" id="isSndStarredVal" value="false">
+                    <input type="hidden" id="sndIssueStatusVal" value="-">
+
+                    <div class="flex space-x-1.5 overflow-x-auto py-0.5">
+                        <button type="button" onclick="appendSndNoteFlag('Plane Noise')" class="bg-gray-800 border border-gray-700 px-2 py-1 text-[9px] rounded-md text-yellow-300 shrink-0 btn-press">+ Plane</button>
+                        <button type="button" onclick="appendSndNoteFlag('Gen Noise')" class="bg-gray-800 border border-gray-700 px-2 py-1 text-[9px] rounded-md text-yellow-300 shrink-0 btn-press">+ Generator</button>
+                        <button type="button" onclick="appendSndNoteFlag('Mic Bump')" class="bg-gray-800 border border-gray-700 px-2 py-1 text-[9px] rounded-md text-yellow-300 shrink-0 btn-press">+ Mic Bump</button>
+                        <button type="button" onclick="appendSndNoteFlag('Dialogue Overlap')" class="bg-gray-800 border border-gray-700 px-2 py-1 text-[9px] rounded-md text-yellow-300 shrink-0 btn-press">+ Overlap</button>
+                        <button type="button" onclick="appendSndNoteFlag('Cloth Rustle')" class="bg-gray-800 border border-gray-700 px-2 py-1 text-[9px] rounded-md text-yellow-300 shrink-0 btn-press">+ Cloth Rustle</button>
+                    </div>
+                    <input type="text" id="sndTakeNote" placeholder="พิมพ์ Note ฝั่งเสียงสำหรับเทคนี้..." class="w-full bg-black border border-gray-700 text-xs py-2 px-3 rounded-xl text-white focus:border-purple-500">
+                </div>
+
+                <button onclick="logSoundTake()" class="w-full mt-auto bg-purple-600 hover:bg-purple-500 text-white font-black text-base py-3.5 rounded-2xl shadow-lg border border-purple-400 btn-press flex items-center justify-center space-x-2 shrink-0">
+                    <i class="fa-solid fa-microphone-lines text-xl"></i>
+                    <span>LOG SOUND TAKE</span>
+                </button>
+            </div>
+
+            <!-- ===================================================================== -->
+            <!-- TAB 3: CAM SPECS & CREW (เฉพาะข้อมูลกล้องและกองถ่าย) -->
             <!-- ===================================================================== -->
             <div id="view-specs" class="absolute inset-0 flex flex-col p-3 gap-3 bg-[#0f0f11] overflow-y-auto scroll-custom hidden">
                 
@@ -283,7 +418,7 @@
 
                 <div class="glass-panel p-3 space-y-2.5 shrink-0">
                     <div class="text-[10px] font-bold text-yellow-400 uppercase tracking-wider border-b border-gray-800 pb-1">
-                        <i class="fa-solid fa-video mr-1"></i> Camera & Multi-Cam Setup
+                        <i class="fa-solid fa-video mr-1"></i> Camera & Exposure Specs (ฝังลงใน Report อัตโนมัติ)
                     </div>
                     
                     <div class="grid grid-cols-2 gap-2">
@@ -316,9 +451,9 @@
                     </div>
 
                     <div class="grid grid-cols-4 gap-2">
-                        <div><label class="text-[9px] text-gray-400 block mb-0.5">T-Stop</label><input type="text" id="camTStop" value="T2.8" class="w-full text-xs py-1"></div>
-                        <div><label class="text-[9px] text-gray-400 block mb-0.5">ISO</label><input type="text" id="camISO" value="800" class="w-full text-xs py-1"></div>
-                        <div><label class="text-[9px] text-gray-400 block mb-0.5">WB</label><input type="text" id="camWB" value="56K" class="w-full text-xs py-1"></div>
+                        <div><label class="text-[9px] text-yellow-300 font-bold block mb-0.5">T-Stop / F-Stop</label><input type="text" id="camTStop" value="T2.8" class="w-full text-xs py-1"></div>
+                        <div><label class="text-[9px] text-yellow-300 font-bold block mb-0.5">ISO</label><input type="text" id="camISO" value="800" class="w-full text-xs py-1"></div>
+                        <div><label class="text-[9px] text-gray-400 block mb-0.5">WB</label><input type="text" id="camWB" value="5600K" class="w-full text-xs py-1"></div>
                         <div>
                             <label class="text-[9px] text-gray-400 block mb-0.5">ND Filter</label>
                             <input type="text" id="camND" value="Clear" onclick="cycleND()" readonly class="w-full text-[10px] py-1 text-center font-bold cursor-pointer bg-gray-800">
@@ -337,7 +472,7 @@
                             </select>
                         </div>
                         <div>
-                            <label class="text-[9px] text-gray-400 block mb-0.5">FPS</label>
+                            <label class="text-[9px] text-yellow-300 font-bold block mb-0.5">FPS</label>
                             <select id="camSensorFPS" class="w-full text-[10px] py-1 bg-gray-800 border-gray-700">
                                 <option value="24 fps">24 fps</option>
                                 <option value="23.976 fps">23.976 fps</option>
@@ -368,63 +503,33 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="glass-panel p-3 space-y-2.5 shrink-0">
-                    <div class="text-[10px] font-bold text-purple-400 uppercase tracking-wider border-b border-gray-800 pb-1">
-                        <i class="fa-solid fa-microphone-lines mr-1"></i> Sound Department Specs
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="text-[9px] text-gray-400 block mb-0.5">Sound Roll</label>
-                            <input type="text" id="soundRoll" value="SR001" class="w-full font-mono font-bold text-xs py-1.5">
-                        </div>
-                        <div>
-                            <label class="text-[9px] text-gray-400 block mb-0.5">Sync Type</label>
-                            <select id="soundSyncVal" class="w-full text-xs py-1.5 bg-gray-800 border-gray-700 font-bold text-green-400">
-                                <option value="SYNC">SYNC (ปกติ)</option>
-                                <option value="MOS">MOS (ไม่บันทึกเสียง)</option>
-                                <option value="WILD">WILD TRACK</option>
-                                <option value="ROOM TONE">ROOM TONE</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="text-[9px] text-gray-400 block mb-0.5">Audio Format</label>
-                            <select id="soundAudioSpec" class="w-full text-xs py-1.5 bg-gray-800 border-gray-700">
-                                <option value="48kHz / 24-bit">48kHz / 24-bit</option>
-                                <option value="96kHz / 24-bit">96kHz / 24-bit</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="text-[9px] text-gray-400 block mb-0.5">TC Frame Rate</label>
-                            <select id="soundTCFps" class="w-full text-xs py-1.5 bg-gray-800 border-gray-700">
-                                <option value="23.976 fps">23.976 fps</option>
-                                <option value="24.00 fps">24.00 fps</option>
-                                <option value="25.00 fps">25.00 fps</option>
-                                <option value="29.97 fps">29.97 fps</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="text-[9px] text-gray-400 block mb-0.5">Track Map</label>
-                        <input type="text" id="soundTrackMap" value="Tr1: Mix | Tr2: Boom | Tr3: Lav A | Tr4: Lav B" class="w-full text-xs py-1.5 font-mono">
-                    </div>
-                </div>
             </div>
 
             <!-- ===================================================================== -->
-            <!-- TAB 3: WRAP REPORT & QUICK SCENE FINDER -->
+            <!-- TAB 4: WRAP REPORT (ตารางกระชับสบายตา + สลับดู Cam/Sound + PDF Preview) -->
             <!-- ===================================================================== -->
             <div id="view-log" class="absolute inset-0 flex flex-col p-2.5 bg-[#0f0f11] hidden">
                 
+                <!-- สลับโหมดตาราง: Camera Report vs Sound Report -->
+                <div class="grid grid-cols-2 gap-1.5 mb-2 shrink-0 bg-black p-1 rounded-xl border border-gray-800">
+                    <button type="button" id="btnWrapModeCam" onclick="setWrapReportMode('camera')" class="py-1.5 rounded-lg text-[10px] font-black bg-red-600 text-white btn-press">
+                        <i class="fa-solid fa-camera mr-1"></i> CAMERA REPORT (<span id="camLogCount">0</span>)
+                    </button>
+                    <button type="button" id="btnWrapModeSound" onclick="setWrapReportMode('sound')" class="py-1.5 rounded-lg text-[10px] font-black text-gray-400 hover:text-white btn-press">
+                        <i class="fa-solid fa-microphone-lines mr-1"></i> SOUND REPORT (<span id="sndLogCount">0</span>)
+                    </button>
+                </div>
+
+                <!-- ปุ่มเปิด PDF Preview (ซูมดูก่อนส่งออก) & ส่งออก CSV / ALE -->
                 <div class="grid grid-cols-5 gap-1 mb-2 shrink-0">
-                    <button onclick="exportPDF('master')" class="bg-red-950 text-red-300 border border-red-800 py-1.5 rounded text-[8px] font-bold btn-press flex flex-col items-center justify-center gap-0.5">
-                        <i class="fa-solid fa-file-pdf"></i> Master PDF
+                    <button onclick="openPDFPreview('master')" class="bg-red-950 text-red-200 border border-red-700 py-1.5 rounded text-[8px] font-bold btn-press flex flex-col items-center justify-center gap-0.5">
+                        <i class="fa-solid fa-eye"></i> Cam PDF
                     </button>
                     <button onclick="exportCSV('master')" class="bg-blue-950 text-blue-300 border border-blue-800 py-1.5 rounded text-[8px] font-bold btn-press flex flex-col items-center justify-center gap-0.5">
-                        <i class="fa-solid fa-file-csv"></i> Master CSV
+                        <i class="fa-solid fa-file-csv"></i> Cam CSV
                     </button>
-                    <button onclick="exportPDF('sound')" class="bg-purple-950 text-purple-200 border border-purple-800 py-1.5 rounded text-[8px] font-bold btn-press flex flex-col items-center justify-center gap-0.5">
-                        <i class="fa-solid fa-file-pdf"></i> Sound PDF
+                    <button onclick="openPDFPreview('sound')" class="bg-purple-950 text-purple-200 border border-purple-700 py-1.5 rounded text-[8px] font-bold btn-press flex flex-col items-center justify-center gap-0.5">
+                        <i class="fa-solid fa-eye"></i> Sound PDF
                     </button>
                     <button onclick="exportCSV('sound')" class="bg-purple-900/40 text-purple-300 border border-purple-700/60 py-1.5 rounded text-[8px] font-bold btn-press flex flex-col items-center justify-center gap-0.5">
                         <i class="fa-solid fa-file-csv"></i> Sound CSV
@@ -434,7 +539,7 @@
                     </button>
                 </div>
 
-                <!-- ระบบค้นหาซีนด่วนเวลาผู้กำกับถาม -->
+                <!-- ค้นหาซีนด่วนเวลาผู้กำกับถาม -->
                 <div class="bg-[#16161c] border border-gray-800 rounded-xl p-2 mb-2 shrink-0 space-y-1.5">
                     <div class="flex items-center gap-1.5">
                         <div class="relative flex-1">
@@ -445,50 +550,76 @@
                             <i class="fa-solid fa-star text-yellow-400 mr-1"></i> เฉพาะดาว
                         </button>
                     </div>
-
                     <div class="flex items-center space-x-1 overflow-x-auto pb-0.5" id="quickScenePillsContainer"></div>
                 </div>
 
-                <!-- กล่องสรุปรายละเอียดซีน -->
-                <div id="sceneSummaryBox" class="bg-black/80 border border-gray-800 rounded-lg p-2 mb-2 shrink-0 max-h-24 overflow-y-auto scroll-custom">
+                <!-- กล่องสรุปรายซีน -->
+                <div id="sceneSummaryBox" class="bg-black/80 border border-gray-800 rounded-lg p-2 mb-2 shrink-0 max-h-20 overflow-y-auto scroll-custom">
                     <div class="text-[9px] font-bold text-blue-400 uppercase tracking-wider mb-1 flex justify-between">
-                        <span><i class="fa-solid fa-layer-group mr-1"></i> สรุปรายซีน (จำนวนคลิป & รายชื่อคลิป)</span>
+                        <span><i class="fa-solid fa-layer-group mr-1"></i> สรุปรายซีน</span>
                         <span id="totalScenesCount" class="text-gray-400">0 Scenes</span>
                     </div>
                     <div id="sceneSummaryList" class="space-y-1 text-[9px] text-gray-300"></div>
                 </div>
 
-                <!-- ตารางรายการ Take -->
-                <div class="text-[8px] text-gray-500 mb-1 px-0.5 flex justify-between">
-                    <span>* แตะที่ <b class="text-yellow-400">★</b> เพื่อติด/ยกเลิกดาว | แตะช่องข้อความเพื่อแก้ไขข้อมูลที่จดผิดได้ทันที</span>
-                    <span id="filteredCountLabel" class="text-gray-400"></span>
-                </div>
+                <!-- ตารางแสดงผลแบบกระชับสบายตา (ซ่อนสเปกย่อยไว้เบื้องหลัง แล้วดึงออกตอนสร้าง PDF) -->
                 <div id="logTableContainer" class="flex-1 overflow-auto scroll-custom border border-gray-800 rounded-lg bg-black relative">
                     <table class="w-full text-left text-xs whitespace-nowrap" id="logTable">
-                        <thead class="bg-[#16161a] text-gray-400 border-b border-gray-800 sticky top-0 z-10">
-                            <tr>
-                                <th class="p-1.5 w-7 bg-[#16161a]">#</th>
-                                <th class="p-1.5 text-center bg-[#16161a]">★</th>
-                                <th class="p-1.5 bg-[#16161a]">Scene</th>
-                                <th class="p-1.5 bg-[#16161a]">Shot</th>
-                                <th class="p-1.5 text-center bg-[#16161a]">Take</th>
-                                <th class="p-1.5 text-center bg-[#16161a]">Status (แตะแก้)</th>
-                                <th class="p-1.5 bg-[#16161a]">Roll / Clip #</th>
-                                <th class="p-1.5 bg-[#16161a]">Cam / Multi</th>
-                                <th class="p-1.5 bg-[#16161a]">Sound</th>
-                                <th class="p-1.5 w-44 bg-[#16161a]">Notes (แตะแก้)</th>
-                                <th class="p-1.5 text-center w-8 bg-[#16161a]">Del</th>
-                            </tr>
+                        <thead class="bg-[#16161a] text-gray-400 border-b border-gray-800 sticky top-0 z-10" id="logTableHead">
+                            <!-- หัวตารางเปลี่ยนอัตโนมัติตาม Camera / Sound -->
                         </thead>
                         <tbody id="logBody" class="divide-y divide-gray-800/50 text-gray-300"></tbody>
                     </table>
-                    <div id="emptyLogMsg" class="text-center text-gray-600 py-8 italic hidden">ไม่พบข้อมูล Take ตามเงื่อนไขที่ค้นหา</div>
+                    <div id="emptyLogMsg" class="text-center text-gray-600 py-8 italic hidden">ไม่พบข้อมูลตามเงื่อนไขที่ค้นหา</div>
                 </div>
             </div>
         </main>
     </div>
 
-    <!-- Container สำหรับสั่งพิมพ์ PDF ผ่านมือถือ -->
+    <!-- ===================================================================== -->
+    <!-- PDF PREVIEW & ZOOM MODAL (ตรวจสอบและซูมดู Report ก่อนส่งออก PDF) -->
+    <!-- ===================================================================== -->
+    <div id="pdfPreviewModal" class="fixed inset-0 bg-black/95 z-50 hidden flex flex-col">
+        <!-- แถบควบคุมการซูมและสั่งพิมพ์ PDF -->
+        <div class="bg-[#16161c] border-b border-gray-800 px-3 py-2.5 flex items-center justify-between shrink-0">
+            <div class="flex items-center space-x-2">
+                <button onclick="closePDFPreview()" class="px-2.5 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded-lg text-[10px] font-bold border border-gray-700 btn-press">
+                    <i class="fa-solid fa-xmark mr-1"></i> ปิด
+                </button>
+                <span class="text-[11px] font-black text-white hidden sm:inline" id="previewModalTitle">PDF PREVIEW</span>
+            </div>
+
+            <!-- ปุ่มซูมเข้า / ซูมออก / 100% -->
+            <div class="flex items-center space-x-1 bg-black px-2 py-1 rounded-lg border border-gray-700">
+                <button onclick="adjustPreviewZoom(-0.15)" class="w-7 h-7 bg-gray-800 hover:bg-gray-700 rounded text-white font-bold btn-press" title="ซูมออก">
+                    <i class="fa-solid fa-magnifying-glass-minus text-[10px]"></i>
+                </button>
+                <span id="previewZoomLevel" class="text-[10px] font-mono font-bold text-yellow-400 px-2">100%</span>
+                <button onclick="adjustPreviewZoom(0.15)" class="w-7 h-7 bg-gray-800 hover:bg-gray-700 rounded text-white font-bold btn-press" title="ซูมเข้า">
+                    <i class="fa-solid fa-magnifying-glass-plus text-[10px]"></i>
+                </button>
+                <button onclick="resetPreviewZoom()" class="px-2 h-7 bg-gray-800 hover:bg-gray-700 rounded text-[9px] text-gray-300 font-bold btn-press ml-1">
+                    Fit
+                </button>
+            </div>
+
+            <!-- ปุ่มส่งออก PDF จริง -->
+            <button onclick="triggerPrintFromPreview()" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white rounded-lg text-[10px] font-black shadow-lg border border-red-400 btn-press flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i> ส่งออก PDF
+            </button>
+        </div>
+
+        <!-- พื้นที่แสดงหน้ากระดาษตัวอย่าง (เลื่อนดูได้ทั้งแนวตั้งและแนวนอน) -->
+        <div class="flex-1 overflow-auto bg-[#26262e] p-4 flex justify-center items-start" id="previewScrollArea">
+            <div id="previewSheetWrapper" style="transform-origin: top left; transition: transform 0.15s ease;">
+                <div id="previewSheetContent" class="bg-white text-black shadow-2xl rounded-sm" style="width: 1020px; min-height: 680px; padding: 18px;">
+                    <!-- เนื้อหา Report สีขาวจะถูกใส่ที่นี่ -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container สำหรับสั่งพิมพ์ PDF จริง -->
     <div id="mobilePrintContainer" style="display: none;"></div>
 
     <!-- Modals (Scene & Shot) -->
@@ -548,6 +679,7 @@
                     id: 'proj_' + Date.now(),
                     name: 'Default Project',
                     logs: [],
+                    soundLogs: [],
                     state: {}
                 }],
                 currentProjectId: null
@@ -557,14 +689,18 @@
         }
 
         let logsData = [];
+        let soundLogsData = [];
+        let wrapReportMode = 'camera'; // 'camera' | 'sound'
         let selectedSceneFilter = 'ALL';
         let filterStarOnly = false;
+        let modalTarget = 'cam'; // 'cam' | 'snd'
+        let previewZoom = 1.0;
 
         const stateFields = [
-            'prodName', 'director', 'dop', 'sndMixer', 'camRoll', 'camClip', 'soundRoll', 'shootDate', 'shootDay', 
+            'prodName', 'director', 'dop', 'sndMixer', 'camRoll', 'camClip', 'shootDate', 'shootDay', 
             'sceneVal', 'shotVal', 'takeVal', 'camType', 'multiCamMode', 'lensSetupInput', 'camTStop', 'camISO', 'camWB', 
             'camID', 'camSensorFPS', 'camShutter', 'camSqueeze',
-            'soundSyncVal', 'soundAudioSpec', 'soundTCFps', 'soundTrackMap'
+            'soundRoll', 'soundClip', 'sndSceneVal', 'sndShotVal', 'sndTakeVal', 'soundSyncVal', 'soundAudioSpec', 'soundTCFps', 'soundTrackMap'
         ];
 
         function saveAppData() { setSafeItem('cine_app_data', JSON.stringify(appData)); }
@@ -586,6 +722,8 @@
 
             appData.projects.forEach(p => {
                 const isActive = p.id === appData.currentProjectId;
+                const camCount = p.logs ? p.logs.length : 0;
+                const sndCount = p.soundLogs ? p.soundLogs.length : 0;
                 const card = document.createElement('div');
                 card.className = `sidus-card p-4 rounded-2xl flex flex-col justify-between cursor-pointer btn-press min-h-[110px] relative overflow-hidden`;
                 card.onclick = () => selectProjectAndOpen(p.id);
@@ -605,7 +743,7 @@
                     <div>
                         <h3 class="font-black text-sm text-white truncate mb-1">${p.name}</h3>
                         <div class="flex items-center justify-between text-[9px] text-gray-500 font-mono">
-                            <span><i class="fa-solid fa-list mr-1 text-gray-600"></i>${p.logs ? p.logs.length : 0} Takes</span>
+                            <span><i class="fa-solid fa-camera mr-1 text-red-400"></i>${camCount} Cam | <i class="fa-solid fa-microphone mr-1 text-purple-400"></i>${sndCount} Snd</span>
                             <span><i class="fa-regular fa-calendar mr-1 text-gray-600"></i>${(p.state && p.state.shootDate) ? p.state.shootDate : 'No Date'}</span>
                         </div>
                     </div>
@@ -618,7 +756,7 @@
             const name = document.getElementById('newProjectName').value.trim();
             if(!name) return alert('กรุณาพิมพ์ชื่อโปรเจกต์');
             
-            const newProj = { id: 'proj_' + Date.now(), name: name, logs: [], state: {} };
+            const newProj = { id: 'proj_' + Date.now(), name: name, logs: [], soundLogs: [], state: {} };
             appData.projects.push(newProj);
             appData.currentProjectId = newProj.id;
             saveAppData();
@@ -651,7 +789,11 @@
 
         function loadProjectData() {
             const project = getCurrentProject();
-            logsData = project.logs || [];
+            if (!project.logs) project.logs = [];
+            if (!project.soundLogs) project.soundLogs = [];
+            logsData = project.logs;
+            soundLogsData = project.soundLogs;
+
             logsData.forEach(l => {
                 if (l.isStarred === undefined) {
                     l.isStarred = (l.status === 'Circled Take');
@@ -672,6 +814,7 @@
                     if(document.getElementById(id) && project.state[id]) document.getElementById(id).value = project.state[id];
                 });
                 if(project.state.prefix) document.getElementById('prefixBtn').innerText = project.state.prefix;
+                if(project.state.sndPrefix) document.getElementById('sndPrefixBtn').innerText = project.state.sndPrefix;
                 if(project.state.shotMode) {
                     shotMode = project.state.shotMode;
                     document.getElementById('shotModeBtn').innerText = `Shot: ${shotMode === 'letter' ? 'Letters' : 'Numbers'}`;
@@ -694,6 +837,7 @@
             const state = {};
             stateFields.forEach(id => { if(document.getElementById(id)) state[id] = document.getElementById(id).value; });
             state.prefix = document.getElementById('prefixBtn').innerText;
+            state.sndPrefix = document.getElementById('sndPrefixBtn').innerText;
             state.shotMode = shotMode;
             state.activeLens = document.getElementById('activeLens').value;
             state.camND = document.getElementById('camND').value;
@@ -707,14 +851,15 @@
         document.addEventListener('input', (e) => { if(stateFields.includes(e.target.id)) saveState(); });
 
         function switchMainTab(tab) {
-            const views = ['slate', 'specs', 'log'];
+            const views = ['slate', 'sound', 'specs', 'log'];
             views.forEach(v => {
                 document.getElementById('view-' + v).classList.add('hidden');
-                document.getElementById('tab-main-' + v).className = "py-2.5 text-[11px] font-bold text-gray-500 hover:text-white tracking-wide flex items-center justify-center gap-1.5";
+                document.getElementById('tab-main-' + v).className = "py-2.5 text-[10px] font-bold text-gray-500 hover:text-white tracking-wide flex items-center justify-center gap-1";
             });
 
             document.getElementById('view-' + tab).classList.remove('hidden');
-            document.getElementById('tab-main-' + tab).className = "py-2.5 text-[11px] font-bold border-b-2 border-red-500 text-red-500 tracking-wide flex items-center justify-center gap-1.5";
+            const activeColor = tab === 'sound' ? 'border-purple-500 text-purple-400' : 'border-red-500 text-red-500';
+            document.getElementById('tab-main-' + tab).className = `py-2.5 text-[10px] font-bold border-b-2 ${activeColor} tracking-wide flex items-center justify-center gap-1`;
             
             if (tab === 'log') renderLogs();
         }
@@ -735,6 +880,13 @@
             saveState();
         }
 
+        let sndPrefixIdx = 0;
+        function cycleSndPrefix() {
+            sndPrefixIdx = (sndPrefixIdx + 1) % prefixes.length;
+            document.getElementById('sndPrefixBtn').innerText = prefixes[sndPrefixIdx];
+            saveState();
+        }
+
         const ndSteps = ["Clear", "0.3 (1 Stop)", "0.6 (2 Stops)", "0.9 (3 Stops)", "1.2 (4 Stops)"];
         let ndIndex = 0;
         function cycleND() {
@@ -743,37 +895,39 @@
             saveState();
         }
 
-        function updateCamClip(delta) {
-            const input = document.getElementById('camClip');
-            let val = input.value.trim();
-            const match = val.match(/^([a-zA-Z_-]*)(\d+)$/);
+        function incrementCodeString(val, delta, defaultVal) {
+            const match = val.trim().match(/^([a-zA-Z_-]*)(\d+)$/);
             if (match) {
                 const prefix = match[1];
                 const numStr = match[2];
                 const nextNum = Math.max(1, parseInt(numStr, 10) + delta);
-                const padded = String(nextNum).padStart(numStr.length, '0');
-                input.value = prefix + padded;
-            } else {
-                let num = parseInt(val, 10);
-                input.value = !isNaN(num) ? Math.max(1, num + delta) : 'C001';
+                return prefix + String(nextNum).padStart(numStr.length, '0');
             }
+            const num = parseInt(val, 10);
+            return !isNaN(num) ? String(Math.max(1, num + delta)) : defaultVal;
+        }
+
+        function updateCamClip(delta) {
+            const input = document.getElementById('camClip');
+            input.value = incrementCodeString(input.value, delta, 'C001');
             saveState();
         }
 
-        // ระบบรีเซ็ตเลข Take กลับเป็น 1
-        function resetTake() {
-            document.getElementById('takeVal').value = 1;
+        function updateSoundClip(delta) {
+            const input = document.getElementById('soundClip');
+            input.value = incrementCodeString(input.value, delta, 'S001');
             saveState();
         }
 
-        // เปลี่ยน Scene -> รีเซ็ตเลข Take กลับเป็น 1 อัตโนมัติ
+        function resetTake() { document.getElementById('takeVal').value = 1; saveState(); }
+        function resetSndTake() { document.getElementById('sndTakeVal').value = 1; saveState(); }
+
         function updateScene(c) {
             let v = parseInt(document.getElementById('sceneVal').value) || 1;
             document.getElementById('sceneVal').value = Math.max(1, v + c);
             resetTake();
         }
 
-        // เปลี่ยน Shot -> รีเซ็ตเลข Take กลับเป็น 1 อัตโนมัติ
         function updateShot(c) {
             let val = document.getElementById('shotVal').value;
             if(shotMode === 'letter') {
@@ -795,6 +949,88 @@
             saveState();
         }
 
+        // ฟังก์ชันควบคุม Sound Slate
+        function syncSoundSlateFromCam() {
+            document.getElementById('sndPrefixBtn').innerText = document.getElementById('prefixBtn').innerText;
+            document.getElementById('sndSceneVal').value = document.getElementById('sceneVal').value;
+            document.getElementById('sndShotVal').value = document.getElementById('shotVal').value;
+            document.getElementById('sndTakeVal').value = document.getElementById('takeVal').value;
+            saveState();
+        }
+
+        function updateSndScene(c) {
+            let v = parseInt(document.getElementById('sndSceneVal').value) || 1;
+            document.getElementById('sndSceneVal').value = Math.max(1, v + c);
+            resetSndTake();
+        }
+
+        function updateSndShot(c) {
+            let val = document.getElementById('sndShotVal').value;
+            if (/^[A-Za-z]$/.test(val)) {
+                let code = val.toUpperCase().charCodeAt(0) + c;
+                if (code >= 65 && code <= 90) {
+                    document.getElementById('sndShotVal').value = String.fromCharCode(code);
+                    resetSndTake();
+                }
+            } else {
+                let num = parseInt(val) || 1;
+                document.getElementById('sndShotVal').value = Math.max(1, num + c);
+                resetSndTake();
+            }
+        }
+
+        function updateSndTake(c) {
+            let v = parseInt(document.getElementById('sndTakeVal').value) || 1;
+            document.getElementById('sndTakeVal').value = Math.max(1, v + c);
+            saveState();
+        }
+
+        function setSoundSync(s, b) {
+            document.querySelectorAll('.sound-sync-btn').forEach(x => x.className = 'sound-sync-btn bg-gray-800 border border-gray-700 text-gray-300 py-1.5 text-[9px] rounded-lg font-bold btn-press');
+            b.className = 'sound-sync-btn bg-purple-900 border border-purple-500 text-white py-1.5 text-[9px] rounded-lg font-bold btn-press';
+            document.getElementById('soundSyncVal').value = s;
+            saveState();
+        }
+
+        function toggleSndStar() {
+            const input = document.getElementById('isSndStarredVal');
+            const btn = document.getElementById('btnSndStar');
+            const icon = document.getElementById('sndStarIcon');
+            const text = document.getElementById('sndStarText');
+            const isStarred = input.value === 'true';
+
+            if (isStarred) {
+                input.value = 'false';
+                btn.className = "py-2 rounded-lg border border-gray-700 bg-gray-800 text-gray-300 font-bold text-[10px] flex items-center justify-center gap-1 btn-press";
+                icon.className = "fa-solid fa-star text-gray-500";
+                text.innerText = "ติดดาว ★";
+            } else {
+                input.value = 'true';
+                btn.className = "py-2 rounded-lg border-2 border-yellow-400 bg-yellow-950/60 text-yellow-300 font-bold text-[10px] flex items-center justify-center gap-1 btn-press";
+                icon.className = "fa-solid fa-star text-yellow-400";
+                text.innerText = "★ ติดดาวแล้ว";
+            }
+        }
+
+        function toggleSndIssue(statusStr, btn) {
+            const input = document.getElementById('sndIssueStatusVal');
+            const allBtns = document.querySelectorAll('.snd-issue-btn');
+            if (input.value === statusStr) {
+                input.value = '-';
+                allBtns.forEach(b => b.classList.remove('ring-2', 'ring-white', 'bg-gray-700'));
+            } else {
+                input.value = statusStr;
+                allBtns.forEach(b => b.classList.remove('ring-2', 'ring-white', 'bg-gray-700'));
+                btn.classList.add('ring-2', 'ring-white', 'bg-gray-700');
+            }
+        }
+
+        function appendSndNoteFlag(f) {
+            const i = document.getElementById('sndTakeNote');
+            i.value = i.value.trim() === '' ? f : i.value + ', ' + f;
+        }
+
+        // ฟังก์ชันดาว & สถานะฝั่งกล้อง
         function toggleStar() {
             const input = document.getElementById('isCircledVal');
             const btn = document.getElementById('btnCircledStar');
@@ -865,27 +1101,48 @@
         }
 
         function setModalValue(i, v) { document.getElementById(i).value = v; }
-        function openSceneModal() { document.getElementById('sceneCustomInput').value = document.getElementById('sceneVal').value; document.getElementById('sceneModal').classList.remove('hidden'); }
+        function openSceneModal(target = 'cam') {
+            modalTarget = target;
+            const val = target === 'snd' ? document.getElementById('sndSceneVal').value : document.getElementById('sceneVal').value;
+            document.getElementById('sceneCustomInput').value = val;
+            document.getElementById('sceneModal').classList.remove('hidden');
+        }
         function closeSceneModal() { document.getElementById('sceneModal').classList.add('hidden'); }
         function confirmSceneModal() {
             const v = document.getElementById('sceneCustomInput').value.trim();
             if(v) {
-                document.getElementById('sceneVal').value = v;
-                resetTake(); // รีเซ็ต Take เป็น 1 เมื่อเปลี่ยนซีนผ่าน Modal
+                if (modalTarget === 'snd') {
+                    document.getElementById('sndSceneVal').value = v;
+                    resetSndTake();
+                } else {
+                    document.getElementById('sceneVal').value = v;
+                    resetTake();
+                }
             }
             closeSceneModal();
         }
-        function openShotModal() { document.getElementById('shotCustomInput').value = document.getElementById('shotVal').value; document.getElementById('shotModal').classList.remove('hidden'); }
+        function openShotModal(target = 'cam') {
+            modalTarget = target;
+            const val = target === 'snd' ? document.getElementById('sndShotVal').value : document.getElementById('shotVal').value;
+            document.getElementById('shotCustomInput').value = val;
+            document.getElementById('shotModal').classList.remove('hidden');
+        }
         function closeShotModal() { document.getElementById('shotModal').classList.add('hidden'); }
         function confirmShotModal() {
             const v = document.getElementById('shotCustomInput').value.trim().toUpperCase();
             if(v) {
-                document.getElementById('shotVal').value = v;
-                resetTake(); // รีเซ็ต Take เป็น 1 เมื่อเปลี่ยนช็อตผ่าน Modal
+                if (modalTarget === 'snd') {
+                    document.getElementById('sndShotVal').value = v;
+                    resetSndTake();
+                } else {
+                    document.getElementById('shotVal').value = v;
+                    resetTake();
+                }
             }
             closeShotModal();
         }
 
+        // บันทึกเทคฝั่งกล้อง (ฝังข้อมูล T-Stop/F-Stop, ISO, FPS, WB, ND ไว้ใน Object)
         function logTake() {
             const prefix = document.getElementById('prefixBtn').innerText;
             const logEntry = {
@@ -896,14 +1153,17 @@
                 status: document.getElementById('issueStatusVal').value || '-',
                 camRoll: document.getElementById('camRoll').value || 'A001',
                 camClip: document.getElementById('camClip').value || 'C001',
+                // สเปกกล้องที่ฝังไว้เพื่อดึงตอนออก PDF
                 camType: document.getElementById('camType').value || '-',
                 multiCamMode: document.getElementById('multiCamMode').value || 'Single Cam',
                 camID: document.getElementById('camID').value || 'A-Cam',
                 lens: document.getElementById('activeLens').value || '-',
                 camTStop: document.getElementById('camTStop').value || '-',
-                soundRoll: document.getElementById('soundRoll').value || '-',
-                soundSync: document.getElementById('soundSyncVal').value || 'SYNC',
-                soundTrack: document.getElementById('soundTrackMap').value || '-',
+                camISO: document.getElementById('camISO').value || '-',
+                camSensorFPS: document.getElementById('camSensorFPS').value || '-',
+                camWB: document.getElementById('camWB').value || '-',
+                camND: document.getElementById('camND').value || '-',
+                camShutter: document.getElementById('camShutter').value || '-',
                 notes: document.getElementById('takeNote').value,
                 id: Date.now()
             };
@@ -923,48 +1183,94 @@
             updateCamClip(1);
         }
 
-        // =========================================================================
-        // 🔎 WRAP REPORT: QUICK SCENE FINDER & INLINE EDITING
-        // =========================================================================
+        // บันทึกเทคฝั่งเสียงแยกต่างหาก (Sound Report)
+        function logSoundTake() {
+            const prefix = document.getElementById('sndPrefixBtn').innerText;
+            const sndEntry = {
+                scene: (prefix !== '-' ? prefix + ' ' : '') + document.getElementById('sndSceneVal').value,
+                shot: document.getElementById('sndShotVal').value,
+                take: document.getElementById('sndTakeVal').value,
+                isStarred: document.getElementById('isSndStarredVal').value === 'true',
+                status: document.getElementById('sndIssueStatusVal').value || '-',
+                soundRoll: document.getElementById('soundRoll').value || 'SR001',
+                soundClip: document.getElementById('soundClip').value || 'S001',
+                soundSync: document.getElementById('soundSyncVal').value || 'SYNC',
+                soundAudioSpec: document.getElementById('soundAudioSpec').value || '48kHz / 24-bit',
+                soundTCFps: document.getElementById('soundTCFps').value || '24.00 fps',
+                soundTrack: document.getElementById('soundTrackMap').value || '-',
+                notes: document.getElementById('sndTakeNote').value,
+                id: Date.now()
+            };
 
-        function setSceneFilter(sc) {
-            selectedSceneFilter = sc;
+            const project = getCurrentProject();
+            project.soundLogs.unshift(sndEntry);
+            soundLogsData = project.soundLogs;
+            saveAppData();
+
+            document.getElementById('sndTakeNote').value = '';
+            if (document.getElementById('isSndStarredVal').value === 'true') toggleSndStar();
+            document.getElementById('sndIssueStatusVal').value = '-';
+            document.querySelectorAll('.snd-issue-btn').forEach(b => b.classList.remove('ring-2', 'ring-white', 'bg-gray-700'));
+
             renderLogs();
+            updateSndTake(1);
+            updateSoundClip(1);
         }
 
-        function toggleStarFilter() {
-            filterStarOnly = !filterStarOnly;
-            const btn = document.getElementById('btnFilterStarOnly');
-            if (filterStarOnly) {
-                btn.className = "px-2.5 py-1 rounded-lg border border-yellow-400 bg-yellow-950/60 text-yellow-300 text-[9px] font-bold btn-press shrink-0";
+        // =========================================================================
+        // 🔎 WRAP REPORT (ตารางกระชับสบายตา ไม่มีช่อง Status แตะแก้ไข)
+        // =========================================================================
+
+        function setWrapReportMode(mode) {
+            wrapReportMode = mode;
+            selectedSceneFilter = 'ALL';
+            const btnCam = document.getElementById('btnWrapModeCam');
+            const btnSnd = document.getElementById('btnWrapModeSound');
+
+            if (mode === 'camera') {
+                btnCam.className = "py-1.5 rounded-lg text-[10px] font-black bg-red-600 text-white btn-press";
+                btnSnd.className = "py-1.5 rounded-lg text-[10px] font-black text-gray-400 hover:text-white btn-press";
             } else {
-                btn.className = "px-2.5 py-1 rounded-lg border border-gray-700 bg-gray-800 text-gray-300 text-[9px] font-bold btn-press shrink-0";
+                btnCam.className = "py-1.5 rounded-lg text-[10px] font-black text-gray-400 hover:text-white btn-press";
+                btnSnd.className = "py-1.5 rounded-lg text-[10px] font-black bg-purple-600 text-white btn-press";
             }
             renderLogs();
         }
 
-        function toggleLogStar(index) {
-            logsData[index].isStarred = !logsData[index].isStarred;
+        function setSceneFilter(sc) { selectedSceneFilter = sc; renderLogs(); }
+
+        function toggleStarFilter() {
+            filterStarOnly = !filterStarOnly;
+            const btn = document.getElementById('btnFilterStarOnly');
+            btn.className = filterStarOnly 
+                ? "px-2.5 py-1 rounded-lg border border-yellow-400 bg-yellow-950/60 text-yellow-300 text-[9px] font-bold btn-press shrink-0"
+                : "px-2.5 py-1 rounded-lg border border-gray-700 bg-gray-800 text-gray-300 text-[9px] font-bold btn-press shrink-0";
+            renderLogs();
+        }
+
+        function toggleActiveLogStar(index) {
+            const list = wrapReportMode === 'sound' ? soundLogsData : logsData;
+            list[index].isStarred = !list[index].isStarred;
             saveAppData();
             renderLogs();
         }
 
-        function cycleLogIssue(index) {
-            const issueCycle = ['-', 'B-Negative', 'NGA', 'NGS', 'NGC', 'No Good'];
-            const current = logsData[index].status || '-';
-            const nextIdx = (issueCycle.indexOf(current) + 1) % issueCycle.length;
-            logsData[index].status = issueCycle[nextIdx];
-            saveAppData();
-            renderLogs();
-        }
-
-        function updateLogField(index, field, value) {
-            logsData[index][field] = value;
+        function updateActiveLogField(index, field, value) {
+            const list = wrapReportMode === 'sound' ? soundLogsData : logsData;
+            list[index][field] = value;
             saveAppData();
             renderSceneSummaryOnly();
         }
 
-        function buildSceneSummaryData(targetLogs = logsData) {
+        function deleteActiveLog(index) {
+            if (!confirm("ลบรายการนี้?")) return;
+            const list = wrapReportMode === 'sound' ? soundLogsData : logsData;
+            list.splice(index, 1);
+            saveAppData();
+            renderLogs();
+        }
+
+        function buildSceneSummaryData(targetLogs, isSound = false) {
             const summaryMap = {};
             const chronologicalLogs = [...targetLogs].reverse();
 
@@ -976,8 +1282,8 @@
                 summaryMap[sc].count += 1;
                 if (log.isStarred) summaryMap[sc].circledCount += 1;
                 const starMark = log.isStarred ? '★' : '';
-                const clipLabel = `${log.camRoll || ''}_${log.camClip || 'C001'} (${log.shot}-T${log.take}${starMark})`;
-                summaryMap[sc].clips.push(clipLabel);
+                const clipCode = isSound ? `${log.soundRoll || ''}_${log.soundClip || 'S001'}` : `${log.camRoll || ''}_${log.camClip || 'C001'}`;
+                summaryMap[sc].clips.push(`${clipCode} (${log.shot}-T${log.take}${starMark})`);
             });
 
             return Object.values(summaryMap);
@@ -986,14 +1292,17 @@
         function renderSceneSummaryOnly() {
             const summaryList = document.getElementById('sceneSummaryList');
             const totalScenesCount = document.getElementById('totalScenesCount');
-            const allSummaries = buildSceneSummaryData(logsData);
+            const isSound = wrapReportMode === 'sound';
+            const activeList = isSound ? soundLogsData : logsData;
+
+            const allSummaries = buildSceneSummaryData(activeList, isSound);
             const displaySummaries = selectedSceneFilter === 'ALL' 
                 ? allSummaries 
                 : allSummaries.filter(s => s.scene === selectedSceneFilter);
 
             totalScenesCount.innerText = `${displaySummaries.length} Scenes`;
             if (displaySummaries.length === 0) {
-                summaryList.innerHTML = '<div class="text-gray-600 italic">ยังไม่มีข้อมูลคลิปในโปรเจกต์</div>';
+                summaryList.innerHTML = '<div class="text-gray-600 italic">ยังไม่มีข้อมูลในหมวดนี้</div>';
             } else {
                 summaryList.innerHTML = displaySummaries.map(s => `
                     <div class="bg-[#16161c] border border-gray-800 rounded px-2 py-1 flex flex-col">
@@ -1005,44 +1314,56 @@
                             </span>
                         </div>
                         <div class="text-[8px] text-gray-400 font-mono mt-0.5 break-all">
-                            รายการคลิป: ${s.clips.join(', ')}
+                            รายการ: ${s.clips.join(', ')}
                         </div>
                     </div>
                 `).join('');
             }
         }
 
-        function getIssueBadgeHtml(status, isPrint = false) {
-            if (status === 'B-Negative') {
-                return isPrint ? '<span style="color:#a16207; font-weight:bold;">B-NEG</span>' : '<span class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-yellow-900 text-yellow-300">B-Neg</span>';
-            }
-            if (status === 'NGA') {
-                return isPrint ? '<span style="color:#c2410c; font-weight:bold;">NGA (Actor)</span>' : '<span class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-orange-950 text-orange-300 border border-orange-800">NGA</span>';
-            }
-            if (status === 'NGS') {
-                return isPrint ? '<span style="color:#7e22ce; font-weight:bold;">NGS (Sound)</span>' : '<span class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-purple-950 text-purple-300 border border-purple-800">NGS</span>';
-            }
-            if (status === 'NGC') {
-                return isPrint ? '<span style="color:#be185d; font-weight:bold;">NGC (Cam)</span>' : '<span class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-pink-950 text-pink-300 border border-pink-800">NGC</span>';
-            }
-            if (status === 'No Good') {
-                return isPrint ? '<span style="color:#b91c1c; font-weight:bold;">NG</span>' : '<span class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-red-900 text-red-300">NG</span>';
-            }
-            return isPrint ? '-' : '<span class="text-[9px] text-gray-500">OK / -</span>';
-        }
-
         function renderLogs() {
+            const thead = document.getElementById('logTableHead');
             const tbody = document.getElementById('logBody');
             const emptyMsg = document.getElementById('emptyLogMsg');
             const pillsContainer = document.getElementById('quickScenePillsContainer');
             const searchQuery = (document.getElementById('wrapSearchInput')?.value || '').trim().toLowerCase();
 
-            document.getElementById('logCountBadge').innerText = logsData.length;
+            document.getElementById('camLogCount').innerText = logsData.length;
+            document.getElementById('sndLogCount').innerText = soundLogsData.length;
+            document.getElementById('logCountBadge').innerText = logsData.length + soundLogsData.length;
 
-            const allScenes = [...new Set(logsData.map(l => l.scene))];
-            let pillsHtml = `<button onclick="setSceneFilter('ALL')" class="px-2 py-1 rounded-md text-[9px] font-bold shrink-0 btn-press ${selectedSceneFilter === 'ALL' ? 'bg-red-600 text-white' : 'bg-gray-800 text-gray-400 border border-gray-700'}">ทั้งหมด (${logsData.length})</button>`;
+            const isSound = wrapReportMode === 'sound';
+            const activeList = isSound ? soundLogsData : logsData;
+
+            // หัวตารางแบบกระชับสบายตา (ไม่มีคอลัมน์ Status แตะแก้ไข และไม่รกสเปกย่อย)
+            thead.innerHTML = isSound
+                ? `<tr>
+                    <th class="p-1.5 w-7 bg-[#16161a]">#</th>
+                    <th class="p-1.5 text-center bg-[#16161a]">★</th>
+                    <th class="p-1.5 bg-[#16161a]">Scene</th>
+                    <th class="p-1.5 bg-[#16161a]">Shot</th>
+                    <th class="p-1.5 text-center bg-[#16161a]">Take</th>
+                    <th class="p-1.5 bg-[#16161a]">Sound Roll / File</th>
+                    <th class="p-1.5 bg-[#16161a]">Sync</th>
+                    <th class="p-1.5 w-48 bg-[#16161a]">Notes</th>
+                    <th class="p-1.5 text-center w-8 bg-[#16161a]">Del</th>
+                </tr>`
+                : `<tr>
+                    <th class="p-1.5 w-7 bg-[#16161a]">#</th>
+                    <th class="p-1.5 text-center bg-[#16161a]">★</th>
+                    <th class="p-1.5 bg-[#16161a]">Scene</th>
+                    <th class="p-1.5 bg-[#16161a]">Shot</th>
+                    <th class="p-1.5 text-center bg-[#16161a]">Take</th>
+                    <th class="p-1.5 bg-[#16161a]">Roll / Clip #</th>
+                    <th class="p-1.5 w-48 bg-[#16161a]">Notes</th>
+                    <th class="p-1.5 text-center w-8 bg-[#16161a]">Del</th>
+                </tr>`;
+
+            // ปุ่มกรองซีนด่วน
+            const allScenes = [...new Set(activeList.map(l => l.scene))];
+            let pillsHtml = `<button onclick="setSceneFilter('ALL')" class="px-2 py-1 rounded-md text-[9px] font-bold shrink-0 btn-press ${selectedSceneFilter === 'ALL' ? (isSound ? 'bg-purple-600 text-white' : 'bg-red-600 text-white') : 'bg-gray-800 text-gray-400 border border-gray-700'}">ทั้งหมด (${activeList.length})</button>`;
             allScenes.forEach(sc => {
-                const count = logsData.filter(l => l.scene === sc).length;
+                const count = activeList.filter(l => l.scene === sc).length;
                 const active = selectedSceneFilter === sc;
                 pillsHtml += `<button onclick="setSceneFilter('${sc.replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-md text-[9px] font-bold shrink-0 btn-press ${active ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-300 border border-gray-700'}">${sc} (${count})</button>`;
             });
@@ -1053,11 +1374,11 @@
             tbody.innerHTML = '';
             let visibleCount = 0;
 
-            logsData.forEach((log, index) => {
+            activeList.forEach((log, index) => {
                 if (selectedSceneFilter !== 'ALL' && log.scene !== selectedSceneFilter) return;
                 if (filterStarOnly && !log.isStarred) return;
                 if (searchQuery) {
-                    const hay = `${log.scene} ${log.shot} ${log.take} ${log.camRoll} ${log.camClip} ${log.notes} ${log.status}`.toLowerCase();
+                    const hay = `${log.scene} ${log.shot} ${log.take} ${log.camRoll || ''} ${log.camClip || ''} ${log.soundRoll || ''} ${log.soundClip || ''} ${log.notes || ''}`.toLowerCase();
                     if (!hay.includes(searchQuery)) return;
                 }
 
@@ -1065,73 +1386,282 @@
                 const tr = document.createElement('tr');
                 tr.className = log.isStarred ? "bg-yellow-950/15 hover:bg-gray-900 border-b border-gray-800/40" : "hover:bg-gray-900 border-b border-gray-800/40";
                 
-                const issueBadge = getIssueBadgeHtml(log.status, false);
                 const starIcon = log.isStarred 
                     ? '<i class="fa-solid fa-star text-yellow-400 text-xs"></i>' 
                     : '<i class="fa-regular fa-star text-gray-600 text-xs"></i>';
 
-                tr.innerHTML = `
-                    <td class="p-1.5 text-gray-500">${logsData.length - index}</td>
-                    <td class="p-1.5 text-center cursor-pointer" onclick="toggleLogStar(${index})" title="แตะเพื่อติดหรือยกเลิกดาว">${starIcon}</td>
-                    <td class="p-1.5"><input type="text" value="${log.scene || ''}" onchange="updateLogField(${index}, 'scene', this.value)" class="w-16 bg-transparent border-b border-gray-800 font-bold text-white text-[10px] px-1 py-0.5"></td>
-                    <td class="p-1.5"><input type="text" value="${log.shot || ''}" onchange="updateLogField(${index}, 'shot', this.value)" class="w-10 bg-transparent border-b border-gray-800 font-bold text-yellow-400 text-center text-[10px] px-1 py-0.5"></td>
-                    <td class="p-1.5 text-center"><input type="text" value="${log.take || ''}" onchange="updateLogField(${index}, 'take', this.value)" class="w-9 bg-transparent border-b border-gray-800 font-mono font-bold text-red-400 text-center text-[10px] px-1 py-0.5"></td>
-                    <td class="p-1.5 text-center cursor-pointer" onclick="cycleLogIssue(${index})" title="แตะเพื่อเปลี่ยนสถานะ">${issueBadge}</td>
-                    <td class="p-1.5 font-mono">
-                        <span class="text-blue-400">${log.camRoll || '-'}</span> / 
-                        <input type="text" value="${log.camClip || ''}" onchange="updateLogField(${index}, 'camClip', this.value)" class="w-12 bg-transparent border-b border-gray-800 text-emerald-300 font-bold text-[10px] px-1 py-0.5">
-                    </td>
-                    <td class="p-1.5 text-gray-300">
-                        <div class="font-bold text-[9px]">${log.camType || '-'} (${log.camID || 'A-Cam'})</div>
-                        <div class="text-[8px] text-blue-400">${log.multiCamMode || 'Single Cam'}</div>
-                    </td>
-                    <td class="p-1.5">
-                        <span class="text-purple-400 font-mono mr-1">${log.soundRoll || '-'}</span>
-                        <span class="px-1 py-0.2 rounded text-[8px] font-bold ${log.soundSync === 'SYNC' ? 'bg-green-950 text-green-400' : 'bg-red-950 text-red-400'}">${log.soundSync}</span>
-                    </td>
-                    <td class="p-1.5"><input type="text" value="${log.notes || ''}" onchange="updateLogField(${index}, 'notes', this.value)" placeholder="-" class="w-full bg-transparent border-b border-gray-800 text-[10px] text-gray-300 px-1 py-0.5"></td>
-                    <td class="p-1.5 text-center"><button onclick="deleteLog(${index})" class="text-gray-600 hover:text-red-500"><i class="fa-solid fa-trash-can"></i></button></td>
-                `;
+                if (isSound) {
+                    tr.innerHTML = `
+                        <td class="p-1.5 text-gray-500">${activeList.length - index}</td>
+                        <td class="p-1.5 text-center cursor-pointer" onclick="toggleActiveLogStar(${index})">${starIcon}</td>
+                        <td class="p-1.5"><input type="text" value="${log.scene || ''}" onchange="updateActiveLogField(${index}, 'scene', this.value)" class="w-16 bg-transparent border-b border-gray-800 font-bold text-white text-[10px] px-1 py-0.5"></td>
+                        <td class="p-1.5"><input type="text" value="${log.shot || ''}" onchange="updateActiveLogField(${index}, 'shot', this.value)" class="w-10 bg-transparent border-b border-gray-800 font-bold text-yellow-400 text-center text-[10px] px-1 py-0.5"></td>
+                        <td class="p-1.5 text-center"><input type="text" value="${log.take || ''}" onchange="updateActiveLogField(${index}, 'take', this.value)" class="w-9 bg-transparent border-b border-gray-800 font-mono font-bold text-purple-400 text-center text-[10px] px-1 py-0.5"></td>
+                        <td class="p-1.5 font-mono">
+                            <span class="text-purple-400">${log.soundRoll || '-'}</span> / 
+                            <input type="text" value="${log.soundClip || ''}" onchange="updateActiveLogField(${index}, 'soundClip', this.value)" class="w-12 bg-transparent border-b border-gray-800 text-purple-200 font-bold text-[10px] px-1 py-0.5">
+                        </td>
+                        <td class="p-1.5"><span class="px-1.5 py-0.5 rounded text-[8px] font-bold ${log.soundSync === 'SYNC' ? 'bg-green-950 text-green-400' : 'bg-red-950 text-red-400'}">${log.soundSync}</span></td>
+                        <td class="p-1.5"><input type="text" value="${log.notes || ''}" onchange="updateActiveLogField(${index}, 'notes', this.value)" placeholder="-" class="w-full bg-transparent border-b border-gray-800 text-[10px] text-gray-300 px-1 py-0.5"></td>
+                        <td class="p-1.5 text-center"><button onclick="deleteActiveLog(${index})" class="text-gray-600 hover:text-red-500"><i class="fa-solid fa-trash-can"></i></button></td>
+                    `;
+                } else {
+                    tr.innerHTML = `
+                        <td class="p-1.5 text-gray-500">${activeList.length - index}</td>
+                        <td class="p-1.5 text-center cursor-pointer" onclick="toggleActiveLogStar(${index})">${starIcon}</td>
+                        <td class="p-1.5"><input type="text" value="${log.scene || ''}" onchange="updateActiveLogField(${index}, 'scene', this.value)" class="w-16 bg-transparent border-b border-gray-800 font-bold text-white text-[10px] px-1 py-0.5"></td>
+                        <td class="p-1.5"><input type="text" value="${log.shot || ''}" onchange="updateActiveLogField(${index}, 'shot', this.value)" class="w-10 bg-transparent border-b border-gray-800 font-bold text-yellow-400 text-center text-[10px] px-1 py-0.5"></td>
+                        <td class="p-1.5 text-center"><input type="text" value="${log.take || ''}" onchange="updateActiveLogField(${index}, 'take', this.value)" class="w-9 bg-transparent border-b border-gray-800 font-mono font-bold text-red-400 text-center text-[10px] px-1 py-0.5"></td>
+                        <td class="p-1.5 font-mono">
+                            <span class="text-blue-400">${log.camRoll || '-'}</span> / 
+                            <input type="text" value="${log.camClip || ''}" onchange="updateActiveLogField(${index}, 'camClip', this.value)" class="w-12 bg-transparent border-b border-gray-800 text-emerald-300 font-bold text-[10px] px-1 py-0.5">
+                        </td>
+                        <td class="p-1.5"><input type="text" value="${log.notes || ''}" onchange="updateActiveLogField(${index}, 'notes', this.value)" placeholder="-" class="w-full bg-transparent border-b border-gray-800 text-[10px] text-gray-300 px-1 py-0.5"></td>
+                        <td class="p-1.5 text-center"><button onclick="deleteActiveLog(${index})" class="text-gray-600 hover:text-red-500"><i class="fa-solid fa-trash-can"></i></button></td>
+                    `;
+                }
                 tbody.appendChild(tr);
             });
 
-            document.getElementById('filteredCountLabel').innerText = `แสดง ${visibleCount} จาก ${logsData.length} เทค`;
             if(visibleCount === 0) emptyMsg.classList.remove('hidden');
             else emptyMsg.classList.add('hidden');
         }
 
-        function deleteLog(index) { if(confirm("ลบ Take นี้?")) { logsData.splice(index, 1); saveAppData(); renderLogs(); } }
+        // =========================================================================
+        // 🔍 PDF PREVIEW WITH ZOOM + FULL SPEC EXTRACTION (T-Stop/F-Stop, ISO, FPS)
+        // =========================================================================
+
+        function getIssueBadgeText(status) {
+            if (status === 'B-Negative') return '<span style="color:#a16207; font-weight:bold;">B-NEG</span>';
+            if (status === 'NGA') return '<span style="color:#c2410c; font-weight:bold;">NGA (Actor)</span>';
+            if (status === 'NGS') return '<span style="color:#7e22ce; font-weight:bold;">NGS (Sound)</span>';
+            if (status === 'NGC') return '<span style="color:#be185d; font-weight:bold;">NGC (Cam)</span>';
+            if (status === 'No Good') return '<span style="color:#b91c1c; font-weight:bold;">NG</span>';
+            return '-';
+        }
+
+        function buildReportDocumentHTML(mode = 'master') {
+            const isSound = mode === 'sound';
+            const targetList = isSound ? soundLogsData : logsData;
+
+            const proj = getCurrentProject();
+            const prodName = document.getElementById('prodName').value || proj.name || 'Project';
+            const date = document.getElementById('shootDate').value || (proj.state ? proj.state.shootDate : '');
+            const shootDay = document.getElementById('shootDay').value || 'Day 1';
+            const director = document.getElementById('director').value || '-';
+            const dop = document.getElementById('dop').value || '-';
+            const sndMixer = document.getElementById('sndMixer').value || '-';
+            const camType = document.getElementById('camType').value || '-';
+            const multiCamMode = document.getElementById('multiCamMode').value || 'Single Cam';
+
+            const reportTitle = isSound ? 'DAILY SOUND REPORT' : 'DAILY MASTER CAMERA REPORT';
+
+            // สรุปรายซีน
+            const summaries = buildSceneSummaryData(targetList, isSound);
+            const sceneSummaryRowsHtml = summaries.map(s => `
+                <tr>
+                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; font-weight: bold; width: 15%;">${s.scene}</td>
+                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #15803d; width: 15%;">${s.count} คลิป (★${s.circledCount})</td>
+                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 8px; color: #1e293b;">${s.clips.join(', ')}</td>
+                </tr>
+            `).join('');
+
+            // ดึงข้อมูลทั้งหมดที่ฝังไว้ในแต่ละเทค (รวมถึง T-Stop/F-Stop, ISO, FPS สำหรับกล้อง และ Track Map สำหรับเสียง)
+            let tableHeaderHtml = isSound
+                ? `<tr style="background-color: #1e293b; color: #ffffff; text-align: left; font-size: 8.5px;">
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 25px;">#</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 28px;">Star</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Scene</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Shot</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">Take</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">Status</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Sound Roll / File #</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">Sync</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Audio Spec / TC</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Track Map</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Notes</th>
+                </tr>`
+                : `<tr style="background-color: #1e293b; color: #ffffff; text-align: left; font-size: 8.5px;">
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 25px;">#</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 28px;">Star</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Scene</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Shot</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">Take</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">Status</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Roll / Clip #</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Camera / Multi</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Lens</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">T/F-Stop</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">ISO</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">FPS</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">WB / ND</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Notes</th>
+                </tr>`;
+
+            let tableRowsHtml = targetList.map((log, index) => {
+                const num = targetList.length - index;
+                const rowBg = log.isStarred ? '#fefce8' : (index % 2 === 0 ? '#ffffff' : '#f8fafc');
+                const starCell = log.isStarred ? '<span style="color:#ca8a04; font-weight:bold; font-size:11px;">★</span>' : '-';
+                const issueBadge = getIssueBadgeText(log.status);
+
+                if (isSound) {
+                    return `<tr style="background-color: ${rowBg}; border-bottom: 1px solid #e2e8f0; font-size: 8px; color: #000000;">
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #64748b;">${num}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center;">${starCell}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-weight: bold;">${log.scene}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-weight: bold; color: #d97706;">${log.shot}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #7e22ce;">${log.take}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center;">${issueBadge}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-family: monospace;">${log.soundRoll || '-'} / <b>${log.soundClip || '-'}</b></td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold;">${log.soundSync || 'SYNC'}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1;">${log.soundAudioSpec || '-'}<br><small style="color:#475569;">TC: ${log.soundTCFps || '-'}</small></td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 7.5px;">${log.soundTrack || '-'}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; color: #0f172a;">${log.notes || ''}</td>
+                    </tr>`;
+                } else {
+                    return `<tr style="background-color: ${rowBg}; border-bottom: 1px solid #e2e8f0; font-size: 8px; color: #000000;">
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #64748b;">${num}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center;">${starCell}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-weight: bold;">${log.scene}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-weight: bold; color: #d97706;">${log.shot}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #dc2626;">${log.take}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center;">${issueBadge}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-family: monospace;">${log.camRoll || '-'} / <b>${log.camClip || '-'}</b><br><small style="color:#64748b;">(${log.camID || 'A-Cam'})</small></td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1;"><b>${log.camType || '-'}</b><br><small style="color:#2563eb;">${log.multiCamMode || 'Single Cam'}</small></td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-weight: bold;">${log.lens || '-'}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #0f172a;">${log.camTStop || '-'}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-family: monospace;">${log.camISO || '-'}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #1d4ed8;">${log.camSensorFPS || '-'}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-size: 7.5px;">WB: ${log.camWB || '-'}<br>ND: ${log.camND || 'Clear'}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; color: #0f172a;">${log.notes || ''}</td>
+                    </tr>`;
+                }
+            }).join('');
+
+            return `
+                <div style="font-family: Arial, sans-serif; color: #000000; background-color: #ffffff; width: 100%; box-sizing: border-box;">
+                    <div style="border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-end;">
+                        <div>
+                            <h1 style="margin: 0; font-size: 16px; font-weight: 900; letter-spacing: 0.5px; color: #0f172a;">${reportTitle}</h1>
+                            <div style="font-size: 10.5px; font-weight: bold; color: ${isSound ? '#7e22ce' : '#dc2626'}; margin-top: 2px;">PROJECT: ${prodName.toUpperCase()}</div>
+                        </div>
+                        <div style="text-align: right; font-size: 8.5px; color: #334155;">
+                            <div><b>DATE:</b> ${date || '-'} | <b>SHOOT DAY:</b> ${shootDay}</div>
+                            <div><b>TOTAL SCENES:</b> ${summaries.length} | <b>TOTAL TAKES:</b> ${targetList.length}</div>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 8px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px; margin-bottom: 8px; border-radius: 4px; color: #0f172a;">
+                        <div><b>DIRECTOR:</b> ${director}</div>
+                        <div><b>DOP:</b> ${dop}</div>
+                        <div><b>SOUND MIXER:</b> ${sndMixer}</div>
+                        <div><b>${isSound ? 'AUDIO SPEC:' : 'CAM SETUP:'}</b> ${isSound ? (document.getElementById('soundAudioSpec').value) : `${camType} (${multiCamMode})`}</div>
+                    </div>
+
+                    <div style="margin-bottom: 10px;">
+                        <div style="font-size: 9px; font-weight: bold; color: #0f172a; margin-bottom: 3px; text-transform: uppercase;">Scene Summary (สรุปรายการคลิปรายซีน)</div>
+                        <table style="width: 100%; border-collapse: collapse; text-align: left; background: #ffffff; font-size: 8.5px;">
+                            <thead>
+                                <tr style="background-color: #e2e8f0; color: #0f172a;">
+                                    <th style="padding: 4px 6px; border: 1px solid #cbd5e1;">Scene</th>
+                                    <th style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: center;">Total Clips</th>
+                                    <th style="padding: 4px 6px; border: 1px solid #cbd5e1;">Clip List (Roll_Clip / Shot-Take)</th>
+                                </tr>
+                            </thead>
+                            <tbody>${sceneSummaryRowsHtml}</tbody>
+                        </table>
+                    </div>
+
+                    <div style="font-size: 9px; font-weight: bold; color: #0f172a; margin-bottom: 3px; text-transform: uppercase;">Detailed ${isSound ? 'Sound' : 'Camera'} Take Log</div>
+                    <table style="width: 100%; border-collapse: collapse; text-align: left; background: #ffffff;">
+                        <thead>${tableHeaderHtml}</thead>
+                        <tbody>${tableRowsHtml}</tbody>
+                    </table>
+
+                    <div style="margin-top: 12px; border-top: 1px solid #cbd5e1; padding-top: 4px; display: flex; justify-content: space-between; font-size: 7.5px; color: #64748b;">
+                        <span>Generated by Cine Report Pro System</span>
+                        <span>Confidential - For Internal Production Use Only</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openPDFPreview(mode = 'master') {
+            const targetList = mode === 'sound' ? soundLogsData : logsData;
+            if (!targetList || targetList.length === 0) {
+                return alert(mode === 'sound' ? 'ยังไม่มีข้อมูล Sound Take ในโปรเจกต์นี้' : 'ยังไม่มีข้อมูล Camera Take ในโปรเจกต์นี้');
+            }
+
+            const html = buildReportDocumentHTML(mode);
+            document.getElementById('previewModalTitle').innerText = mode === 'sound' ? 'SOUND REPORT PREVIEW' : 'MASTER CAMERA REPORT PREVIEW';
+            document.getElementById('previewSheetContent').innerHTML = html;
+            document.getElementById('mobilePrintContainer').innerHTML = html;
+
+            // คำนวณสเกลเริ่มต้นให้พอดีกับความกว้างหน้าจอมือถือ/แท็บเล็ต
+            const screenW = window.innerWidth - 32;
+            previewZoom = screenW < 1020 ? Math.max(0.35, +(screenW / 1020).toFixed(2)) : 1.0;
+            applyPreviewZoom();
+
+            document.getElementById('pdfPreviewModal').classList.remove('hidden');
+        }
+
+        function closePDFPreview() {
+            document.getElementById('pdfPreviewModal').classList.add('hidden');
+        }
+
+        function adjustPreviewZoom(delta) {
+            previewZoom = Math.min(2.2, Math.max(0.3, +(previewZoom + delta).toFixed(2)));
+            applyPreviewZoom();
+        }
+
+        function resetPreviewZoom() {
+            const screenW = window.innerWidth - 32;
+            previewZoom = screenW < 1020 ? Math.max(0.35, +(screenW / 1020).toFixed(2)) : 1.0;
+            applyPreviewZoom();
+        }
+
+        function applyPreviewZoom() {
+            const wrapper = document.getElementById('previewSheetWrapper');
+            wrapper.style.transform = `scale(${previewZoom})`;
+            document.getElementById('previewZoomLevel').innerText = `${Math.round(previewZoom * 100)}%`;
+        }
+
+        function triggerPrintFromPreview() {
+            window.print();
+        }
 
         // =========================================================================
-        // 🚀 EXPORT ENGINE (CSV, ALE & White Standard PDF with Scene Summary)
+        // 🚀 EXPORT CSV & AVID ALE
         // =========================================================================
 
         async function exportCSV(mode = 'master') {
-            if (!logsData || logsData.length === 0) return alert('ไม่มีข้อมูล Take ในโปรเจกต์นี้');
+            const isSound = mode === 'sound';
+            const targetList = isSound ? soundLogsData : logsData;
+            if (!targetList || targetList.length === 0) return alert('ไม่มีข้อมูล Take ในหมวดนี้');
 
             const proj = getCurrentProject();
             const projName = proj.name || 'Project';
             const date = (proj.state && proj.state.shootDate) ? proj.state.shootDate : '';
-            const fileName = `${mode === 'sound' ? 'Sound_Report' : 'Master_Report'}_${projName}_${date}.csv`.replace(/\s+/g, '_');
+            const fileName = `${isSound ? 'Sound_Report' : 'Master_Camera_Report'}_${projName}_${date}.csv`.replace(/\s+/g, '_');
 
-            let headers = mode === 'sound'
-                ? ["Scene", "Shot", "Take", "Circled Star", "Issue Status", "Cam Roll", "Cam Clip", "Cam ID", "Sound Roll", "Sound Sync", "Track Map", "Notes"]
-                : ["Scene", "Shot", "Take", "Circled Star", "Issue Status", "Cam Type", "Multi-Cam", "Cam ID", "Cam Roll", "Cam Clip", "Sound Roll", "Sound Sync", "Lens", "T-Stop", "Notes"];
+            let headers = isSound
+                ? ["Scene", "Shot", "Take", "Circled Star", "Issue Status", "Sound Roll", "Sound File", "Sound Sync", "Audio Format", "TC FPS", "Track Map", "Notes"]
+                : ["Scene", "Shot", "Take", "Circled Star", "Issue Status", "Cam Type", "Multi-Cam", "Cam ID", "Cam Roll", "Cam Clip", "Lens", "T/F-Stop", "ISO", "FPS", "WB", "ND", "Notes"];
 
-            let rows = logsData.map(log => {
+            let rows = targetList.map(log => {
                 const starTxt = log.isStarred ? 'STAR (Circled)' : '-';
-                if (mode === 'sound') {
+                if (isSound) {
                     return [
                         log.scene || '-', log.shot || '-', log.take || '-', starTxt, log.status || '-',
-                        log.camRoll || '-', log.camClip || '-', log.camID || 'A-Cam',
-                        log.soundRoll || '-', log.soundSync || 'SYNC', log.soundTrack || '-', log.notes || ''
+                        log.soundRoll || '-', log.soundClip || '-', log.soundSync || 'SYNC',
+                        log.soundAudioSpec || '-', log.soundTCFps || '-', log.soundTrack || '-', log.notes || ''
                     ];
                 } else {
                     return [
                         log.scene || '-', log.shot || '-', log.take || '-', starTxt, log.status || '-',
                         log.camType || '-', log.multiCamMode || 'Single Cam', log.camID || 'A-Cam', 
-                        log.camRoll || '-', log.camClip || '-', log.soundRoll || '-', log.soundSync || 'SYNC',
-                        log.lens || '-', log.camTStop || '-', log.notes || ''
+                        log.camRoll || '-', log.camClip || '-', log.lens || '-', log.camTStop || '-',
+                        log.camISO || '-', log.camSensorFPS || '-', log.camWB || '-', log.camND || 'Clear', log.notes || ''
                     ];
                 }
             });
@@ -1163,10 +1693,10 @@
             const dateStr = (proj.state && proj.state.shootDate) ? proj.state.shootDate : new Date().toISOString().split('T')[0];
             const fileName = `${projName}_${dateStr}.ale`.replace(/\s+/g, '_');
 
-            let ale = `Heading\nFIELD_DELIM\tTABS\nVIDEO_FORMAT\t1080\nFPS\t24\n\nColumn\nName\tScene\tTake\tTape\tClip\tCircled\tCamera\tNotes\n\nData\n`;
+            let ale = `Heading\nFIELD_DELIM\tTABS\nVIDEO_FORMAT\t1080\nFPS\t24\n\nColumn\nName\tScene\tTake\tTape\tClip\tCircled\tCamera\tTStop\tISO\tNotes\n\nData\n`;
             logsData.forEach(row => {
                 const clipName = `${row.camRoll || 'A001'}_${row.camClip || 'C001'}_${row.scene}_${row.shot}_T${row.take}`;
-                ale += `${clipName}\t${row.scene}${row.shot}\t${row.take}\t${row.camRoll || 'A001'}\t${row.camClip || 'C001'}\t${row.isStarred ? 'YES' : 'NO'}\t${row.camType || '-'}\t${row.notes || ''}\n`;
+                ale += `${clipName}\t${row.scene}${row.shot}\t${row.take}\t${row.camRoll || 'A001'}\t${row.camClip || 'C001'}\t${row.isStarred ? 'YES' : 'NO'}\t${row.camType || '-'}\t${row.camTStop || '-'}\t${row.camISO || '-'}\t${row.notes || ''}\n`;
             });
 
             const blob = new Blob([ale], { type: 'text/plain;charset=utf-8;' });
@@ -1185,145 +1715,6 @@
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-        }
-
-        function exportPDF(mode = 'master') {
-            if (!logsData || logsData.length === 0) return alert('ไม่มีข้อมูล Take ในโปรเจกต์นี้');
-
-            const proj = getCurrentProject();
-            const prodName = document.getElementById('prodName').value || proj.name || 'Project';
-            const date = document.getElementById('shootDate').value || (proj.state ? proj.state.shootDate : '');
-            const shootDay = document.getElementById('shootDay').value || 'Day 1';
-            const director = document.getElementById('director').value || '-';
-            const dop = document.getElementById('dop').value || '-';
-            const sndMixer = document.getElementById('sndMixer').value || '-';
-            const camType = document.getElementById('camType').value || '-';
-            const multiCamMode = document.getElementById('multiCamMode').value || 'Single Cam';
-
-            const isSound = mode === 'sound';
-            const reportTitle = isSound ? 'DAILY SOUND REPORT' : 'DAILY MASTER CAMERA & PRODUCTION REPORT';
-
-            const summaries = buildSceneSummaryData(logsData);
-            const sceneSummaryRowsHtml = summaries.map(s => `
-                <tr>
-                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; font-weight: bold; width: 15%;">${s.scene}</td>
-                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #15803d; width: 14%;">${s.count} คลิป (★${s.circledCount})</td>
-                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 8px; color: #1e293b;">${s.clips.join(', ')}</td>
-                </tr>
-            `).join('');
-
-            let tableHeaderHtml = isSound
-                ? `<tr style="background-color: #1e293b; color: #ffffff; text-align: left; font-size: 8.5px;">
-                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 25px;">#</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 30px;">Star</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a;">Scene</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a;">Shot</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">Take</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">Status</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a;">Cam Roll / Clip #</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a;">Sound Roll</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">Sync</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a;">Notes</th>
-                </tr>`
-                : `<tr style="background-color: #1e293b; color: #ffffff; text-align: left; font-size: 8.5px;">
-                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 25px;">#</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 30px;">Star</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a;">Scene</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a;">Shot</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">Take</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">Status</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a;">Roll / Clip #</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a;">Camera Type / Multi</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a;">Sound Roll / Sync</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a;">Lens / Specs</th>
-                    <th style="padding: 5px; border: 1px solid #0f172a;">Notes</th>
-                </tr>`;
-
-            let tableRowsHtml = logsData.map((log, index) => {
-                const num = logsData.length - index;
-                const rowBg = log.isStarred ? '#fefce8' : (index % 2 === 0 ? '#ffffff' : '#f8fafc');
-                const starCell = log.isStarred ? '<span style="color:#ca8a04; font-weight:bold; font-size:11px;">★</span>' : '-';
-                const issueBadge = getIssueBadgeHtml(log.status, true);
-
-                if (isSound) {
-                    return `<tr style="background-color: ${rowBg}; border-bottom: 1px solid #e2e8f0; font-size: 8px; color: #000000;">
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #64748b;">${num}</td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center;">${starCell}</td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-weight: bold;">${log.scene}</td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-weight: bold; color: #d97706;">${log.shot}</td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #dc2626;">${log.take}</td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center;">${issueBadge}</td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-family: monospace;">${log.camRoll || '-'} / <b>${log.camClip || '-'}</b> <small>(${log.camID || 'A-Cam'})</small></td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-family: monospace; font-weight: bold;">${log.soundRoll || '-'}</td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center;">${log.soundSync || 'SYNC'}</td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; color: #0f172a;">${log.notes || ''}</td>
-                    </tr>`;
-                } else {
-                    return `<tr style="background-color: ${rowBg}; border-bottom: 1px solid #e2e8f0; font-size: 8px; color: #000000;">
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #64748b;">${num}</td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center;">${starCell}</td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-weight: bold;">${log.scene}</td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-weight: bold; color: #d97706;">${log.shot}</td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #dc2626;">${log.take}</td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center;">${issueBadge}</td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-family: monospace;">${log.camRoll || '-'} / <b>${log.camClip || '-'}</b><br><small style="color:#64748b;">(${log.camID || 'A-Cam'})</small></td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1;"><b>${log.camType || '-'}</b><br><small style="color:#2563eb;">${log.multiCamMode || 'Single Cam'}</small></td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-family: monospace;">${log.soundRoll || '-'} (${log.soundSync || 'SYNC'})</td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1;">${log.lens || '-'}<br><small style="color:#475569;">@ ${log.camTStop || '-'}</small></td>
-                        <td style="padding: 4px; border: 1px solid #cbd5e1; color: #0f172a;">${log.notes || ''}</td>
-                    </tr>`;
-                }
-            }).join('');
-
-            const container = document.getElementById('mobilePrintContainer');
-            container.innerHTML = `
-                <div style="font-family: Arial, sans-serif; color: #000000; background-color: #ffffff; width: 100%; box-sizing: border-box; padding: 4px;">
-                    <div style="border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-end;">
-                        <div>
-                            <h1 style="margin: 0; font-size: 15px; font-weight: 900; letter-spacing: 0.5px; color: #0f172a;">${reportTitle}</h1>
-                            <div style="font-size: 10px; font-weight: bold; color: #dc2626; margin-top: 2px;">PROJECT: ${prodName.toUpperCase()}</div>
-                        </div>
-                        <div style="text-align: right; font-size: 8.5px; color: #334155;">
-                            <div><b>DATE:</b> ${date || '-'} | <b>SHOOT DAY:</b> ${shootDay}</div>
-                            <div><b>TOTAL SCENES:</b> ${summaries.length} | <b>TOTAL CLIPS/TAKES:</b> ${logsData.length}</div>
-                        </div>
-                    </div>
-
-                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 8px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 5px; margin-bottom: 8px; border-radius: 4px; color: #0f172a;">
-                        <div><b>DIRECTOR:</b> ${director}</div>
-                        <div><b>DOP:</b> ${dop}</div>
-                        <div><b>SOUND MIXER:</b> ${sndMixer}</div>
-                        <div><b>CAM SETUP:</b> ${camType} (${multiCamMode})</div>
-                    </div>
-
-                    <div style="margin-bottom: 10px;">
-                        <div style="font-size: 9px; font-weight: bold; color: #0f172a; margin-bottom: 3px; text-transform: uppercase;">Scene Clip Summary (สรุปรายการคลิปรายซีน)</div>
-                        <table style="width: 100%; border-collapse: collapse; text-align: left; background: #ffffff; font-size: 8.5px;">
-                            <thead>
-                                <tr style="background-color: #e2e8f0; color: #0f172a;">
-                                    <th style="padding: 4px 6px; border: 1px solid #cbd5e1;">Scene</th>
-                                    <th style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: center;">Total Clips</th>
-                                    <th style="padding: 4px 6px; border: 1px solid #cbd5e1;">Clip List (Roll_Clip / Shot-Take)</th>
-                                </tr>
-                            </thead>
-                            <tbody>${sceneSummaryRowsHtml}</tbody>
-                        </table>
-                    </div>
-
-                    <div style="font-size: 9px; font-weight: bold; color: #0f172a; margin-bottom: 3px; text-transform: uppercase;">Detailed Take Log</div>
-                    <table style="width: 100%; border-collapse: collapse; text-align: left; background: #ffffff;">
-                        <thead>${tableHeaderHtml}</thead>
-                        <tbody>${tableRowsHtml}</tbody>
-                    </table>
-
-                    <div style="margin-top: 10px; border-top: 1px solid #cbd5e1; padding-top: 4px; display: flex; justify-content: space-between; font-size: 7.5px; color: #64748b;">
-                        <span>Generated by Cine Report Pro System</span>
-                        <span>Confidential - For Internal Production Use Only</span>
-                    </div>
-                </div>
-            `;
-
-            window.print();
         }
     </script>
 </body>
