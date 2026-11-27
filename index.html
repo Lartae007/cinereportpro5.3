@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Cine Report Pro v1.2</title>
+    <title>Cine Report Pro</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -28,10 +28,9 @@
         .scroll-custom::-webkit-scrollbar { width: 4px; height: 4px; }
         .scroll-custom::-webkit-scrollbar-thumb { background: #26262e; border-radius: 3px; }
 
-        .glass-panel { background: #16161a; border: 1px solid #2a2a32; border-radius: 10px; }
+        .glass-panel { background: #16161a; border: 1px solid #2a2a32; border-radius: 12px; }
         .btn-press:active { transform: scale(0.96); }
-        .tab-btn.active { border-bottom: 2px solid #ef4444; color: #ef4444; font-weight: bold; }
-        input, select { background-color: #1a1a20; border: 1px solid #2d2d38; color: #fff; border-radius: 5px; padding: 2px 6px; }
+        input, select { background-color: #1a1a20; border: 1px solid #2d2d38; color: #fff; border-radius: 6px; padding: 4px 8px; }
         input:focus, select:focus { outline: none; border-color: #ef4444; }
 
         .sidus-card {
@@ -44,43 +43,59 @@
             box-shadow: 0 0 12px rgba(59, 130, 246, 0.3);
         }
 
-        /* รูปแบบเอกสารสรุป PDF ป้องกันหน้าขาวหรือตัวหนังสือหาย */
+        /* รูปแบบเอกสาร PDF มาตรฐานกองถ่าย (พื้นหลังขาว 100% แนวนอน) */
         @media print {
-            html, body { 
-                position: static !important; overflow: visible !important; height: auto !important; 
-                background-color: #ffffff !important; color: #000000 !important;
+            @page {
+                size: landscape;
+                margin: 5mm;
             }
-            body * { visibility: hidden !important; }
-            #mobilePrintContainer, #mobilePrintContainer * { visibility: visible !important; }
+            html, body { 
+                position: static !important;
+                width: 100% !important; 
+                height: auto !important;
+                overflow: visible !important;
+                background: #ffffff !important; 
+                background-color: #ffffff !important; 
+                color: #000000 !important; 
+            }
+            #view-project-launcher, #view-workspace, .no-print { 
+                display: none !important; 
+            }
             #mobilePrintContainer { 
                 display: block !important;
-                position: absolute; left: 0; top: 0; width: 100%; 
-                background: #ffffff !important; color: #000000 !important; 
-                padding: 10px; font-size: 10px;
+                visibility: visible !important; 
+                position: relative !important;
+                width: 100% !important; 
+                background: #ffffff !important; 
+                color: #000000 !important; 
+                margin: 0 !important;
+                padding: 0 !important;
             }
-            .no-print { display: none !important; }
+            #mobilePrintContainer * { 
+                visibility: visible !important; 
+            }
         }
     </style>
 </head>
 <body class="flex flex-col text-xs select-none">
 
-    <!-- 1. INITIAL LANDING SCREEN -->
+    <!-- 1. INITIAL LANDING SCREEN: PROJECT LAUNCHER -->
     <div id="view-project-launcher" class="absolute inset-0 bg-[#0d0d10] z-50 flex flex-col p-4 overflow-hidden">
         <div class="flex justify-between items-center mb-4 pb-3 border-b border-gray-800 shrink-0">
             <div class="flex items-center space-x-2">
-                <div class="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center text-white font-black">
+                <div class="w-9 h-9 rounded-xl bg-red-600 flex items-center justify-center text-white font-black text-base">
                     <i class="fa-solid fa-clapperboard"></i>
                 </div>
                 <div>
                     <h1 class="text-base font-black text-white tracking-wider">CINE REPORT PRO</h1>
-                    <p class="text-[9px] text-gray-500">Select or Create a Project to Start</p>
+                    <p class="text-[10px] text-gray-500">Select or Create a Project to Start</p>
                 </div>
             </div>
-            <span class="text-[9px] bg-red-950 text-red-400 border border-red-800 px-2 py-0.5 rounded font-mono font-bold">v1.2</span>
+            <span class="text-[10px] bg-red-950 text-red-400 border border-red-800 px-2.5 py-0.5 rounded font-mono font-bold">v2.1</span>
         </div>
 
         <div class="bg-[#16161c] border border-gray-800 p-3 rounded-2xl mb-4 shrink-0 shadow-lg flex space-x-2">
-            <input type="text" id="newProjectName" class="flex-1 bg-black border border-gray-700 text-xs py-2 px-3 rounded-xl text-white focus:border-blue-500" placeholder="พิมพ์ชื่อโปรเจกต์ใหม่ที่นี่...">
+            <input type="text" id="newProjectName" class="flex-1 bg-black border border-gray-700 text-xs py-2.5 px-3 rounded-xl text-white focus:border-blue-500" placeholder="พิมพ์ชื่อโปรเจกต์ใหม่ที่นี่...">
             <button onclick="createNewProject()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 rounded-xl font-bold text-xs shadow-lg btn-press flex items-center gap-1.5 shrink-0">
                 <i class="fa-solid fa-plus"></i>
                 <span>สร้างโปรเจกต์</span>
@@ -89,7 +104,7 @@
 
         <div class="flex justify-between items-center mb-2 px-1 shrink-0">
             <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest"><i class="fa-solid fa-cubes text-blue-500 mr-1.5"></i> Projects Library</span>
-            <span id="projectTotalBadge" class="text-[9px] text-gray-500">0 Projects</span>
+            <span id="projectTotalBadge" class="text-[10px] text-gray-500">0 Projects</span>
         </div>
 
         <div id="projectGridContainer" class="flex-1 overflow-y-auto scroll-custom grid grid-cols-1 md:grid-cols-2 gap-3 pr-1 pb-4"></div>
@@ -98,329 +113,385 @@
     <!-- 2. MAIN WORKSPACE APP -->
     <div id="view-workspace" class="flex-1 flex flex-col w-full h-full relative overflow-hidden hidden">
 
-        <header class="bg-[#121215] border-b border-gray-800 p-1.5 shrink-0 z-10">
-            <div class="flex justify-between items-center mb-1">
-                <div class="flex items-center space-x-1.5">
-                    <h1 class="text-sm font-black text-red-500 tracking-wider flex items-center gap-1">
-                        <i class="fa-solid fa-clapperboard"></i> CINE REPORT
-                    </h1>
-                    <span class="text-[8px] bg-red-950 text-red-400 border border-red-800 px-1 py-0.2 rounded font-mono">v1.2</span>
-                </div>
-                <button onclick="openProjectLauncher()" class="text-[9px] bg-blue-900/40 text-blue-300 border border-blue-500/40 px-2 py-0.5 rounded-lg hover:border-blue-400 btn-press flex items-center shadow-lg gap-1">
-                    <i class="fa-solid fa-chevron-left text-[8px]"></i>
-                    <i class="fa-solid fa-cubes text-blue-400"></i> 
-                    <span id="currentProjectNameDisplay" class="font-bold truncate max-w-[100px]">Project</span>
-                </button>
+        <!-- TOP BAR -->
+        <header class="bg-[#121215] border-b border-gray-800 px-3 py-2 shrink-0 z-10 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <h1 class="text-sm font-black text-red-500 tracking-wider flex items-center gap-1.5">
+                    <i class="fa-solid fa-clapperboard"></i> CINE REPORT
+                </h1>
+                <span class="text-[9px] bg-gray-800 text-gray-300 border border-gray-700 px-1.5 py-0.5 rounded font-mono" id="headerQuickSpecBadge">A001 • C001</span>
             </div>
-
-            <div class="grid grid-cols-4 gap-1 text-[10px] border-t border-gray-800/60 pt-1">
-                <div><label class="text-[7px] uppercase text-gray-500 block">Prod Name</label><input type="text" id="prodName" placeholder="Project Name" class="w-full py-0.5 text-[9px]"></div>
-                <div><label class="text-[7px] uppercase text-gray-500 block">Director</label><input type="text" id="director" placeholder="Director" class="w-full py-0.5 text-[9px]"></div>
-                <div><label class="text-[7px] uppercase text-gray-500 block">DoP / DP</label><input type="text" id="dop" placeholder="DoP" class="w-full py-0.5 text-[9px]"></div>
-                <div><label class="text-[7px] uppercase text-gray-500 block">Sound Mixer</label><input type="text" id="sndMixer" placeholder="Mixer" class="w-full py-0.5 text-[9px]"></div>
-            </div>
+            <button onclick="openProjectLauncher()" class="text-[10px] bg-blue-900/40 text-blue-300 border border-blue-500/40 px-2.5 py-1 rounded-lg hover:border-blue-400 btn-press flex items-center shadow gap-1.5">
+                <i class="fa-solid fa-folder-open text-blue-400"></i> 
+                <span id="currentProjectNameDisplay" class="font-bold truncate max-w-[120px]">Project</span>
+            </button>
         </header>
 
-        <nav class="flex bg-[#121215] border-b border-gray-800 shrink-0 z-10">
-            <button onclick="switchMainTab('input')" id="tab-main-input" class="flex-1 py-1.5 text-xs font-bold border-b-2 border-red-500 text-red-500 tracking-wider">
-                <i class="fa-solid fa-camera mr-1"></i> NEW TAKE
+        <!-- 3-TAB NAVIGATION BAR -->
+        <nav class="grid grid-cols-3 bg-[#141418] border-b border-gray-800 shrink-0 z-10">
+            <button onclick="switchMainTab('slate')" id="tab-main-slate" class="py-2.5 text-[11px] font-bold border-b-2 border-red-500 text-red-500 tracking-wide flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-clapperboard"></i> 1. SLATE & TAKE
             </button>
-            <button onclick="switchMainTab('log')" id="tab-main-log" class="flex-1 py-1.5 text-xs font-bold text-gray-500 hover:text-white tracking-wider">
-                <i class="fa-solid fa-list mr-1"></i> WRAP REPORT (<span id="logCountBadge">0</span>)
+            <button onclick="switchMainTab('specs')" id="tab-main-specs" class="py-2.5 text-[11px] font-bold text-gray-500 hover:text-white tracking-wide flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-sliders"></i> 2. CAM & SOUND
+            </button>
+            <button onclick="switchMainTab('log')" id="tab-main-log" class="py-2.5 text-[11px] font-bold text-gray-500 hover:text-white tracking-wide flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-list-check"></i> 3. WRAP (<span id="logCountBadge">0</span>)
             </button>
         </nav>
 
         <main class="flex-1 relative w-full overflow-hidden">
-            <!-- TAB 1: INPUT CONTROLS -->
-            <div id="view-input" class="absolute inset-0 flex flex-col p-1.5 gap-1 bg-[#0f0f11] overflow-hidden">
-                <div class="grid grid-cols-4 gap-1 bg-black p-1 rounded-lg border border-gray-800 shrink-0">
-                    <div><label class="text-[7px] uppercase text-gray-500 block">Cam Roll</label><input type="text" id="camRoll" value="A001" class="w-full font-mono font-bold text-center py-0.5 text-[10px]"></div>
-                    <div><label class="text-[7px] uppercase text-gray-500 block">Sound Roll</label><input type="text" id="soundRoll" value="SR001" class="w-full font-mono font-bold text-center py-0.5 text-[10px]"></div>
-                    <div><label class="text-[7px] uppercase text-gray-500 block">Date</label><input type="date" id="shootDate" class="w-full py-0.5 text-[9px]"></div>
-                    <div><label class="text-[7px] uppercase text-gray-500 block">Shoot Day</label><input type="text" id="shootDay" value="Day 1" class="w-full font-bold text-center py-0.5 text-[10px]"></div>
+            
+            <!-- ===================================================================== -->
+            <!-- TAB 1: SLATE & TAKE -->
+            <!-- ===================================================================== -->
+            <div id="view-slate" class="absolute inset-0 flex flex-col p-3 gap-3 bg-[#0f0f11] overflow-y-auto scroll-custom">
+                
+                <!-- แถว 1: Cam Roll & Cam Clip # -->
+                <div class="grid grid-cols-2 gap-2.5 shrink-0">
+                    <div class="glass-panel p-2.5">
+                        <label class="text-[9px] uppercase text-gray-400 font-bold block mb-1">Camera Roll</label>
+                        <input type="text" id="camRoll" value="A001" oninput="updateQuickHeader()" class="w-full font-mono font-bold text-center py-1.5 text-sm bg-black border-gray-700 text-white">
+                    </div>
+                    <div class="glass-panel p-2.5">
+                        <label class="text-[9px] uppercase text-blue-400 font-bold block mb-1">Cam Clip # (รันอัตโนมัติ)</label>
+                        <div class="flex items-center">
+                            <button type="button" onclick="updateCamClip(-1)" class="w-9 h-9 bg-gray-800 hover:bg-gray-700 rounded-l-lg font-bold text-sm border border-gray-700 btn-press">-</button>
+                            <input type="text" id="camClip" value="C001" oninput="updateQuickHeader()" class="w-full h-9 font-mono font-bold text-center text-sm bg-black text-blue-300 rounded-none border-y border-gray-700">
+                            <button type="button" onclick="updateCamClip(1)" class="w-9 h-9 bg-gray-800 hover:bg-gray-700 rounded-r-lg font-bold text-sm border border-gray-700 btn-press">+</button>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="glass-panel p-1.5 flex flex-col gap-1 shrink-0">
-                    <div class="grid grid-cols-3 gap-1">
-                        <div class="flex flex-col items-center">
-                            <span class="text-[8px] text-gray-400 font-bold uppercase mb-0.5">Prefix</span>
-                            <button onclick="cyclePrefix()" id="prefixBtn" class="w-full h-8 bg-gray-800 hover:bg-gray-700 rounded-lg text-xs font-bold border border-gray-700 text-yellow-400 btn-press">INT.</button>
+                <!-- แถว 2: Scene & Shot & Prefix & Take Counter + Reset Take -->
+                <div class="glass-panel p-3 flex flex-col gap-2.5 shrink-0">
+                    <div class="grid grid-cols-12 gap-2">
+                        <div class="col-span-3 flex flex-col">
+                            <span class="text-[9px] text-gray-400 font-bold uppercase mb-1 text-center">Prefix</span>
+                            <button onclick="cyclePrefix()" id="prefixBtn" class="w-full h-11 bg-gray-800 hover:bg-gray-700 rounded-xl text-sm font-black border border-gray-700 text-yellow-400 btn-press">INT.</button>
                         </div>
-                        <div class="flex flex-col items-center">
-                            <span class="text-[8px] text-gray-400 font-bold uppercase mb-0.5">Scene</span>
-                            <div class="flex items-center space-x-0.5 w-full">
-                                <button onclick="updateScene(-1)" class="w-6 h-8 shrink-0 bg-gray-800 hover:bg-gray-700 rounded-l-lg font-bold text-xs border border-gray-700 btn-press">-</button>
-                                <input type="text" id="sceneVal" value="1" onclick="openSceneModal()" readonly class="w-full min-w-0 h-8 bg-black border-y border-gray-700 text-sm font-bold text-center cursor-pointer hover:border-red-500 text-white px-0">
-                                <button onclick="updateScene(1)" class="w-6 h-8 shrink-0 bg-gray-800 hover:bg-gray-700 rounded-r-lg font-bold text-sm border border-gray-700 btn-press">+</button>
+                        <div class="col-span-5 flex flex-col">
+                            <span class="text-[9px] text-gray-400 font-bold uppercase mb-1 text-center">Scene (เปลี่ยน=รีเซ็ตTake)</span>
+                            <div class="flex items-center w-full">
+                                <button onclick="updateScene(-1)" class="w-8 h-11 shrink-0 bg-gray-800 hover:bg-gray-700 rounded-l-xl font-bold text-base border border-gray-700 btn-press">-</button>
+                                <input type="text" id="sceneVal" value="1" onclick="openSceneModal()" readonly class="w-full min-w-0 h-11 bg-black border-y border-gray-700 text-lg font-black text-center cursor-pointer hover:border-red-500 text-white px-0">
+                                <button onclick="updateScene(1)" class="w-8 h-11 shrink-0 bg-gray-800 hover:bg-gray-700 rounded-r-xl font-bold text-base border border-gray-700 btn-press">+</button>
                             </div>
                         </div>
-                        <div class="flex flex-col items-center">
-                            <span class="text-[8px] text-gray-400 font-bold uppercase mb-0.5">Shot</span>
-                            <div class="flex items-center space-x-0.5 w-full">
-                                <button onclick="updateShot(-1)" class="w-6 h-8 shrink-0 bg-gray-800 hover:bg-gray-700 rounded-l-lg font-bold text-xs border border-gray-700 btn-press">-</button>
-                                <input type="text" id="shotVal" value="A" onclick="openShotModal()" readonly class="w-full min-w-0 h-8 bg-black border-y border-gray-700 text-sm font-bold text-center cursor-pointer hover:border-red-500 text-yellow-400 uppercase px-0">
-                                <button onclick="updateShot(1)" class="w-6 h-8 shrink-0 bg-gray-800 hover:bg-gray-700 rounded-r-lg font-bold text-sm border border-gray-700 btn-press">+</button>
+                        <div class="col-span-4 flex flex-col">
+                            <span class="text-[9px] text-gray-400 font-bold uppercase mb-1 text-center">Shot (เปลี่ยน=รีเซ็ตTake)</span>
+                            <div class="flex items-center w-full">
+                                <button onclick="updateShot(-1)" class="w-8 h-11 shrink-0 bg-gray-800 hover:bg-gray-700 rounded-l-xl font-bold text-base border border-gray-700 btn-press">-</button>
+                                <input type="text" id="shotVal" value="A" onclick="openShotModal()" readonly class="w-full min-w-0 h-11 bg-black border-y border-gray-700 text-lg font-black text-center cursor-pointer hover:border-red-500 text-yellow-400 uppercase px-0">
+                                <button onclick="updateShot(1)" class="w-8 h-11 shrink-0 bg-gray-800 hover:bg-gray-700 rounded-r-xl font-bold text-base border border-gray-700 btn-press">+</button>
                             </div>
                         </div>
                     </div>
 
-                    <button onclick="toggleShotMode()" id="shotModeBtn" class="w-full py-1 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-md text-[9px] font-bold text-gray-300 uppercase tracking-wider btn-press">
-                        Shot Mode: Letters (A, B, C...)
-                    </button>
-
-                    <div class="flex items-center border-t border-gray-800 pt-1 justify-between px-1">
-                        <span class="text-[9px] text-gray-400 font-bold uppercase">Take Counter</span>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-800/80 gap-1.5">
+                        <button onclick="toggleShotMode()" id="shotModeBtn" class="px-2.5 py-2 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-lg text-[9px] font-bold text-gray-300 uppercase tracking-wider btn-press shrink-0">
+                            Shot: Letters
+                        </button>
                         <div class="flex items-center space-x-1.5">
-                            <button onclick="resetTake()" title="Reset Take to 1" class="w-7 h-8 bg-gray-800 hover:bg-gray-700 rounded-lg text-xs font-bold border border-gray-700 text-red-400 hover:text-red-300 btn-press flex items-center justify-center mr-1">
-                                <i class="fa-solid fa-rotate-left"></i>
+                            <span class="text-[10px] text-gray-400 font-bold uppercase">TAKE:</span>
+                            <button onclick="updateTake(-1)" class="w-9 h-10 bg-gray-800 hover:bg-gray-700 rounded-xl font-bold text-lg border border-gray-700 btn-press">-</button>
+                            <input type="number" id="takeVal" value="1" class="w-14 h-10 bg-black border border-gray-700 rounded-xl text-2xl font-mono font-black text-center text-red-500">
+                            <button onclick="updateTake(1)" class="w-9 h-10 bg-gray-800 hover:bg-gray-700 rounded-xl font-bold text-lg border border-gray-700 btn-press">+</button>
+                            <button type="button" onclick="resetTake()" title="รีเซ็ต Take กลับเป็น 1" class="h-10 px-2.5 bg-gray-800 hover:bg-red-950 text-gray-300 hover:text-red-400 border border-gray-700 hover:border-red-700 rounded-xl text-[10px] font-bold btn-press flex items-center gap-1">
+                                <i class="fa-solid fa-rotate-left"></i> 1
                             </button>
-                            <button onclick="updateTake(-1)" class="w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-lg text-lg font-bold border border-gray-700 btn-press">-</button>
-                            <input type="number" id="takeVal" value="1" class="w-16 h-9 bg-black border border-gray-700 rounded-lg text-xl font-mono font-bold text-center text-red-500">
-                            <button onclick="updateTake(1)" class="w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-lg text-lg font-bold border border-gray-700 btn-press">+</button>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-[#16161a] border border-gray-800 rounded-lg overflow-hidden shrink-0 flex flex-col">
-                    <div class="flex border-b border-gray-800 bg-[#121215]">
-                        <button onclick="switchDeptTab('camTab')" id="btn-camTab" class="tab-btn active flex-1 py-1 font-bold text-[9px] uppercase">Camera Spec</button>
-                        <button onclick="switchDeptTab('soundTab')" id="btn-soundTab" class="tab-btn flex-1 py-1 font-bold text-[9px] text-gray-500 hover:text-white uppercase">Sound Spec</button>
+                <!-- แถว 3: ระบบดาว (★ Circled) และสถานะปัญหาเทค (NGA / NGS / NGC / NG) -->
+                <div class="glass-panel p-3 flex flex-col gap-2.5 shrink-0">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] text-gray-300 font-bold uppercase">1. ติดดาวเทคดี (กดซ้ำเพื่อยกเลิกดาว)</span>
+                        <span id="starStatusBadge" class="text-[10px] text-gray-500 font-mono">ยังไม่ติดดาว</span>
                     </div>
                     
-                    <!-- CAMERA TAB -->
-                    <div id="camTab" class="p-1.5 space-y-1">
-                        <div class="bg-black p-1 rounded border border-gray-800 space-y-0.5">
-                            <div class="flex items-center space-x-1">
-                                <span class="text-[7px] text-gray-400 font-bold uppercase w-12 shrink-0">Lens Set:</span>
-                                <input type="text" id="lensSetupInput" value="18, 25, 35, 50, 85" class="flex-1 text-[9px] py-0.2">
-                                <button onclick="generateLensButtons()" class="bg-gray-800 px-1.5 py-0.2 rounded text-[8px] font-bold border border-gray-700 btn-press">Set</button>
-                            </div>
-                            <div class="flex items-center space-x-1 pt-0.5 border-t border-gray-900">
-                                <span class="text-[7px] text-gray-400 font-bold uppercase w-12 shrink-0">Active:</span>
-                                <div id="lensButtonsContainer" class="flex space-x-1 overflow-x-auto py-0.2"></div>
-                                <input type="hidden" id="activeLens" value="35mm">
-                            </div>
-                        </div>
+                    <button type="button" id="btnCircledStar" onclick="toggleStar()" class="w-full py-2.5 rounded-xl border border-gray-700 bg-gray-800/80 text-gray-300 font-black text-sm flex items-center justify-center gap-2 transition-all btn-press">
+                        <i class="fa-solid fa-star text-base" id="starIcon"></i>
+                        <span id="starBtnText">CIRCLED TAKE (ติดดาวเทคนี้)</span>
+                    </button>
 
-                        <div class="grid grid-cols-4 gap-1">
-                            <div><label class="text-[7px] text-gray-500 uppercase block">T-Stop</label><input type="text" id="camTStop" value="T2.8" class="w-full text-[9px] py-0.5"></div>
-                            <div><label class="text-[7px] text-gray-500 uppercase block">ISO</label><input type="text" id="camISO" value="800" class="w-full text-[9px] py-0.5"></div>
-                            <div><label class="text-[7px] text-gray-500 uppercase block">WB</label><input type="text" id="camWB" value="56K" class="w-full text-[9px] py-0.5"></div>
-                            <div>
-                                <label class="text-[7px] text-gray-500 uppercase block">ND</label>
-                                <input type="text" id="camND" value="Clear" onclick="cycleND()" readonly class="w-full text-[9px] py-0.5 text-center font-bold cursor-pointer bg-gray-800">
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-4 gap-1">
-                            <div>
-                                <label class="text-[7px] text-gray-500 uppercase block">Cam ID</label>
-                                <select id="camID" class="w-full text-[8px] py-0.5 bg-gray-800 border-gray-700 text-yellow-400 font-bold">
-                                    <option value="A-Cam">A-Cam</option>
-                                    <option value="B-Cam">B-Cam</option>
-                                    <option value="C-Cam">C-Cam</option>
-                                    <option value="D-Cam">D-Cam</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="text-[7px] text-gray-500 uppercase block">Sensor FPS</label>
-                                <select id="camSensorFPS" class="w-full text-[8px] py-0.5 bg-gray-800 border-gray-700">
-                                    <option value="24 fps">24 fps</option>
-                                    <option value="23.976 fps">23.976 fps</option>
-                                    <option value="25 fps">25 fps</option>
-                                    <option value="48 fps">48 fps</option>
-                                    <option value="60 fps">60 fps</option>
-                                    <option value="120 fps">120 fps</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="text-[7px] text-gray-500 uppercase block">Shutter</label>
-                                <select id="camShutter" class="w-full text-[8px] py-0.5 bg-gray-800 border-gray-700">
-                                    <option value="180°">180°</option>
-                                    <option value="172.8°">172.8°</option>
-                                    <option value="90°">90°</option>
-                                    <option value="45°">45°</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="text-[7px] text-gray-500 uppercase block">Squeeze</label>
-                                <select id="camSqueeze" class="w-full text-[8px] py-0.5 bg-gray-800 border-gray-700">
-                                    <option value="1.0x">1.0x (Sph.)</option>
-                                    <option value="1.33x">1.33x Ana</option>
-                                    <option value="1.5x">1.5x Ana</option>
-                                    <option value="1.8x">1.8x Ana</option>
-                                    <option value="2.0x">2.0x Ana</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="flex space-x-1 overflow-x-auto py-0.2">
-                                <button type="button" onclick="appendCamFlag('Soft Focus')" class="bg-gray-800 border border-gray-700 px-1 py-0.2 text-[8px] rounded text-yellow-300 shrink-0 btn-press">+ Soft Focus</button>
-                                <button type="button" onclick="appendCamFlag('High Speed')" class="bg-gray-800 border border-gray-700 px-1 py-0.2 text-[8px] rounded text-yellow-300 shrink-0 btn-press">+ High Speed</button>
-                                <button type="button" onclick="appendCamFlag('Steadicam')" class="bg-gray-800 border border-gray-700 px-1 py-0.2 text-[8px] rounded text-yellow-300 shrink-0 btn-press">+ Steadicam</button>
-                                <button type="button" onclick="appendCamFlag('Handheld')" class="bg-gray-800 border border-gray-700 px-1 py-0.2 text-[8px] rounded text-yellow-300 shrink-0 btn-press">+ Handheld</button>
-                                <button type="button" onclick="appendCamFlag('Gimbal')" class="bg-gray-800 border border-gray-700 px-1 py-0.2 text-[8px] rounded text-yellow-300 shrink-0 btn-press">+ Gimbal</button>
-                                <button type="button" onclick="appendCamFlag('Lens Flare')" class="bg-gray-800 border border-gray-700 px-1 py-0.2 text-[8px] rounded text-yellow-300 shrink-0 btn-press">+ Flare</button>
-                            </div>
-                        </div>
+                    <div class="text-[10px] text-gray-400 font-bold uppercase pt-1 border-t border-gray-800/80">2. ระบุสาเหตุเทคเสีย / ไม่ผ่าน (ถ้ามี)</div>
+                    <div class="grid grid-cols-5 gap-1.5">
+                        <button type="button" onclick="toggleIssue('B-Negative', this)" class="issue-btn py-2 bg-gray-800 rounded-lg border border-gray-700 btn-press flex flex-col items-center">
+                            <span class="font-bold text-yellow-400 text-[10px]">B-Neg</span>
+                            <span class="text-[8px] text-gray-400">สำรอง</span>
+                        </button>
+                        <button type="button" onclick="toggleIssue('NGA', this)" class="issue-btn py-2 bg-gray-800 rounded-lg border border-gray-700 btn-press flex flex-col items-center">
+                            <span class="font-bold text-orange-400 text-[10px]">NGA</span>
+                            <span class="text-[8px] text-gray-400">Actor</span>
+                        </button>
+                        <button type="button" onclick="toggleIssue('NGS', this)" class="issue-btn py-2 bg-gray-800 rounded-lg border border-gray-700 btn-press flex flex-col items-center">
+                            <span class="font-bold text-purple-400 text-[10px]">NGS</span>
+                            <span class="text-[8px] text-gray-400">Sound</span>
+                        </button>
+                        <button type="button" onclick="toggleIssue('NGC', this)" class="issue-btn py-2 bg-gray-800 rounded-lg border border-gray-700 btn-press flex flex-col items-center">
+                            <span class="font-bold text-pink-400 text-[10px]">NGC</span>
+                            <span class="text-[8px] text-gray-400">Camera</span>
+                        </button>
+                        <button type="button" onclick="toggleIssue('No Good', this)" class="issue-btn py-2 bg-gray-800 rounded-lg border border-gray-700 btn-press flex flex-col items-center">
+                            <span class="font-bold text-red-400 text-[10px]">NG</span>
+                            <span class="text-[8px] text-gray-400">All</span>
+                        </button>
                     </div>
-
-                    <!-- SOUND TAB -->
-                    <div id="soundTab" class="p-1.5 space-y-1 hidden">
-                        <div class="space-y-0.5">
-                            <label class="text-[7px] text-gray-400 font-bold uppercase block">Sound Sync & Type</label>
-                            <div class="grid grid-cols-4 gap-1">
-                                <button type="button" onclick="setSoundSync('SYNC', this)" class="sound-sync-btn bg-red-900 border border-red-500 text-white px-1 py-0.5 text-[8px] rounded font-bold btn-press">SYNC</button>
-                                <button type="button" onclick="setSoundSync('MOS', this)" class="sound-sync-btn bg-gray-800 border border-gray-700 text-gray-300 px-1 py-0.5 text-[8px] rounded font-bold btn-press">MOS</button>
-                                <button type="button" onclick="setSoundSync('WILD', this)" class="sound-sync-btn bg-gray-800 border border-gray-700 text-gray-300 px-1 py-0.5 text-[8px] rounded font-bold btn-press">WILD</button>
-                                <button type="button" onclick="setSoundSync('ROOM TONE', this)" class="sound-sync-btn bg-gray-800 border border-gray-700 text-gray-300 px-1 py-0.5 text-[8px] rounded font-bold btn-press">ROOM TONE</button>
-                            </div>
-                            <input type="hidden" id="soundSyncVal" value="SYNC">
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-1">
-                            <div>
-                                <label class="text-[7px] text-gray-500 uppercase block">Audio Spec</label>
-                                <select id="soundAudioSpec" class="w-full text-[8px] py-0.5 bg-gray-800 border-gray-700">
-                                    <option value="48kHz / 24-bit">48kHz / 24-bit (Netflix Standard)</option>
-                                    <option value="96kHz / 24-bit">96kHz / 24-bit</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="text-[7px] text-gray-500 uppercase block">TC Frame Rate</label>
-                                <select id="soundTCFps" class="w-full text-[8px] py-0.5 bg-gray-800 border-gray-700">
-                                    <option value="23.976 fps">23.976 fps</option>
-                                    <option value="24.00 fps">24.00 fps</option>
-                                    <option value="25.00 fps">25.00 fps</option>
-                                    <option value="29.97 fps">29.97 fps</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="bg-black p-1 rounded border border-gray-800 space-y-0.2">
-                            <label class="text-[7px] text-gray-400 font-bold uppercase block">Track Map (Tr 1-4)</label>
-                            <input type="text" id="soundTrackMap" value="Tr1: Mix | Tr2: Boom | Tr3: Lav A | Tr4: Lav B" class="w-full text-[8px] py-0.2 font-mono">
-                        </div>
-
-                        <div>
-                            <div class="flex space-x-1 overflow-x-auto py-0.2">
-                                <button type="button" onclick="appendSoundFlag('Plane Noise')" class="bg-gray-800 border border-gray-700 px-1 py-0.2 text-[8px] rounded text-yellow-300 shrink-0 btn-press">+ Plane</button>
-                                <button type="button" onclick="appendSoundFlag('Gen Noise')" class="bg-gray-800 border border-gray-700 px-1 py-0.2 text-[8px] rounded text-yellow-300 shrink-0 btn-press">+ Generator</button>
-                                <button type="button" onclick="appendSoundFlag('Mic Bump')" class="bg-gray-800 border border-gray-700 px-1 py-0.2 text-[8px] rounded text-yellow-300 shrink-0 btn-press">+ Mic Bump</button>
-                                <button type="button" onclick="appendSoundFlag('Dialogue Overlap')" class="bg-gray-800 border border-gray-700 px-1 py-0.2 text-[8px] rounded text-yellow-300 shrink-0 btn-press">+ Overlap</button>
-                                <button type="button" onclick="appendSoundFlag('Cloth Rustle')" class="bg-gray-800 border border-gray-700 px-1 py-0.2 text-[8px] rounded text-yellow-300 shrink-0 btn-press">+ Cloth Rustle</button>
-                            </div>
-                        </div>
-                    </div>
+                    <input type="hidden" id="isCircledVal" value="false">
+                    <input type="hidden" id="issueStatusVal" value="-">
                 </div>
 
-                <div class="shrink-0 flex flex-col gap-1 mt-1">
-                    <div class="grid grid-cols-3 gap-1">
-                        <button onclick="setStatus('Circled Take', this)" class="status-btn p-1 bg-gray-800 rounded border border-gray-700 hover:border-green-500 btn-press">
-                            <div class="font-bold text-green-400 text-[9px]">Circled</div>
-                        </button>
-                        <button onclick="setStatus('B-Negative', this)" class="status-btn p-1 bg-gray-800 rounded border border-gray-700 hover:border-yellow-500 btn-press">
-                            <div class="font-bold text-yellow-400 text-[9px]">B-Negative</div>
-                        </button>
-                        <button onclick="setStatus('No Good', this)" class="status-btn p-1 bg-gray-800 rounded border border-gray-700 hover:border-red-500 btn-press">
-                            <div class="font-bold text-red-400 text-[9px]">No Good</div>
-                        </button>
+                <!-- แถว 4: ช่อง Note + ปุ่มลัดที่ใช้บ่อย -->
+                <div class="glass-panel p-2.5 flex flex-col gap-2 shrink-0">
+                    <div class="flex space-x-1.5 overflow-x-auto pb-1">
+                        <button type="button" onclick="appendNoteFlag('Soft Focus')" class="bg-gray-800 border border-gray-700 px-2 py-1 text-[9px] rounded-md text-yellow-300 shrink-0 btn-press">+ Soft Focus</button>
+                        <button type="button" onclick="appendNoteFlag('Boom in frame')" class="bg-gray-800 border border-gray-700 px-2 py-1 text-[9px] rounded-md text-yellow-300 shrink-0 btn-press">+ Boom In</button>
+                        <button type="button" onclick="appendNoteFlag('Plane Noise')" class="bg-gray-800 border border-gray-700 px-2 py-1 text-[9px] rounded-md text-yellow-300 shrink-0 btn-press">+ Plane</button>
+                        <button type="button" onclick="appendNoteFlag('Dialogue Overlap')" class="bg-gray-800 border border-gray-700 px-2 py-1 text-[9px] rounded-md text-yellow-300 shrink-0 btn-press">+ Overlap</button>
+                        <button type="button" onclick="appendNoteFlag('Handheld')" class="bg-gray-800 border border-gray-700 px-2 py-1 text-[9px] rounded-md text-yellow-300 shrink-0 btn-press">+ Handheld</button>
                     </div>
-
-                    <!-- Rating UI (Shows only when Circled) -->
-                    <div class="flex items-center justify-between px-2 bg-gray-900 border border-gray-800 rounded p-1 hidden" id="ratingUI">
-                        <span class="text-[9px] text-yellow-500 font-bold uppercase"><i class="fa-solid fa-star mr-1"></i> Star Rating</span>
-                        <div class="flex items-center space-x-1">
-                            <button onclick="updateRating(-1)" class="w-7 h-7 bg-gray-800 hover:bg-gray-700 rounded text-sm font-bold border border-gray-700 btn-press">-</button>
-                            <input type="text" id="ratingVal" value="5" onclick="openRatingModal()" readonly class="w-10 h-7 bg-black border border-gray-700 rounded text-sm font-bold text-center text-yellow-400 cursor-pointer px-0">
-                            <button onclick="updateRating(1)" class="w-7 h-7 bg-gray-800 hover:bg-gray-700 rounded text-sm font-bold border border-gray-700 btn-press">+</button>
-                        </div>
-                    </div>
-
-                    <input type="hidden" id="currentStatus" value="-">
-                    <input type="text" id="takeNote" placeholder="พิมพ์ Note สำหรับเทคนี้ (ถ้ามี)..." class="w-full bg-black border border-gray-700 text-xs py-1.5 px-2 rounded-lg text-white focus:border-red-500 mt-1">
+                    <input type="text" id="takeNote" placeholder="พิมพ์ Note เพิ่มเติมสำหรับเทคนี้..." class="w-full bg-black border border-gray-700 text-xs py-2 px-3 rounded-xl text-white focus:border-red-500">
                 </div>
 
-                <button onclick="logTake()" class="w-full mt-auto bg-red-600 hover:bg-red-500 text-white font-black text-base py-2.5 rounded-xl shadow-lg border border-red-400 btn-press flex items-center justify-center space-x-2 shrink-0">
-                    <i class="fa-solid fa-plus-circle text-lg"></i>
+                <!-- ปุ่มบันทึกเทคใหญ่พิเศษ -->
+                <button onclick="logTake()" class="w-full mt-auto bg-red-600 hover:bg-red-500 text-white font-black text-base py-3.5 rounded-2xl shadow-lg border border-red-400 btn-press flex items-center justify-center space-x-2 shrink-0">
+                    <i class="fa-solid fa-circle-plus text-xl"></i>
                     <span>LOG TAKE NOW</span>
                 </button>
             </div>
 
-            <!-- TAB 2: MASTER LOG LIST & WRAP REPORT -->
-            <div id="view-log" class="absolute inset-0 flex flex-col p-2 bg-[#0f0f11] hidden">
-                <div class="flex flex-col gap-1.5 mb-2 shrink-0 border-b border-gray-800 pb-2">
-                    <div class="flex justify-between items-center">
-                        <h2 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Exports & Data (v1.2)</h2>
-                        <div class="flex items-center gap-1">
-                            <button onclick="openClearAllModal()" class="bg-red-950 text-red-400 border border-red-800 py-0.5 px-2 rounded text-[9px] font-bold btn-press flex items-center gap-1 hover:bg-red-900">
-                                <i class="fa-solid fa-trash-can"></i> Clear All
-                            </button>
-                            <button onclick="toggleSort()" id="sortToggleBtn" class="bg-gray-800 border border-gray-700 text-gray-300 py-0.5 px-2 rounded text-[9px] font-bold btn-press flex items-center gap-1">
-                                <i class="fa-solid fa-arrow-down-9-1"></i> Newest First
-                            </button>
-                        </div>
+            <!-- ===================================================================== -->
+            <!-- TAB 2: CAM & SOUND SPECS -->
+            <!-- ===================================================================== -->
+            <div id="view-specs" class="absolute inset-0 flex flex-col p-3 gap-3 bg-[#0f0f11] overflow-y-auto scroll-custom hidden">
+                
+                <div class="glass-panel p-3 space-y-2.5 shrink-0">
+                    <div class="text-[10px] font-bold text-red-400 uppercase tracking-wider border-b border-gray-800 pb-1">
+                        <i class="fa-solid fa-film mr-1"></i> Production & Crew Info
                     </div>
-                    
-                    <!-- ปุ่มส่งออก 5 รูปแบบมาตรฐานสากล -->
-                    <div class="grid grid-cols-5 gap-1">
-                        <button onclick="exportPDF('master')" class="bg-red-950 text-red-300 border border-red-800 py-1.5 rounded text-[8px] font-bold btn-press flex flex-col items-center justify-center gap-0.5">
-                            <i class="fa-solid fa-file-pdf"></i> Master PDF
-                        </button>
-                        <button onclick="exportCSV('master')" class="bg-blue-950 text-blue-300 border border-blue-800 py-1.5 rounded text-[8px] font-bold btn-press flex flex-col items-center justify-center gap-0.5">
-                            <i class="fa-solid fa-file-csv"></i> Master CSV
-                        </button>
-                        <button onclick="exportPDF('sound')" class="bg-purple-950 text-purple-200 border border-purple-800 py-1.5 rounded text-[8px] font-bold btn-press flex flex-col items-center justify-center gap-0.5">
-                            <i class="fa-solid fa-file-pdf"></i> Sound PDF
-                        </button>
-                        <button onclick="exportCSV('sound')" class="bg-purple-900/40 text-purple-300 border border-purple-700/60 py-1.5 rounded text-[8px] font-bold btn-press flex flex-col items-center justify-center gap-0.5">
-                            <i class="fa-solid fa-file-csv"></i> Sound CSV
-                        </button>
-                        <button onclick="exportALE()" class="bg-amber-950 text-amber-300 border border-amber-800 py-1.5 rounded text-[8px] font-bold btn-press flex flex-col items-center justify-center gap-0.5">
-                            <i class="fa-solid fa-film"></i> Avid ALE
-                        </button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div><label class="text-[9px] text-gray-400 block mb-0.5">Production Name</label><input type="text" id="prodName" placeholder="Project Name" class="w-full text-xs py-1.5"></div>
+                        <div><label class="text-[9px] text-gray-400 block mb-0.5">Shoot Day</label><input type="text" id="shootDay" value="Day 1" class="w-full text-xs py-1.5 font-bold"></div>
+                        <div><label class="text-[9px] text-gray-400 block mb-0.5">Shoot Date</label><input type="date" id="shootDate" class="w-full text-xs py-1.5"></div>
+                        <div><label class="text-[9px] text-gray-400 block mb-0.5">Director</label><input type="text" id="director" placeholder="Director" class="w-full text-xs py-1.5"></div>
+                        <div><label class="text-[9px] text-gray-400 block mb-0.5">DoP / DP</label><input type="text" id="dop" placeholder="DoP" class="w-full text-xs py-1.5"></div>
+                        <div><label class="text-[9px] text-gray-400 block mb-0.5">Sound Mixer</label><input type="text" id="sndMixer" placeholder="Sound Mixer" class="w-full text-xs py-1.5"></div>
                     </div>
                 </div>
 
+                <div class="glass-panel p-3 space-y-2.5 shrink-0">
+                    <div class="text-[10px] font-bold text-yellow-400 uppercase tracking-wider border-b border-gray-800 pb-1">
+                        <i class="fa-solid fa-video mr-1"></i> Camera & Multi-Cam Setup
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-[9px] text-gray-400 block mb-0.5">Camera Type / Model</label>
+                            <input type="text" id="camType" value="ARRI Alexa 35" placeholder="เช่น ARRI, RED, Sony" class="w-full text-xs py-1.5">
+                        </div>
+                        <div>
+                            <label class="text-[9px] text-blue-400 font-bold block mb-0.5">Multi-Cam Mode</label>
+                            <select id="multiCamMode" class="w-full text-xs py-1.5 bg-gray-800 border-gray-700 text-blue-300 font-bold">
+                                <option value="Single Cam">Single Cam (1 กล้อง)</option>
+                                <option value="2 Cams (A+B)">2 Cams (A + B)</option>
+                                <option value="3 Cams (A+B+C)">3 Cams (A + B + C)</option>
+                                <option value="4 Cams (A-D)">4 Cams (A - D)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="bg-black p-2 rounded-lg border border-gray-800 space-y-1.5">
+                        <div class="flex items-center space-x-1.5">
+                            <span class="text-[9px] text-gray-400 font-bold uppercase shrink-0">Lens Set:</span>
+                            <input type="text" id="lensSetupInput" value="18, 25, 35, 50, 85" class="flex-1 text-xs py-1">
+                            <button onclick="generateLensButtons()" class="bg-gray-800 px-2.5 py-1 rounded text-[10px] font-bold border border-gray-700 btn-press">Set</button>
+                        </div>
+                        <div class="flex items-center space-x-1.5 pt-1 border-t border-gray-900">
+                            <span class="text-[9px] text-gray-400 font-bold uppercase shrink-0">Active Lens:</span>
+                            <div id="lensButtonsContainer" class="flex space-x-1.5 overflow-x-auto py-0.5"></div>
+                            <input type="hidden" id="activeLens" value="35mm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-2">
+                        <div><label class="text-[9px] text-gray-400 block mb-0.5">T-Stop</label><input type="text" id="camTStop" value="T2.8" class="w-full text-xs py-1"></div>
+                        <div><label class="text-[9px] text-gray-400 block mb-0.5">ISO</label><input type="text" id="camISO" value="800" class="w-full text-xs py-1"></div>
+                        <div><label class="text-[9px] text-gray-400 block mb-0.5">WB</label><input type="text" id="camWB" value="56K" class="w-full text-xs py-1"></div>
+                        <div>
+                            <label class="text-[9px] text-gray-400 block mb-0.5">ND Filter</label>
+                            <input type="text" id="camND" value="Clear" onclick="cycleND()" readonly class="w-full text-[10px] py-1 text-center font-bold cursor-pointer bg-gray-800">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-2">
+                        <div>
+                            <label class="text-[9px] text-gray-400 block mb-0.5">Active Cam</label>
+                            <select id="camID" class="w-full text-[10px] py-1 bg-gray-800 border-gray-700 text-yellow-400 font-bold">
+                                <option value="A-Cam">A-Cam</option>
+                                <option value="B-Cam">B-Cam</option>
+                                <option value="C-Cam">C-Cam</option>
+                                <option value="D-Cam">D-Cam</option>
+                                <option value="A+B Cam">A+B Cam</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[9px] text-gray-400 block mb-0.5">FPS</label>
+                            <select id="camSensorFPS" class="w-full text-[10px] py-1 bg-gray-800 border-gray-700">
+                                <option value="24 fps">24 fps</option>
+                                <option value="23.976 fps">23.976 fps</option>
+                                <option value="25 fps">25 fps</option>
+                                <option value="48 fps">48 fps</option>
+                                <option value="60 fps">60 fps</option>
+                                <option value="120 fps">120 fps</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[9px] text-gray-400 block mb-0.5">Shutter</label>
+                            <select id="camShutter" class="w-full text-[10px] py-1 bg-gray-800 border-gray-700">
+                                <option value="180°">180°</option>
+                                <option value="172.8°">172.8°</option>
+                                <option value="90°">90°</option>
+                                <option value="45°">45°</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[9px] text-gray-400 block mb-0.5">Squeeze</label>
+                            <select id="camSqueeze" class="w-full text-[10px] py-1 bg-gray-800 border-gray-700">
+                                <option value="1.0x">1.0x (Sph.)</option>
+                                <option value="1.33x">1.33x Ana</option>
+                                <option value="1.5x">1.5x Ana</option>
+                                <option value="1.8x">1.8x Ana</option>
+                                <option value="2.0x">2.0x Ana</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-3 space-y-2.5 shrink-0">
+                    <div class="text-[10px] font-bold text-purple-400 uppercase tracking-wider border-b border-gray-800 pb-1">
+                        <i class="fa-solid fa-microphone-lines mr-1"></i> Sound Department Specs
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-[9px] text-gray-400 block mb-0.5">Sound Roll</label>
+                            <input type="text" id="soundRoll" value="SR001" class="w-full font-mono font-bold text-xs py-1.5">
+                        </div>
+                        <div>
+                            <label class="text-[9px] text-gray-400 block mb-0.5">Sync Type</label>
+                            <select id="soundSyncVal" class="w-full text-xs py-1.5 bg-gray-800 border-gray-700 font-bold text-green-400">
+                                <option value="SYNC">SYNC (ปกติ)</option>
+                                <option value="MOS">MOS (ไม่บันทึกเสียง)</option>
+                                <option value="WILD">WILD TRACK</option>
+                                <option value="ROOM TONE">ROOM TONE</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[9px] text-gray-400 block mb-0.5">Audio Format</label>
+                            <select id="soundAudioSpec" class="w-full text-xs py-1.5 bg-gray-800 border-gray-700">
+                                <option value="48kHz / 24-bit">48kHz / 24-bit</option>
+                                <option value="96kHz / 24-bit">96kHz / 24-bit</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[9px] text-gray-400 block mb-0.5">TC Frame Rate</label>
+                            <select id="soundTCFps" class="w-full text-xs py-1.5 bg-gray-800 border-gray-700">
+                                <option value="23.976 fps">23.976 fps</option>
+                                <option value="24.00 fps">24.00 fps</option>
+                                <option value="25.00 fps">25.00 fps</option>
+                                <option value="29.97 fps">29.97 fps</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-[9px] text-gray-400 block mb-0.5">Track Map</label>
+                        <input type="text" id="soundTrackMap" value="Tr1: Mix | Tr2: Boom | Tr3: Lav A | Tr4: Lav B" class="w-full text-xs py-1.5 font-mono">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================================== -->
+            <!-- TAB 3: WRAP REPORT & QUICK SCENE FINDER -->
+            <!-- ===================================================================== -->
+            <div id="view-log" class="absolute inset-0 flex flex-col p-2.5 bg-[#0f0f11] hidden">
+                
+                <div class="grid grid-cols-5 gap-1 mb-2 shrink-0">
+                    <button onclick="exportPDF('master')" class="bg-red-950 text-red-300 border border-red-800 py-1.5 rounded text-[8px] font-bold btn-press flex flex-col items-center justify-center gap-0.5">
+                        <i class="fa-solid fa-file-pdf"></i> Master PDF
+                    </button>
+                    <button onclick="exportCSV('master')" class="bg-blue-950 text-blue-300 border border-blue-800 py-1.5 rounded text-[8px] font-bold btn-press flex flex-col items-center justify-center gap-0.5">
+                        <i class="fa-solid fa-file-csv"></i> Master CSV
+                    </button>
+                    <button onclick="exportPDF('sound')" class="bg-purple-950 text-purple-200 border border-purple-800 py-1.5 rounded text-[8px] font-bold btn-press flex flex-col items-center justify-center gap-0.5">
+                        <i class="fa-solid fa-file-pdf"></i> Sound PDF
+                    </button>
+                    <button onclick="exportCSV('sound')" class="bg-purple-900/40 text-purple-300 border border-purple-700/60 py-1.5 rounded text-[8px] font-bold btn-press flex flex-col items-center justify-center gap-0.5">
+                        <i class="fa-solid fa-file-csv"></i> Sound CSV
+                    </button>
+                    <button onclick="exportALE()" class="bg-amber-950 text-amber-300 border border-amber-800 py-1.5 rounded text-[8px] font-bold btn-press flex flex-col items-center justify-center gap-0.5">
+                        <i class="fa-solid fa-film"></i> Avid ALE
+                    </button>
+                </div>
+
+                <!-- ระบบค้นหาซีนด่วนเวลาผู้กำกับถาม -->
+                <div class="bg-[#16161c] border border-gray-800 rounded-xl p-2 mb-2 shrink-0 space-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-gray-500 text-[10px]"></i>
+                            <input type="text" id="wrapSearchInput" oninput="renderLogs()" placeholder="ค้นหาซีน, ช็อต, เลขคลิป หรือโน้ต..." class="w-full bg-black border border-gray-700 rounded-lg pl-7 pr-2 py-1 text-[10px] text-white">
+                        </div>
+                        <button type="button" id="btnFilterStarOnly" onclick="toggleStarFilter()" class="px-2.5 py-1 rounded-lg border border-gray-700 bg-gray-800 text-gray-300 text-[9px] font-bold btn-press shrink-0">
+                            <i class="fa-solid fa-star text-yellow-400 mr-1"></i> เฉพาะดาว
+                        </button>
+                    </div>
+
+                    <div class="flex items-center space-x-1 overflow-x-auto pb-0.5" id="quickScenePillsContainer"></div>
+                </div>
+
+                <!-- กล่องสรุปรายละเอียดซีน -->
+                <div id="sceneSummaryBox" class="bg-black/80 border border-gray-800 rounded-lg p-2 mb-2 shrink-0 max-h-24 overflow-y-auto scroll-custom">
+                    <div class="text-[9px] font-bold text-blue-400 uppercase tracking-wider mb-1 flex justify-between">
+                        <span><i class="fa-solid fa-layer-group mr-1"></i> สรุปรายซีน (จำนวนคลิป & รายชื่อคลิป)</span>
+                        <span id="totalScenesCount" class="text-gray-400">0 Scenes</span>
+                    </div>
+                    <div id="sceneSummaryList" class="space-y-1 text-[9px] text-gray-300"></div>
+                </div>
+
+                <!-- ตารางรายการ Take -->
+                <div class="text-[8px] text-gray-500 mb-1 px-0.5 flex justify-between">
+                    <span>* แตะที่ <b class="text-yellow-400">★</b> เพื่อติด/ยกเลิกดาว | แตะช่องข้อความเพื่อแก้ไขข้อมูลที่จดผิดได้ทันที</span>
+                    <span id="filteredCountLabel" class="text-gray-400"></span>
+                </div>
                 <div id="logTableContainer" class="flex-1 overflow-auto scroll-custom border border-gray-800 rounded-lg bg-black relative">
                     <table class="w-full text-left text-xs whitespace-nowrap" id="logTable">
                         <thead class="bg-[#16161a] text-gray-400 border-b border-gray-800 sticky top-0 z-10">
                             <tr>
-                                <th class="p-1.5 w-8 bg-[#16161a]">#</th>
+                                <th class="p-1.5 w-7 bg-[#16161a]">#</th>
+                                <th class="p-1.5 text-center bg-[#16161a]">★</th>
                                 <th class="p-1.5 bg-[#16161a]">Scene</th>
                                 <th class="p-1.5 bg-[#16161a]">Shot</th>
                                 <th class="p-1.5 text-center bg-[#16161a]">Take</th>
-                                <th class="p-1.5 text-center bg-[#16161a]">Status</th>
-                                <th class="p-1.5 bg-[#16161a]">Cam ID/Roll</th>
-                                <th class="p-1.5 bg-[#16161a]">Sound Roll</th>
-                                <th class="p-1.5 bg-[#16161a]">Sound Sync</th>
-                                <th class="p-1.5 bg-[#16161a]">Lens / Specs</th>
-                                <th class="p-1.5 w-48 bg-[#16161a]">Notes</th>
-                                <th class="p-1.5 text-center w-10 bg-[#16161a]">Del</th>
+                                <th class="p-1.5 text-center bg-[#16161a]">Status (แตะแก้)</th>
+                                <th class="p-1.5 bg-[#16161a]">Roll / Clip #</th>
+                                <th class="p-1.5 bg-[#16161a]">Cam / Multi</th>
+                                <th class="p-1.5 bg-[#16161a]">Sound</th>
+                                <th class="p-1.5 w-44 bg-[#16161a]">Notes (แตะแก้)</th>
+                                <th class="p-1.5 text-center w-8 bg-[#16161a]">Del</th>
                             </tr>
                         </thead>
                         <tbody id="logBody" class="divide-y divide-gray-800/50 text-gray-300"></tbody>
                     </table>
-                    <div id="emptyLogMsg" class="text-center text-gray-600 py-8 italic hidden">No Takes Logged in this Project</div>
-                </div>
-
-                <div class="fixed bottom-4 right-4 flex flex-col gap-2 z-50">
-                    <button onclick="scrollLogTo('top')" class="w-8 h-8 bg-gray-800/90 backdrop-blur border border-gray-700 rounded-full text-gray-400 hover:text-white shadow-lg flex items-center justify-center btn-press">
-                        <i class="fa-solid fa-arrow-up"></i>
-                    </button>
-                    <button onclick="scrollLogTo('bottom')" class="w-8 h-8 bg-gray-800/90 backdrop-blur border border-gray-700 rounded-full text-gray-400 hover:text-white shadow-lg flex items-center justify-center btn-press">
-                        <i class="fa-solid fa-arrow-down"></i>
-                    </button>
+                    <div id="emptyLogMsg" class="text-center text-gray-600 py-8 italic hidden">ไม่พบข้อมูล Take ตามเงื่อนไขที่ค้นหา</div>
                 </div>
             </div>
         </main>
     </div>
 
     <!-- Container สำหรับสั่งพิมพ์ PDF ผ่านมือถือ -->
-    <div id="mobilePrintContainer" class="hidden"></div>
+    <div id="mobilePrintContainer" style="display: none;"></div>
 
-    <!-- Modals (Scene, Shot, Rating, Clear All) -->
+    <!-- Modals (Scene & Shot) -->
     <div id="sceneModal" class="fixed inset-0 bg-black/80 hidden z-50 flex items-center justify-center backdrop-blur-sm">
         <div class="bg-[#1a1a1a] border border-gray-700 rounded-xl w-[300px] overflow-hidden shadow-2xl p-3 space-y-2">
             <h3 class="font-bold text-white uppercase tracking-wider text-xs text-center mb-1">Input Scene</h3>
@@ -457,56 +528,27 @@
         </div>
     </div>
 
-    <!-- Rating Modal -->
-    <div id="ratingModal" class="fixed inset-0 bg-black/80 hidden z-50 flex items-center justify-center backdrop-blur-sm">
-        <div class="bg-[#1a1a1a] border border-gray-700 rounded-xl w-[300px] overflow-hidden shadow-2xl p-3 space-y-2">
-            <h3 class="font-bold text-white uppercase tracking-wider text-xs text-center mb-1">Star Rating</h3>
-            <input type="number" id="ratingCustomInput" class="w-full bg-black border border-gray-700 text-lg text-center py-2 font-bold rounded text-yellow-400" placeholder="1-5">
-            <div class="grid grid-cols-5 gap-1 mt-1">
-                <button onclick="setModalValue('ratingCustomInput', '1')" class="bg-gray-800 text-yellow-400 font-bold py-1.5 rounded border border-gray-700 btn-press">1 ★</button>
-                <button onclick="setModalValue('ratingCustomInput', '2')" class="bg-gray-800 text-yellow-400 font-bold py-1.5 rounded border border-gray-700 btn-press">2 ★</button>
-                <button onclick="setModalValue('ratingCustomInput', '3')" class="bg-gray-800 text-yellow-400 font-bold py-1.5 rounded border border-gray-700 btn-press">3 ★</button>
-                <button onclick="setModalValue('ratingCustomInput', '4')" class="bg-gray-800 text-yellow-400 font-bold py-1.5 rounded border border-gray-700 btn-press">4 ★</button>
-                <button onclick="setModalValue('ratingCustomInput', '5')" class="bg-gray-800 text-yellow-400 font-bold py-1.5 rounded border border-gray-700 btn-press">5 ★</button>
-            </div>
-            <div class="flex space-x-2 pt-1">
-                <button onclick="closeRatingModal()" class="flex-1 bg-gray-800 text-white font-bold py-1.5 rounded btn-press">CANCEL</button>
-                <button onclick="confirmRatingModal()" class="flex-1 bg-red-600 text-white font-bold py-1.5 rounded btn-press">APPLY</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Clear All Modal (Popup ยืนยันการลบล็อคหน้าจอ) -->
-    <div id="clearAllModal" class="fixed inset-0 bg-black/80 hidden z-50 flex items-center justify-center backdrop-blur-sm">
-        <div class="bg-[#1a1a1a] border border-gray-700 rounded-xl w-[320px] overflow-hidden shadow-2xl p-4 space-y-3 text-center">
-            <div class="w-12 h-12 rounded-full bg-red-950 text-red-500 border border-red-800 flex items-center justify-center mx-auto text-xl">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-            </div>
-            <h3 class="font-bold text-white uppercase tracking-wider text-xs">ยืนยันลบข้อมูลทั้งหมด?</h3>
-            <p class="text-[10px] text-gray-400 leading-relaxed">
-                ข้อมูล Take ทั้งหมดในโปรเจกต์นี้จะถูกลบถาวร คุณแน่ใจหรือไม่ว่าต้องการเคลียร์ข้อมูลทั้งหมด?
-            </p>
-            <div class="flex space-x-2 pt-2">
-                <button onclick="closeClearAllModal()" class="flex-1 bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 rounded-lg text-xs btn-press">
-                    CANCEL (ยกเลิก)
-                </button>
-                <button onclick="confirmClearAll()" class="flex-1 bg-red-600 hover:bg-red-500 text-white font-bold py-2 rounded-lg text-xs btn-press shadow-lg shadow-red-950">
-                    CLEAR ALL (ยืนยัน)
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- SCRIPT ENGINE -->
     <script>
-        let appData = JSON.parse(localStorage.getItem('cine_app_data'));
-        if (!appData) {
+        function getSafeItem(key) {
+            try { return localStorage.getItem(key); } catch(e) { return null; }
+        }
+        function setSafeItem(key, val) {
+            try { localStorage.setItem(key, val); } catch(e) {}
+        }
+
+        let appData = null;
+        try {
+            appData = JSON.parse(getSafeItem('cine_app_data'));
+        } catch(e) { appData = null; }
+
+        if (!appData || !appData.projects || !appData.projects.length) {
             appData = {
                 projects: [{
                     id: 'proj_' + Date.now(),
                     name: 'Default Project',
-                    logs: JSON.parse(localStorage.getItem('cine_logs')) || [],
-                    state: JSON.parse(localStorage.getItem('cine_state')) || {}
+                    logs: [],
+                    state: {}
                 }],
                 currentProjectId: null
             };
@@ -515,16 +557,17 @@
         }
 
         let logsData = [];
-        let sortOrder = 'desc'; // 'desc' = Newest First, 'asc' = Oldest First
+        let selectedSceneFilter = 'ALL';
+        let filterStarOnly = false;
 
         const stateFields = [
-            'prodName', 'director', 'dop', 'sndMixer', 'camRoll', 'soundRoll', 'shootDate', 'shootDay', 
-            'sceneVal', 'shotVal', 'takeVal', 'lensSetupInput', 'camTStop', 'camISO', 'camWB', 
+            'prodName', 'director', 'dop', 'sndMixer', 'camRoll', 'camClip', 'soundRoll', 'shootDate', 'shootDay', 
+            'sceneVal', 'shotVal', 'takeVal', 'camType', 'multiCamMode', 'lensSetupInput', 'camTStop', 'camISO', 'camWB', 
             'camID', 'camSensorFPS', 'camShutter', 'camSqueeze',
             'soundSyncVal', 'soundAudioSpec', 'soundTCFps', 'soundTrackMap'
         ];
 
-        function saveAppData() { localStorage.setItem('cine_app_data', JSON.stringify(appData)); }
+        function saveAppData() { setSafeItem('cine_app_data', JSON.stringify(appData)); }
         function getCurrentProject() { return appData.projects.find(p => p.id === appData.currentProjectId) || appData.projects[0]; }
 
         window.onload = () => { openProjectLauncher(); };
@@ -585,12 +628,14 @@
 
         function selectProjectAndOpen(id) {
             appData.currentProjectId = id;
+            selectedSceneFilter = 'ALL';
+            filterStarOnly = false;
             saveAppData();
             loadProjectData();
             
             document.getElementById('view-project-launcher').classList.add('hidden');
             document.getElementById('view-workspace').classList.remove('hidden');
-            switchMainTab('input');
+            switchMainTab('slate');
         }
 
         function deleteProject(id, e) {
@@ -607,9 +652,19 @@
         function loadProjectData() {
             const project = getCurrentProject();
             logsData = project.logs || [];
+            logsData.forEach(l => {
+                if (l.isStarred === undefined) {
+                    l.isStarred = (l.status === 'Circled Take');
+                    if (l.status === 'Circled Take') l.status = '-';
+                }
+            });
+
             document.getElementById('currentProjectNameDisplay').innerText = project.name;
             
-            stateFields.forEach(id => { if(document.getElementById(id)) document.getElementById(id).value = ''; });
+            stateFields.forEach(id => { 
+                const el = document.getElementById(id);
+                if(el && el.defaultValue !== undefined) el.value = el.defaultValue;
+            });
             if(!project.state || !project.state.shootDate) document.getElementById('shootDate').valueAsDate = new Date();
 
             if(project.state) {
@@ -619,13 +674,20 @@
                 if(project.state.prefix) document.getElementById('prefixBtn').innerText = project.state.prefix;
                 if(project.state.shotMode) {
                     shotMode = project.state.shotMode;
-                    document.getElementById('shotModeBtn').innerText = `Shot Mode: ${shotMode === 'letter' ? 'Letters' : 'Numbers'}`;
+                    document.getElementById('shotModeBtn').innerText = `Shot: ${shotMode === 'letter' ? 'Letters' : 'Numbers'}`;
                 }
                 if(project.state.activeLens) document.getElementById('activeLens').value = project.state.activeLens;
                 if(project.state.camND) document.getElementById('camND').value = project.state.camND;
             }
+            updateQuickHeader();
             generateLensButtons();
             renderLogs();
+        }
+
+        function updateQuickHeader() {
+            const r = document.getElementById('camRoll').value || 'A001';
+            const c = document.getElementById('camClip').value || 'C001';
+            document.getElementById('headerQuickSpecBadge').innerText = `${r} • ${c}`;
         }
 
         function saveState() {
@@ -639,41 +701,30 @@
             const project = getCurrentProject();
             project.state = state;
             saveAppData();
+            updateQuickHeader();
         }
 
         document.addEventListener('input', (e) => { if(stateFields.includes(e.target.id)) saveState(); });
 
         function switchMainTab(tab) {
-            document.getElementById('view-input').classList.add('hidden');
-            document.getElementById('view-log').classList.add('hidden');
-            document.getElementById('tab-main-input').className = "flex-1 py-1.5 text-xs font-bold text-gray-500 hover:text-white tracking-wider";
-            document.getElementById('tab-main-log').className = "flex-1 py-1.5 text-xs font-bold text-gray-500 hover:text-white tracking-wider";
+            const views = ['slate', 'specs', 'log'];
+            views.forEach(v => {
+                document.getElementById('view-' + v).classList.add('hidden');
+                document.getElementById('tab-main-' + v).className = "py-2.5 text-[11px] font-bold text-gray-500 hover:text-white tracking-wide flex items-center justify-center gap-1.5";
+            });
 
-            if(tab === 'input') {
-                document.getElementById('view-input').classList.remove('hidden');
-                document.getElementById('tab-main-input').className = "flex-1 py-1.5 text-xs font-bold border-b-2 border-red-500 text-red-500 tracking-wider";
-            } else {
-                document.getElementById('view-log').classList.remove('hidden');
-                document.getElementById('tab-main-log').className = "flex-1 py-1.5 text-xs font-bold border-b-2 border-red-500 text-red-500 tracking-wider";
-            }
-        }
-
-        function switchDeptTab(tabId) {
-            document.getElementById('camTab').classList.add('hidden');
-            document.getElementById('soundTab').classList.add('hidden');
-            document.getElementById('btn-camTab').className = "tab-btn flex-1 py-1 font-bold text-[9px] text-gray-500 uppercase";
-            document.getElementById('btn-soundTab').className = "tab-btn flex-1 py-1 font-bold text-[9px] text-gray-500 uppercase";
-            document.getElementById(tabId).classList.remove('hidden');
-            document.getElementById('btn-' + tabId).className = "tab-btn active flex-1 py-1 font-bold text-[9px] uppercase";
+            document.getElementById('view-' + tab).classList.remove('hidden');
+            document.getElementById('tab-main-' + tab).className = "py-2.5 text-[11px] font-bold border-b-2 border-red-500 text-red-500 tracking-wide flex items-center justify-center gap-1.5";
+            
+            if (tab === 'log') renderLogs();
         }
 
         let shotMode = 'letter';
         function toggleShotMode() {
             shotMode = shotMode === 'letter' ? 'number' : 'letter';
-            document.getElementById('shotModeBtn').innerText = `Shot Mode: ${shotMode === 'letter' ? 'Letters (A, B, C...)' : 'Numbers (1, 2, 3...)'}`;
+            document.getElementById('shotModeBtn').innerText = `Shot: ${shotMode === 'letter' ? 'Letters' : 'Numbers'}`;
             document.getElementById('shotVal').value = shotMode === 'letter' ? 'A' : '1';
             resetTake();
-            saveState();
         }
 
         const prefixes = ["INT.", "EXT.", "I/E", "-"];
@@ -692,59 +743,97 @@
             saveState();
         }
 
+        function updateCamClip(delta) {
+            const input = document.getElementById('camClip');
+            let val = input.value.trim();
+            const match = val.match(/^([a-zA-Z_-]*)(\d+)$/);
+            if (match) {
+                const prefix = match[1];
+                const numStr = match[2];
+                const nextNum = Math.max(1, parseInt(numStr, 10) + delta);
+                const padded = String(nextNum).padStart(numStr.length, '0');
+                input.value = prefix + padded;
+            } else {
+                let num = parseInt(val, 10);
+                input.value = !isNaN(num) ? Math.max(1, num + delta) : 'C001';
+            }
+            saveState();
+        }
+
+        // ระบบรีเซ็ตเลข Take กลับเป็น 1
         function resetTake() {
             document.getElementById('takeVal').value = 1;
             saveState();
         }
 
-        function updateScene(c) { 
-            let v = parseInt(document.getElementById('sceneVal').value)||1; 
-            document.getElementById('sceneVal').value = Math.max(1, v + c); 
+        // เปลี่ยน Scene -> รีเซ็ตเลข Take กลับเป็น 1 อัตโนมัติ
+        function updateScene(c) {
+            let v = parseInt(document.getElementById('sceneVal').value) || 1;
+            document.getElementById('sceneVal').value = Math.max(1, v + c);
             resetTake();
-            saveState(); 
         }
 
+        // เปลี่ยน Shot -> รีเซ็ตเลข Take กลับเป็น 1 อัตโนมัติ
         function updateShot(c) {
             let val = document.getElementById('shotVal').value;
             if(shotMode === 'letter') {
                 let code = val.charCodeAt(0) + c;
-                if(code >= 65 && code <= 90) document.getElementById('shotVal').value = String.fromCharCode(code);
+                if(code >= 65 && code <= 90) {
+                    document.getElementById('shotVal').value = String.fromCharCode(code);
+                    resetTake();
+                }
             } else {
                 let num = parseInt(val) || 1;
                 document.getElementById('shotVal').value = Math.max(1, num + c);
+                resetTake();
             }
-            resetTake();
+        }
+
+        function updateTake(c) {
+            let v = parseInt(document.getElementById('takeVal').value) || 1;
+            document.getElementById('takeVal').value = Math.max(1, v + c);
             saveState();
         }
 
-        function updateTake(c) { let v = parseInt(document.getElementById('takeVal').value)||1; document.getElementById('takeVal').value = Math.max(1, v + c); saveState(); }
-        
-        function updateRating(c) {
-            let v = parseInt(document.getElementById('ratingVal').value) || 0;
-            let newVal = v + c;
-            if (newVal > 5) newVal = 5;
-            if (newVal < 1) newVal = 1;
-            document.getElementById('ratingVal').value = newVal;
-        }
+        function toggleStar() {
+            const input = document.getElementById('isCircledVal');
+            const btn = document.getElementById('btnCircledStar');
+            const icon = document.getElementById('starIcon');
+            const text = document.getElementById('starBtnText');
+            const badge = document.getElementById('starStatusBadge');
 
-        function setStatus(s, b) { 
-            document.querySelectorAll('.status-btn').forEach(x => x.classList.remove('ring-2', 'ring-red-500')); 
-            b.classList.add('ring-2', 'ring-red-500'); 
-            document.getElementById('currentStatus').value = s; 
-
-            const ratingUI = document.getElementById('ratingUI');
-            if(s === 'Circled Take') {
-                ratingUI.classList.remove('hidden');
-                document.getElementById('ratingVal').value = '5';
+            const isStarred = input.value === 'true';
+            if (isStarred) {
+                input.value = 'false';
+                btn.className = "w-full py-2.5 rounded-xl border border-gray-700 bg-gray-800/80 text-gray-300 font-black text-sm flex items-center justify-center gap-2 transition-all btn-press";
+                icon.className = "fa-solid fa-star text-base text-gray-500";
+                text.innerText = "CIRCLED TAKE (ติดดาวเทคนี้)";
+                badge.innerText = "ยังไม่ติดดาว";
+                badge.className = "text-[10px] text-gray-500 font-mono";
             } else {
-                ratingUI.classList.add('hidden');
-                document.getElementById('ratingVal').value = '';
+                input.value = 'true';
+                btn.className = "w-full py-2.5 rounded-xl border-2 border-yellow-400 bg-yellow-950/60 text-yellow-300 font-black text-sm flex items-center justify-center gap-2 shadow-lg transition-all btn-press";
+                icon.className = "fa-solid fa-star text-base text-yellow-400";
+                text.innerText = "★ CIRCLED TAKE (ติดดาวแล้ว - กดซ้ำเพื่อยกเลิก)";
+                badge.innerText = "★ ติดดาวแล้ว";
+                badge.className = "text-[10px] text-yellow-400 font-mono font-bold";
             }
         }
-        function setSoundSync(s, b) { document.querySelectorAll('.sound-sync-btn').forEach(x => x.className = 'sound-sync-btn bg-gray-800 border border-gray-700 text-gray-300 px-1 py-0.5 text-[8px] rounded font-bold btn-press'); b.className = 'sound-sync-btn bg-red-900 border border-red-500 text-white px-1 py-0.5 text-[8px] rounded font-bold btn-press'; document.getElementById('soundSyncVal').value = s; saveState(); }
 
-        function appendCamFlag(f) { const i = document.getElementById('takeNote'); i.value = i.value.trim()==='' ? f : i.value + ', ' + f; }
-        function appendSoundFlag(f) { const i = document.getElementById('takeNote'); i.value = i.value.trim()==='' ? f : i.value + ', ' + f; }
+        function toggleIssue(statusStr, btn) {
+            const input = document.getElementById('issueStatusVal');
+            const allBtns = document.querySelectorAll('.issue-btn');
+            if (input.value === statusStr) {
+                input.value = '-';
+                allBtns.forEach(b => b.classList.remove('ring-2', 'ring-white', 'bg-gray-700'));
+            } else {
+                input.value = statusStr;
+                allBtns.forEach(b => b.classList.remove('ring-2', 'ring-white', 'bg-gray-700'));
+                btn.classList.add('ring-2', 'ring-white', 'bg-gray-700');
+            }
+        }
+
+        function appendNoteFlag(f) { const i = document.getElementById('takeNote'); i.value = i.value.trim()==='' ? f : i.value + ', ' + f; }
 
         function selectLens(l) { document.getElementById('activeLens').value = l; generateLensButtons(); saveState(); }
         function removeLens(l) {
@@ -768,67 +857,33 @@
                 if(isActive) document.getElementById('activeLens').value = lensText;
 
                 const group = document.createElement('div');
-                group.className = `inline-flex items-center rounded text-[9px] font-bold border ${isActive ? 'bg-red-900 border-red-500 text-white' : 'bg-gray-800 border-gray-700 text-gray-300'}`;
-                group.innerHTML = `<button type="button" onclick="selectLens('${lensText}')" class="px-1.5 py-0.2">${lensText}</button><button type="button" onclick="removeLens('${lensText}')" class="pr-1 pl-0.5 text-gray-400 hover:text-red-400 border-l border-gray-700/50">×</button>`;
+                group.className = `inline-flex items-center rounded text-[10px] font-bold border ${isActive ? 'bg-red-900 border-red-500 text-white' : 'bg-gray-800 border-gray-700 text-gray-300'}`;
+                group.innerHTML = `<button type="button" onclick="selectLens('${lensText}')" class="px-2 py-0.5">${lensText}</button><button type="button" onclick="removeLens('${lensText}')" class="pr-1.5 pl-1 text-gray-400 hover:text-red-400 border-l border-gray-700/50">×</button>`;
                 container.appendChild(group);
             });
             saveState();
         }
 
         function setModalValue(i, v) { document.getElementById(i).value = v; }
-        
         function openSceneModal() { document.getElementById('sceneCustomInput').value = document.getElementById('sceneVal').value; document.getElementById('sceneModal').classList.remove('hidden'); }
         function closeSceneModal() { document.getElementById('sceneModal').classList.add('hidden'); }
-        function confirmSceneModal() { 
-            const v = document.getElementById('sceneCustomInput').value.trim(); 
+        function confirmSceneModal() {
+            const v = document.getElementById('sceneCustomInput').value.trim();
             if(v) {
-                document.getElementById('sceneVal').value = v; 
-                resetTake();
+                document.getElementById('sceneVal').value = v;
+                resetTake(); // รีเซ็ต Take เป็น 1 เมื่อเปลี่ยนซีนผ่าน Modal
             }
-            saveState(); 
-            closeSceneModal(); 
+            closeSceneModal();
         }
-        
         function openShotModal() { document.getElementById('shotCustomInput').value = document.getElementById('shotVal').value; document.getElementById('shotModal').classList.remove('hidden'); }
         function closeShotModal() { document.getElementById('shotModal').classList.add('hidden'); }
-        function confirmShotModal() { 
-            const v = document.getElementById('shotCustomInput').value.trim().toUpperCase(); 
+        function confirmShotModal() {
+            const v = document.getElementById('shotCustomInput').value.trim().toUpperCase();
             if(v) {
-                document.getElementById('shotVal').value = v; 
-                resetTake();
+                document.getElementById('shotVal').value = v;
+                resetTake(); // รีเซ็ต Take เป็น 1 เมื่อเปลี่ยนช็อตผ่าน Modal
             }
-            saveState(); 
-            closeShotModal(); 
-        }
-
-        function openRatingModal() { document.getElementById('ratingCustomInput').value = document.getElementById('ratingVal').value; document.getElementById('ratingModal').classList.remove('hidden'); }
-        function closeRatingModal() { document.getElementById('ratingModal').classList.add('hidden'); }
-        function confirmRatingModal() { 
-            const v = parseInt(document.getElementById('ratingCustomInput').value.trim()); 
-            if(!isNaN(v)) {
-                let finalV = v;
-                if(finalV > 5) finalV = 5;
-                if(finalV < 1) finalV = 1;
-                document.getElementById('ratingVal').value = finalV; 
-            }
-            closeRatingModal(); 
-        }
-
-        // --- CLEAR ALL MODAL LOGIC ---
-        function openClearAllModal() {
-            if (!logsData || logsData.length === 0) return alert('ไม่มีข้อมูล Take ในโปรเจกต์นี้');
-            document.getElementById('clearAllModal').classList.remove('hidden');
-        }
-        function closeClearAllModal() {
-            document.getElementById('clearAllModal').classList.add('hidden');
-        }
-        function confirmClearAll() {
-            const project = getCurrentProject();
-            project.logs = [];
-            logsData = [];
-            saveAppData();
-            renderLogs();
-            closeClearAllModal();
+            closeShotModal();
         }
 
         function logTake() {
@@ -837,13 +892,16 @@
                 scene: (prefix !== '-' ? prefix + ' ' : '') + document.getElementById('sceneVal').value,
                 shot: document.getElementById('shotVal').value,
                 take: document.getElementById('takeVal').value,
-                status: document.getElementById('currentStatus').value,
-                rating: document.getElementById('ratingVal').value,
-                camRoll: document.getElementById('camRoll').value,
+                isStarred: document.getElementById('isCircledVal').value === 'true',
+                status: document.getElementById('issueStatusVal').value || '-',
+                camRoll: document.getElementById('camRoll').value || 'A001',
+                camClip: document.getElementById('camClip').value || 'C001',
+                camType: document.getElementById('camType').value || '-',
+                multiCamMode: document.getElementById('multiCamMode').value || 'Single Cam',
                 camID: document.getElementById('camID').value || 'A-Cam',
                 lens: document.getElementById('activeLens').value || '-',
                 camTStop: document.getElementById('camTStop').value || '-',
-                soundRoll: document.getElementById('soundRoll').value,
+                soundRoll: document.getElementById('soundRoll').value || '-',
                 soundSync: document.getElementById('soundSyncVal').value || 'SYNC',
                 soundTrack: document.getElementById('soundTrackMap').value || '-',
                 notes: document.getElementById('takeNote').value,
@@ -856,75 +914,196 @@
             saveAppData();
             
             document.getElementById('takeNote').value = '';
-            document.getElementById('currentStatus').value = '-';
-            document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('ring-2', 'ring-red-500'));
-            document.getElementById('ratingUI').classList.add('hidden');
-            document.getElementById('ratingVal').value = '';
-
+            if (document.getElementById('isCircledVal').value === 'true') toggleStar();
+            document.getElementById('issueStatusVal').value = '-';
+            document.querySelectorAll('.issue-btn').forEach(b => b.classList.remove('ring-2', 'ring-white', 'bg-gray-700'));
+            
             renderLogs();
             updateTake(1);
+            updateCamClip(1);
         }
 
-        function toggleSort() {
-            sortOrder = sortOrder === 'desc' ? 'asc' : 'desc';
-            document.getElementById('sortToggleBtn').innerHTML = sortOrder === 'desc' 
-                ? '<i class="fa-solid fa-arrow-down-9-1"></i> Newest First'
-                : '<i class="fa-solid fa-arrow-down-1-9"></i> Oldest First';
+        // =========================================================================
+        // 🔎 WRAP REPORT: QUICK SCENE FINDER & INLINE EDITING
+        // =========================================================================
+
+        function setSceneFilter(sc) {
+            selectedSceneFilter = sc;
             renderLogs();
         }
 
-        function getSortedData() {
-            return sortOrder === 'desc' ? logsData : [...logsData].reverse();
+        function toggleStarFilter() {
+            filterStarOnly = !filterStarOnly;
+            const btn = document.getElementById('btnFilterStarOnly');
+            if (filterStarOnly) {
+                btn.className = "px-2.5 py-1 rounded-lg border border-yellow-400 bg-yellow-950/60 text-yellow-300 text-[9px] font-bold btn-press shrink-0";
+            } else {
+                btn.className = "px-2.5 py-1 rounded-lg border border-gray-700 bg-gray-800 text-gray-300 text-[9px] font-bold btn-press shrink-0";
+            }
+            renderLogs();
+        }
+
+        function toggleLogStar(index) {
+            logsData[index].isStarred = !logsData[index].isStarred;
+            saveAppData();
+            renderLogs();
+        }
+
+        function cycleLogIssue(index) {
+            const issueCycle = ['-', 'B-Negative', 'NGA', 'NGS', 'NGC', 'No Good'];
+            const current = logsData[index].status || '-';
+            const nextIdx = (issueCycle.indexOf(current) + 1) % issueCycle.length;
+            logsData[index].status = issueCycle[nextIdx];
+            saveAppData();
+            renderLogs();
+        }
+
+        function updateLogField(index, field, value) {
+            logsData[index][field] = value;
+            saveAppData();
+            renderSceneSummaryOnly();
+        }
+
+        function buildSceneSummaryData(targetLogs = logsData) {
+            const summaryMap = {};
+            const chronologicalLogs = [...targetLogs].reverse();
+
+            chronologicalLogs.forEach(log => {
+                const sc = log.scene || 'Unknown Scene';
+                if (!summaryMap[sc]) {
+                    summaryMap[sc] = { scene: sc, count: 0, circledCount: 0, clips: [] };
+                }
+                summaryMap[sc].count += 1;
+                if (log.isStarred) summaryMap[sc].circledCount += 1;
+                const starMark = log.isStarred ? '★' : '';
+                const clipLabel = `${log.camRoll || ''}_${log.camClip || 'C001'} (${log.shot}-T${log.take}${starMark})`;
+                summaryMap[sc].clips.push(clipLabel);
+            });
+
+            return Object.values(summaryMap);
+        }
+
+        function renderSceneSummaryOnly() {
+            const summaryList = document.getElementById('sceneSummaryList');
+            const totalScenesCount = document.getElementById('totalScenesCount');
+            const allSummaries = buildSceneSummaryData(logsData);
+            const displaySummaries = selectedSceneFilter === 'ALL' 
+                ? allSummaries 
+                : allSummaries.filter(s => s.scene === selectedSceneFilter);
+
+            totalScenesCount.innerText = `${displaySummaries.length} Scenes`;
+            if (displaySummaries.length === 0) {
+                summaryList.innerHTML = '<div class="text-gray-600 italic">ยังไม่มีข้อมูลคลิปในโปรเจกต์</div>';
+            } else {
+                summaryList.innerHTML = displaySummaries.map(s => `
+                    <div class="bg-[#16161c] border border-gray-800 rounded px-2 py-1 flex flex-col">
+                        <div class="flex justify-between font-bold text-white">
+                            <span>Scene: <span class="text-yellow-400">${s.scene}</span></span>
+                            <span>
+                                <span class="text-yellow-400 mr-2">★ ${s.circledCount}</span>
+                                <span class="text-green-400">รวม ${s.count} คลิป</span>
+                            </span>
+                        </div>
+                        <div class="text-[8px] text-gray-400 font-mono mt-0.5 break-all">
+                            รายการคลิป: ${s.clips.join(', ')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function getIssueBadgeHtml(status, isPrint = false) {
+            if (status === 'B-Negative') {
+                return isPrint ? '<span style="color:#a16207; font-weight:bold;">B-NEG</span>' : '<span class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-yellow-900 text-yellow-300">B-Neg</span>';
+            }
+            if (status === 'NGA') {
+                return isPrint ? '<span style="color:#c2410c; font-weight:bold;">NGA (Actor)</span>' : '<span class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-orange-950 text-orange-300 border border-orange-800">NGA</span>';
+            }
+            if (status === 'NGS') {
+                return isPrint ? '<span style="color:#7e22ce; font-weight:bold;">NGS (Sound)</span>' : '<span class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-purple-950 text-purple-300 border border-purple-800">NGS</span>';
+            }
+            if (status === 'NGC') {
+                return isPrint ? '<span style="color:#be185d; font-weight:bold;">NGC (Cam)</span>' : '<span class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-pink-950 text-pink-300 border border-pink-800">NGC</span>';
+            }
+            if (status === 'No Good') {
+                return isPrint ? '<span style="color:#b91c1c; font-weight:bold;">NG</span>' : '<span class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-red-900 text-red-300">NG</span>';
+            }
+            return isPrint ? '-' : '<span class="text-[9px] text-gray-500">OK / -</span>';
         }
 
         function renderLogs() {
             const tbody = document.getElementById('logBody');
             const emptyMsg = document.getElementById('emptyLogMsg');
+            const pillsContainer = document.getElementById('quickScenePillsContainer');
+            const searchQuery = (document.getElementById('wrapSearchInput')?.value || '').trim().toLowerCase();
+
             document.getElementById('logCountBadge').innerText = logsData.length;
+
+            const allScenes = [...new Set(logsData.map(l => l.scene))];
+            let pillsHtml = `<button onclick="setSceneFilter('ALL')" class="px-2 py-1 rounded-md text-[9px] font-bold shrink-0 btn-press ${selectedSceneFilter === 'ALL' ? 'bg-red-600 text-white' : 'bg-gray-800 text-gray-400 border border-gray-700'}">ทั้งหมด (${logsData.length})</button>`;
+            allScenes.forEach(sc => {
+                const count = logsData.filter(l => l.scene === sc).length;
+                const active = selectedSceneFilter === sc;
+                pillsHtml += `<button onclick="setSceneFilter('${sc.replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-md text-[9px] font-bold shrink-0 btn-press ${active ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-300 border border-gray-700'}">${sc} (${count})</button>`;
+            });
+            pillsContainer.innerHTML = pillsHtml;
+
+            renderSceneSummaryOnly();
+
             tbody.innerHTML = '';
-            if(logsData.length === 0) return emptyMsg.classList.remove('hidden');
-            emptyMsg.classList.add('hidden');
+            let visibleCount = 0;
 
-            const sortedData = getSortedData();
-
-            sortedData.forEach((log) => {
-                const originalIndex = logsData.indexOf(log);
-                const displayNum = logsData.length - originalIndex;
-                
-                const tr = document.createElement('tr');
-                tr.className = "hover:bg-gray-900 border-b border-gray-800/40";
-                
-                let statusBadge = `<span class="text-[9px] text-gray-500">-</span>`;
-                if(log.status === 'Circled Take') {
-                    const stars = log.rating ? ` ★${log.rating}` : '';
-                    statusBadge = `<span class="px-1.5 py-0.2 rounded text-[8px] font-bold bg-green-900 text-green-300 border border-green-700">Circled${stars}</span>`;
+            logsData.forEach((log, index) => {
+                if (selectedSceneFilter !== 'ALL' && log.scene !== selectedSceneFilter) return;
+                if (filterStarOnly && !log.isStarred) return;
+                if (searchQuery) {
+                    const hay = `${log.scene} ${log.shot} ${log.take} ${log.camRoll} ${log.camClip} ${log.notes} ${log.status}`.toLowerCase();
+                    if (!hay.includes(searchQuery)) return;
                 }
-                if(log.status === 'B-Negative') statusBadge = `<span class="px-1.5 py-0.2 rounded text-[8px] font-bold bg-yellow-900 text-yellow-300 border border-yellow-700">B-Neg</span>`;
-                if(log.status === 'No Good') statusBadge = `<span class="px-1.5 py-0.2 rounded text-[8px] font-bold bg-red-900 text-red-300 border border-red-700">NG</span>`;
+
+                visibleCount++;
+                const tr = document.createElement('tr');
+                tr.className = log.isStarred ? "bg-yellow-950/15 hover:bg-gray-900 border-b border-gray-800/40" : "hover:bg-gray-900 border-b border-gray-800/40";
+                
+                const issueBadge = getIssueBadgeHtml(log.status, false);
+                const starIcon = log.isStarred 
+                    ? '<i class="fa-solid fa-star text-yellow-400 text-xs"></i>' 
+                    : '<i class="fa-regular fa-star text-gray-600 text-xs"></i>';
 
                 tr.innerHTML = `
-                    <td class="p-1.5 text-gray-500">${displayNum}</td>
-                    <td class="p-1.5 font-bold text-white">${log.scene}</td>
-                    <td class="p-1.5 font-bold text-yellow-400">${log.shot}</td>
-                    <td class="p-1.5 text-center font-mono font-bold text-red-400">${log.take}</td>
-                    <td class="p-1.5 text-center">${statusBadge}</td>
-                    <td class="p-1.5 text-blue-400 font-mono">${log.camRoll || '-'}<span class="text-[8px] text-yellow-400 ml-1">(${log.camID || 'A-Cam'})</span></td>
-                    <td class="p-1.5 text-purple-400 font-mono">${log.soundRoll || '-'}</td>
-                    <td class="p-1.5"><span class="px-1 py-0.2 rounded text-[8px] font-bold ${log.soundSync === 'SYNC' ? 'bg-green-950 text-green-400' : 'bg-red-950 text-red-400'}">${log.soundSync}</span></td>
-                    <td class="p-1.5 text-gray-300">${log.lens || '-'} @ ${log.camTStop || '-'}</td>
-                    <td class="p-1.5"><input type="text" value="${log.notes || ''}" onchange="updateLogNote(${originalIndex}, this.value)" class="w-full bg-transparent border-b border-gray-800 text-xs text-gray-300 py-0.5"></td>
-                    <td class="p-1.5 text-center"><button onclick="deleteLog(${originalIndex})" class="text-gray-600 hover:text-red-500"><i class="fa-solid fa-trash-can"></i></button></td>
+                    <td class="p-1.5 text-gray-500">${logsData.length - index}</td>
+                    <td class="p-1.5 text-center cursor-pointer" onclick="toggleLogStar(${index})" title="แตะเพื่อติดหรือยกเลิกดาว">${starIcon}</td>
+                    <td class="p-1.5"><input type="text" value="${log.scene || ''}" onchange="updateLogField(${index}, 'scene', this.value)" class="w-16 bg-transparent border-b border-gray-800 font-bold text-white text-[10px] px-1 py-0.5"></td>
+                    <td class="p-1.5"><input type="text" value="${log.shot || ''}" onchange="updateLogField(${index}, 'shot', this.value)" class="w-10 bg-transparent border-b border-gray-800 font-bold text-yellow-400 text-center text-[10px] px-1 py-0.5"></td>
+                    <td class="p-1.5 text-center"><input type="text" value="${log.take || ''}" onchange="updateLogField(${index}, 'take', this.value)" class="w-9 bg-transparent border-b border-gray-800 font-mono font-bold text-red-400 text-center text-[10px] px-1 py-0.5"></td>
+                    <td class="p-1.5 text-center cursor-pointer" onclick="cycleLogIssue(${index})" title="แตะเพื่อเปลี่ยนสถานะ">${issueBadge}</td>
+                    <td class="p-1.5 font-mono">
+                        <span class="text-blue-400">${log.camRoll || '-'}</span> / 
+                        <input type="text" value="${log.camClip || ''}" onchange="updateLogField(${index}, 'camClip', this.value)" class="w-12 bg-transparent border-b border-gray-800 text-emerald-300 font-bold text-[10px] px-1 py-0.5">
+                    </td>
+                    <td class="p-1.5 text-gray-300">
+                        <div class="font-bold text-[9px]">${log.camType || '-'} (${log.camID || 'A-Cam'})</div>
+                        <div class="text-[8px] text-blue-400">${log.multiCamMode || 'Single Cam'}</div>
+                    </td>
+                    <td class="p-1.5">
+                        <span class="text-purple-400 font-mono mr-1">${log.soundRoll || '-'}</span>
+                        <span class="px-1 py-0.2 rounded text-[8px] font-bold ${log.soundSync === 'SYNC' ? 'bg-green-950 text-green-400' : 'bg-red-950 text-red-400'}">${log.soundSync}</span>
+                    </td>
+                    <td class="p-1.5"><input type="text" value="${log.notes || ''}" onchange="updateLogField(${index}, 'notes', this.value)" placeholder="-" class="w-full bg-transparent border-b border-gray-800 text-[10px] text-gray-300 px-1 py-0.5"></td>
+                    <td class="p-1.5 text-center"><button onclick="deleteLog(${index})" class="text-gray-600 hover:text-red-500"><i class="fa-solid fa-trash-can"></i></button></td>
                 `;
                 tbody.appendChild(tr);
             });
+
+            document.getElementById('filteredCountLabel').innerText = `แสดง ${visibleCount} จาก ${logsData.length} เทค`;
+            if(visibleCount === 0) emptyMsg.classList.remove('hidden');
+            else emptyMsg.classList.add('hidden');
         }
 
-        function updateLogNote(index, value) { logsData[index].notes = value; saveAppData(); }
         function deleteLog(index) { if(confirm("ลบ Take นี้?")) { logsData.splice(index, 1); saveAppData(); renderLogs(); } }
-        function scrollLogTo(d) { const c = document.getElementById('logTableContainer'); c.scrollTo({ top: d==='top'?0:c.scrollHeight, behavior:'smooth' }); }
 
         // =========================================================================
-        // 🚀 EXPORT ENGINE (v1.2 Native Share & Print System)
+        // 🚀 EXPORT ENGINE (CSV, ALE & White Standard PDF with Scene Summary)
         // =========================================================================
 
         async function exportCSV(mode = 'master') {
@@ -936,23 +1115,22 @@
             const fileName = `${mode === 'sound' ? 'Sound_Report' : 'Master_Report'}_${projName}_${date}.csv`.replace(/\s+/g, '_');
 
             let headers = mode === 'sound'
-                ? ["Scene", "Shot", "Take", "Status", "Cam ID/Roll", "Sound Roll", "Sound Sync", "Track Map", "Notes"]
-                : ["Scene", "Shot", "Take", "Status", "Cam ID", "Cam Roll", "Sound Roll", "Sound Sync", "Lens", "T-Stop", "Notes"];
+                ? ["Scene", "Shot", "Take", "Circled Star", "Issue Status", "Cam Roll", "Cam Clip", "Cam ID", "Sound Roll", "Sound Sync", "Track Map", "Notes"]
+                : ["Scene", "Shot", "Take", "Circled Star", "Issue Status", "Cam Type", "Multi-Cam", "Cam ID", "Cam Roll", "Cam Clip", "Sound Roll", "Sound Sync", "Lens", "T-Stop", "Notes"];
 
-            const sortedData = getSortedData();
-
-            let rows = sortedData.map(log => {
-                const statusStr = log.status === 'Circled Take' && log.rating ? `Circled (★${log.rating})` : (log.status || '-');
+            let rows = logsData.map(log => {
+                const starTxt = log.isStarred ? 'STAR (Circled)' : '-';
                 if (mode === 'sound') {
                     return [
-                        log.scene || '-', log.shot || '-', log.take || '-', statusStr,
-                        `${log.camRoll || '-'}(${log.camID || 'A-Cam'})`,
+                        log.scene || '-', log.shot || '-', log.take || '-', starTxt, log.status || '-',
+                        log.camRoll || '-', log.camClip || '-', log.camID || 'A-Cam',
                         log.soundRoll || '-', log.soundSync || 'SYNC', log.soundTrack || '-', log.notes || ''
                     ];
                 } else {
                     return [
-                        log.scene || '-', log.shot || '-', log.take || '-', statusStr,
-                        log.camID || 'A-Cam', log.camRoll || '-', log.soundRoll || '-', log.soundSync || 'SYNC',
+                        log.scene || '-', log.shot || '-', log.take || '-', starTxt, log.status || '-',
+                        log.camType || '-', log.multiCamMode || 'Single Cam', log.camID || 'A-Cam', 
+                        log.camRoll || '-', log.camClip || '-', log.soundRoll || '-', log.soundSync || 'SYNC',
                         log.lens || '-', log.camTStop || '-', log.notes || ''
                     ];
                 }
@@ -985,13 +1163,10 @@
             const dateStr = (proj.state && proj.state.shootDate) ? proj.state.shootDate : new Date().toISOString().split('T')[0];
             const fileName = `${projName}_${dateStr}.ale`.replace(/\s+/g, '_');
 
-            let ale = `Heading\nFIELD_DELIM\tTABS\nVIDEO_FORMAT\t1080\nFPS\t24\n\nColumn\nName\tScene\tTake\tTape\tNotes\n\nData\n`;
-            
-            const sortedData = getSortedData();
-            sortedData.forEach(row => {
-                const clipName = `${row.scene}_${row.shot}_T${row.take}`;
-                const statusStr = row.status === 'Circled Take' && row.rating ? `[★${row.rating}] ` : '';
-                ale += `${clipName}\t${row.scene}${row.shot}\t${row.take}\t${row.camRoll || 'A001'}\t${statusStr}${row.notes || ''}\n`;
+            let ale = `Heading\nFIELD_DELIM\tTABS\nVIDEO_FORMAT\t1080\nFPS\t24\n\nColumn\nName\tScene\tTake\tTape\tClip\tCircled\tCamera\tNotes\n\nData\n`;
+            logsData.forEach(row => {
+                const clipName = `${row.camRoll || 'A001'}_${row.camClip || 'C001'}_${row.scene}_${row.shot}_T${row.take}`;
+                ale += `${clipName}\t${row.scene}${row.shot}\t${row.take}\t${row.camRoll || 'A001'}\t${row.camClip || 'C001'}\t${row.isStarred ? 'YES' : 'NO'}\t${row.camType || '-'}\t${row.notes || ''}\n`;
             });
 
             const blob = new Blob([ale], { type: 'text/plain;charset=utf-8;' });
@@ -1018,75 +1193,137 @@
             const proj = getCurrentProject();
             const prodName = document.getElementById('prodName').value || proj.name || 'Project';
             const date = document.getElementById('shootDate').value || (proj.state ? proj.state.shootDate : '');
+            const shootDay = document.getElementById('shootDay').value || 'Day 1';
             const director = document.getElementById('director').value || '-';
             const dop = document.getElementById('dop').value || '-';
             const sndMixer = document.getElementById('sndMixer').value || '-';
+            const camType = document.getElementById('camType').value || '-';
+            const multiCamMode = document.getElementById('multiCamMode').value || 'Single Cam';
 
             const isSound = mode === 'sound';
-            const orderText = sortOrder === 'desc' ? ' (Newest First)' : ' (Oldest First)';
-            const title = isSound ? `SOUND REPORT - ${prodName.toUpperCase()}` : `MASTER CINE REPORT - ${prodName.toUpperCase()}`;
+            const reportTitle = isSound ? 'DAILY SOUND REPORT' : 'DAILY MASTER CAMERA & PRODUCTION REPORT';
+
+            const summaries = buildSceneSummaryData(logsData);
+            const sceneSummaryRowsHtml = summaries.map(s => `
+                <tr>
+                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; font-weight: bold; width: 15%;">${s.scene}</td>
+                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #15803d; width: 14%;">${s.count} คลิป (★${s.circledCount})</td>
+                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 8px; color: #1e293b;">${s.clips.join(', ')}</td>
+                </tr>
+            `).join('');
 
             let tableHeaderHtml = isSound
-                ? `<tr><th style="border:1px solid #000;padding:4px;">#</th><th style="border:1px solid #000;padding:4px;">Scene</th><th style="border:1px solid #000;padding:4px;">Shot</th><th style="border:1px solid #000;padding:4px;">Take</th><th style="border:1px solid #000;padding:4px;">Status</th><th style="border:1px solid #000;padding:4px;">Cam ID/Roll</th><th style="border:1px solid #000;padding:4px;">Sound Roll</th><th style="border:1px solid #000;padding:4px;">Sync</th><th style="border:1px solid #000;padding:4px;">Notes</th></tr>`
-                : `<tr><th style="border:1px solid #000;padding:4px;">#</th><th style="border:1px solid #000;padding:4px;">Scene</th><th style="border:1px solid #000;padding:4px;">Shot</th><th style="border:1px solid #000;padding:4px;">Take</th><th style="border:1px solid #000;padding:4px;">Status</th><th style="border:1px solid #000;padding:4px;">Cam Roll/ID</th><th style="border:1px solid #000;padding:4px;">Sound Roll</th><th style="border:1px solid #000;padding:4px;">Sync</th><th style="border:1px solid #000;padding:4px;">Lens</th><th style="border:1px solid #000;padding:4px;">Notes</th></tr>`;
+                ? `<tr style="background-color: #1e293b; color: #ffffff; text-align: left; font-size: 8.5px;">
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 25px;">#</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 30px;">Star</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Scene</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Shot</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">Take</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">Status</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Cam Roll / Clip #</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Sound Roll</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">Sync</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Notes</th>
+                </tr>`
+                : `<tr style="background-color: #1e293b; color: #ffffff; text-align: left; font-size: 8.5px;">
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 25px;">#</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center; width: 30px;">Star</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Scene</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Shot</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">Take</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a; text-align: center;">Status</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Roll / Clip #</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Camera Type / Multi</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Sound Roll / Sync</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Lens / Specs</th>
+                    <th style="padding: 5px; border: 1px solid #0f172a;">Notes</th>
+                </tr>`;
 
-            const sortedData = getSortedData();
-
-            let tableRowsHtml = sortedData.map((log) => {
-                const num = logsData.length - logsData.indexOf(log);
-                const statusStr = log.status === 'Circled Take' && log.rating ? `<b>Circled (★${log.rating})</b>` : (log.status || '-');
+            let tableRowsHtml = logsData.map((log, index) => {
+                const num = logsData.length - index;
+                const rowBg = log.isStarred ? '#fefce8' : (index % 2 === 0 ? '#ffffff' : '#f8fafc');
+                const starCell = log.isStarred ? '<span style="color:#ca8a04; font-weight:bold; font-size:11px;">★</span>' : '-';
+                const issueBadge = getIssueBadgeHtml(log.status, true);
 
                 if (isSound) {
-                    return `<tr>
-                        <td style="border:1px solid #ccc;padding:4px;">${num}</td>
-                        <td style="border:1px solid #ccc;padding:4px;"><b>${log.scene}</b></td>
-                        <td style="border:1px solid #ccc;padding:4px;">${log.shot}</td>
-                        <td style="border:1px solid #ccc;padding:4px;">${log.take}</td>
-                        <td style="border:1px solid #ccc;padding:4px;">${statusStr}</td>
-                        <td style="border:1px solid #ccc;padding:4px;">${log.camRoll || '-'}<br><small>(${log.camID || 'A-Cam'})</small></td>
-                        <td style="border:1px solid #ccc;padding:4px;">${log.soundRoll || '-'}</td>
-                        <td style="border:1px solid #ccc;padding:4px;">${log.soundSync || 'SYNC'}</td>
-                        <td style="border:1px solid #ccc;padding:4px;">${log.notes || ''}</td>
+                    return `<tr style="background-color: ${rowBg}; border-bottom: 1px solid #e2e8f0; font-size: 8px; color: #000000;">
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #64748b;">${num}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center;">${starCell}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-weight: bold;">${log.scene}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-weight: bold; color: #d97706;">${log.shot}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #dc2626;">${log.take}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center;">${issueBadge}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-family: monospace;">${log.camRoll || '-'} / <b>${log.camClip || '-'}</b> <small>(${log.camID || 'A-Cam'})</small></td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-family: monospace; font-weight: bold;">${log.soundRoll || '-'}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center;">${log.soundSync || 'SYNC'}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; color: #0f172a;">${log.notes || ''}</td>
                     </tr>`;
                 } else {
-                    return `<tr>
-                        <td style="border:1px solid #ccc;padding:4px;">${num}</td>
-                        <td style="border:1px solid #ccc;padding:4px;"><b>${log.scene}</b></td>
-                        <td style="border:1px solid #ccc;padding:4px;">${log.shot}</td>
-                        <td style="border:1px solid #ccc;padding:4px;">${log.take}</td>
-                        <td style="border:1px solid #ccc;padding:4px;">${statusStr}</td>
-                        <td style="border:1px solid #ccc;padding:4px;">${log.camRoll || '-'}<br><small>(${log.camID || 'A-Cam'})</small></td>
-                        <td style="border:1px solid #ccc;padding:4px;">${log.soundRoll || '-'}</td>
-                        <td style="border:1px solid #ccc;padding:4px;">${log.soundSync || 'SYNC'}</td>
-                        <td style="border:1px solid #ccc;padding:4px;">${log.lens || '-'}<br><small>@ ${log.camTStop || '-'}</small></td>
-                        <td style="border:1px solid #ccc;padding:4px;">${log.notes || ''}</td>
+                    return `<tr style="background-color: ${rowBg}; border-bottom: 1px solid #e2e8f0; font-size: 8px; color: #000000;">
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #64748b;">${num}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center;">${starCell}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-weight: bold;">${log.scene}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-weight: bold; color: #d97706;">${log.shot}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #dc2626;">${log.take}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; text-align: center;">${issueBadge}</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-family: monospace;">${log.camRoll || '-'} / <b>${log.camClip || '-'}</b><br><small style="color:#64748b;">(${log.camID || 'A-Cam'})</small></td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1;"><b>${log.camType || '-'}</b><br><small style="color:#2563eb;">${log.multiCamMode || 'Single Cam'}</small></td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; font-family: monospace;">${log.soundRoll || '-'} (${log.soundSync || 'SYNC'})</td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1;">${log.lens || '-'}<br><small style="color:#475569;">@ ${log.camTStop || '-'}</small></td>
+                        <td style="padding: 4px; border: 1px solid #cbd5e1; color: #0f172a;">${log.notes || ''}</td>
                     </tr>`;
                 }
             }).join('');
 
             const container = document.getElementById('mobilePrintContainer');
             container.innerHTML = `
-                <div style="font-family: Arial, sans-serif; color: #000;">
-                    <h2 style="margin: 0 0 6px 0; font-size: 14px;">${title}</h2>
-                    <div style="font-size: 9px; margin-bottom: 10px; color: #333;">
-                        <span><b>Date:</b> ${date || '-'}</span> | 
-                        <span><b>Director:</b> ${director}</span> | 
-                        <span><b>DoP:</b> ${dop}</span> | 
-                        <span><b>Sound Mixer:</b> ${sndMixer}</span> | 
-                        <span><b>Total Takes:</b> ${logsData.length}${orderText}</span>
+                <div style="font-family: Arial, sans-serif; color: #000000; background-color: #ffffff; width: 100%; box-sizing: border-box; padding: 4px;">
+                    <div style="border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-end;">
+                        <div>
+                            <h1 style="margin: 0; font-size: 15px; font-weight: 900; letter-spacing: 0.5px; color: #0f172a;">${reportTitle}</h1>
+                            <div style="font-size: 10px; font-weight: bold; color: #dc2626; margin-top: 2px;">PROJECT: ${prodName.toUpperCase()}</div>
+                        </div>
+                        <div style="text-align: right; font-size: 8.5px; color: #334155;">
+                            <div><b>DATE:</b> ${date || '-'} | <b>SHOOT DAY:</b> ${shootDay}</div>
+                            <div><b>TOTAL SCENES:</b> ${summaries.length} | <b>TOTAL CLIPS/TAKES:</b> ${logsData.length}</div>
+                        </div>
                     </div>
-                    <table style="width: 100%; border-collapse: collapse; font-size: 9px; text-align: left;">
+
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 8px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 5px; margin-bottom: 8px; border-radius: 4px; color: #0f172a;">
+                        <div><b>DIRECTOR:</b> ${director}</div>
+                        <div><b>DOP:</b> ${dop}</div>
+                        <div><b>SOUND MIXER:</b> ${sndMixer}</div>
+                        <div><b>CAM SETUP:</b> ${camType} (${multiCamMode})</div>
+                    </div>
+
+                    <div style="margin-bottom: 10px;">
+                        <div style="font-size: 9px; font-weight: bold; color: #0f172a; margin-bottom: 3px; text-transform: uppercase;">Scene Clip Summary (สรุปรายการคลิปรายซีน)</div>
+                        <table style="width: 100%; border-collapse: collapse; text-align: left; background: #ffffff; font-size: 8.5px;">
+                            <thead>
+                                <tr style="background-color: #e2e8f0; color: #0f172a;">
+                                    <th style="padding: 4px 6px; border: 1px solid #cbd5e1;">Scene</th>
+                                    <th style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: center;">Total Clips</th>
+                                    <th style="padding: 4px 6px; border: 1px solid #cbd5e1;">Clip List (Roll_Clip / Shot-Take)</th>
+                                </tr>
+                            </thead>
+                            <tbody>${sceneSummaryRowsHtml}</tbody>
+                        </table>
+                    </div>
+
+                    <div style="font-size: 9px; font-weight: bold; color: #0f172a; margin-bottom: 3px; text-transform: uppercase;">Detailed Take Log</div>
+                    <table style="width: 100%; border-collapse: collapse; text-align: left; background: #ffffff;">
                         <thead>${tableHeaderHtml}</thead>
                         <tbody>${tableRowsHtml}</tbody>
                     </table>
+
+                    <div style="margin-top: 10px; border-top: 1px solid #cbd5e1; padding-top: 4px; display: flex; justify-content: space-between; font-size: 7.5px; color: #64748b;">
+                        <span>Generated by Cine Report Pro System</span>
+                        <span>Confidential - For Internal Production Use Only</span>
+                    </div>
                 </div>
             `;
-            
-            container.classList.remove('hidden');
-            setTimeout(() => {
-                window.print();
-                container.classList.add('hidden');
-            }, 300);
+
+            window.print();
         }
     </script>
 </body>
