@@ -2,18 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta id="appViewportMeta" name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Cine Report Pro</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style id="dynamicPrintPageStyle">
-        @page {
-            size: A4 landscape;
-            margin: 6mm;
-        }
-    </style>
     <style>
         html, body { 
             position: fixed; top: 0; left: 0; right: 0; bottom: 0;
@@ -48,23 +42,6 @@
             box-shadow: 0 0 12px rgba(59, 130, 246, 0.3);
         }
 
-        /* Drag & Drop Row Styles in Wrap Report */
-        .drag-handle {
-            touch-action: none;
-            cursor: grab;
-        }
-        .drag-handle:active {
-            cursor: grabbing;
-        }
-        tr.dragging-row {
-            opacity: 0.85;
-            background-color: #1e293b !important;
-            outline: 2px solid #3b82f6;
-        }
-        tr.drag-over-target {
-            border-top: 2px solid #ef4444 !important;
-        }
-
         /* พื้นที่ PDF Preview รองรับการใช้นิ้วถ่างซูม (Pinch-to-Zoom) และลากเลื่อนอิสระ */
         #previewScrollArea {
             overflow: auto !important;
@@ -77,145 +54,64 @@
             user-select: text;
         }
 
-        /* โครงสร้าง PDF Preview และ Print: แยกหน้า 1 (Scene Summary) และหน้า 2+ (Detailed Take Log) */
-        .pdf-doc-wrapper {
+        /* จัดตารางรายงานให้เรียงเต็มหน้ากระดาษ A4 แนวนอนและขึ้นหน้าใหม่อย่างเป็นระเบียบ */
+        .report-paper-sheet {
             width: 100%;
+            min-height: 750px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
             background: #ffffff;
             color: #000000;
-            font-family: Arial, Helvetica, sans-serif;
-            box-sizing: border-box;
         }
-        .pdf-page-block {
+        .report-paper-sheet table {
             width: 100%;
-            background: #ffffff;
-            color: #000000;
-            box-sizing: border-box;
+            border-collapse: collapse;
+            table-layout: auto;
         }
-        #previewSheetContent .pdf-page-summary,
-        #previewSheetContent .pdf-page-details-chunk:not(:last-child) {
-            border-bottom: 3px dashed #94a3b8;
-            padding-bottom: 24px;
-            margin-bottom: 24px;
-            position: relative;
+        .report-paper-sheet thead {
+            display: table-header-group;
         }
-        #previewSheetContent .pdf-page-summary::after {
-            content: "✂ --- PAGE BREAK (หน้า 2: Detailed Take Log เรียง 1 → มากสุด ต่อเนื่องไม่คั่นหัวข้อ) ---";
-            position: absolute;
-            bottom: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #f1f5f9;
-            color: #334155;
-            border: 1px solid #cbd5e1;
-            border-radius: 999px;
-            padding: 2px 14px;
-            font-size: 9px;
-            font-weight: bold;
-            white-space: nowrap;
-        }
-        #previewSheetContent .pdf-page-details-chunk:not(:last-child)::after {
-            content: "✂ --- PAGE BREAK (ขึ้นหน้าถัดไป: รันเลขลำดับต่อเนื่อง แถวไม่ขาด) ---";
-            position: absolute;
-            bottom: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #eff6ff;
-            color: #1d4ed8;
-            border: 1px solid #93c5fd;
-            border-radius: 999px;
-            padding: 2px 14px;
-            font-size: 9px;
-            font-weight: bold;
-            white-space: nowrap;
+        .report-paper-sheet tr {
+            break-inside: avoid;
+            page-break-inside: avoid;
         }
 
-        .pdf-report-table {
-            width: 100% !important;
-            border-collapse: collapse !important;
-            table-layout: fixed !important;
-        }
-        .pdf-report-table thead {
-            display: table-header-group !important;
-        }
-        .pdf-report-table tbody {
-            display: table-row-group !important;
-        }
-        .pdf-report-table tr {
-            break-inside: avoid !important;
-            page-break-inside: avoid !important;
-        }
-        .pdf-report-table th,
-        .pdf-report-table td {
-            overflow-wrap: break-word;
-            word-wrap: break-word;
-            word-break: break-word;
-            vertical-align: middle;
-            box-sizing: border-box;
-        }
-
-        /* กฎการพิมพ์ PDF: หน้า 1 = Scene Summary, หน้า 2+ = Detailed Take Log แบ่งหน้าพอดีทุกแถวไม่ขาด */
+        /* รูปแบบเอกสาร PDF มาตรฐานกองถ่าย (พื้นหลังขาว 100% แนวนอนเต็มหน้า) */
         @media print {
+            @page {
+                size: A4 landscape;
+                margin: 6mm;
+            }
             html, body { 
                 position: static !important;
-                display: block !important;
-                width: 100% !important;
-                min-width: 100% !important;
+                width: 100% !important; 
                 height: auto !important;
-                min-height: 100% !important;
                 overflow: visible !important;
                 background: #ffffff !important; 
                 background-color: #ffffff !important; 
                 color: #000000 !important; 
-                margin: 0 !important;
-                padding: 0 !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
             }
-            #view-project-launcher, #view-workspace, #pdfPreviewModal, #sceneModal, #shotModal, .no-print { 
+            #view-project-launcher, #view-workspace, #pdfPreviewModal, .no-print { 
                 display: none !important; 
             }
             #mobilePrintContainer { 
                 display: block !important;
                 visibility: visible !important; 
-                position: static !important;
-                width: 100% !important;
-                max-width: none !important;
+                position: relative !important;
+                width: 100% !important; 
                 background: #ffffff !important; 
                 color: #000000 !important; 
                 margin: 0 !important;
                 padding: 0 !important;
             }
+            #mobilePrintContainer .report-paper-sheet {
+                min-height: 192mm !important;
+                width: 100% !important;
+            }
             #mobilePrintContainer * { 
                 visibility: visible !important; 
-            }
-            #mobilePrintContainer .pdf-page-summary {
-                break-after: page !important;
-                page-break-after: always !important;
-                border-bottom: none !important;
-                margin-bottom: 0 !important;
-                padding-bottom: 0 !important;
-            }
-            #mobilePrintContainer .pdf-page-summary::after,
-            #mobilePrintContainer .pdf-page-details-chunk::after {
-                display: none !important;
-            }
-            #mobilePrintContainer .pdf-page-details-chunk {
-                break-before: page !important;
-                page-break-before: always !important;
-                border-bottom: none !important;
-                margin-bottom: 0 !important;
-                padding-bottom: 0 !important;
-            }
-            #mobilePrintContainer .pdf-report-table {
-                break-inside: auto !important;
-                page-break-inside: auto !important;
-            }
-            #mobilePrintContainer .pdf-report-table thead {
-                display: table-header-group !important;
-            }
-            #mobilePrintContainer .pdf-report-table tr {
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
             }
         }
     </style>
@@ -234,7 +130,7 @@
                     <p class="text-[10px] text-gray-500">Select or Create a Project to Start</p>
                 </div>
             </div>
-            <span class="text-[10px] bg-red-950 text-red-400 border border-red-800 px-2.5 py-0.5 rounded font-mono font-bold">v4.0</span>
+            <span class="text-[10px] bg-red-950 text-red-400 border border-red-800 px-2.5 py-0.5 rounded font-mono font-bold">v3.3</span>
         </div>
 
         <div class="bg-[#16161c] border border-gray-800 p-3 rounded-2xl mb-4 shrink-0 shadow-lg flex space-x-2">
@@ -279,7 +175,7 @@
                 <i class="fa-solid fa-microphone-lines"></i> 2. SOUND
             </button>
             <button onclick="switchMainTab('specs')" id="tab-main-specs" class="py-2.5 text-[10px] font-bold text-gray-500 hover:text-white tracking-wide flex items-center justify-center gap-1">
-                <i class="fa-solid fa-film"></i> 3. CREW
+                <i class="fa-solid fa-sliders"></i> 3. CAM SPECS
             </button>
             <button onclick="switchMainTab('log')" id="tab-main-log" class="py-2.5 text-[10px] font-bold text-gray-500 hover:text-white tracking-wide flex items-center justify-center gap-1">
                 <i class="fa-solid fa-list-check"></i> 4. WRAP (<span id="logCountBadge">0</span>)
@@ -289,9 +185,9 @@
         <main class="flex-1 relative w-full overflow-hidden">
             
             <!-- ===================================================================== -->
-            <!-- TAB 1: CAMERA SLATE, TAKE & CAMERA EXPOSURE SPECS -->
+            <!-- TAB 1: CAMERA SLATE & TAKE -->
             <!-- ===================================================================== -->
-            <div id="view-slate" class="absolute inset-0 flex flex-col p-3 gap-3 bg-[#0f0f11] overflow-y-auto scroll-custom pb-6">
+            <div id="view-slate" class="absolute inset-0 flex flex-col p-3 gap-3 bg-[#0f0f11] overflow-y-auto scroll-custom">
                 
                 <!-- Cam Roll & Cam Clip # -->
                 <div class="grid grid-cols-2 gap-2.5 shrink-0">
@@ -415,113 +311,10 @@
                     <input type="text" id="takeNote" placeholder="พิมพ์ Note ฝั่งกล้องสำหรับเทคนี้..." class="w-full bg-black border border-gray-700 text-xs py-2 px-3 rounded-xl text-white focus:border-red-500">
                 </div>
 
-                <!-- ปุ่ม LOG CAMERA TAKE -->
-                <button onclick="logTake()" class="w-full bg-red-600 hover:bg-red-500 text-white font-black text-base py-3.5 rounded-2xl shadow-lg border border-red-400 btn-press flex items-center justify-center space-x-2 shrink-0">
+                <button onclick="logTake()" class="w-full mt-auto bg-red-600 hover:bg-red-500 text-white font-black text-base py-3.5 rounded-2xl shadow-lg border border-red-400 btn-press flex items-center justify-center space-x-2 shrink-0">
                     <i class="fa-solid fa-circle-plus text-xl"></i>
                     <span>LOG CAMERA TAKE</span>
                 </button>
-
-                <!-- CAMERA & EXPOSURE SPECS -->
-                <div class="glass-panel p-3 space-y-2.5 shrink-0 border-yellow-500/30">
-                    <div class="text-[10px] font-bold text-yellow-400 uppercase tracking-wider border-b border-gray-800 pb-1 flex justify-between items-center">
-                        <span><i class="fa-solid fa-video mr-1"></i> Camera & Exposure Specs</span>
-                        <span class="text-[8px] text-gray-400 font-normal">ฝังลงใน Report อัตโนมัติ</span>
-                    </div>
-                    
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="text-[9px] text-gray-400 block mb-0.5">Camera Type / Model</label>
-                            <input type="text" id="camType" value="ARRI Alexa 35" placeholder="เช่น ARRI, RED, Sony" class="w-full text-xs py-1.5">
-                        </div>
-                        <div>
-                            <label class="text-[9px] text-blue-400 font-bold block mb-0.5">Multi-Cam Mode</label>
-                            <select id="multiCamMode" class="w-full text-xs py-1.5 bg-gray-800 border-gray-700 text-blue-300 font-bold">
-                                <option value="Single Cam">Single Cam (1 กล้อง)</option>
-                                <option value="2 Cams (A+B)">2 Cams (A + B)</option>
-                                <option value="3 Cams (A+B+C)">3 Cams (A + B + C)</option>
-                                <option value="4 Cams (A-D)">4 Cams (A - D)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="bg-black p-2 rounded-lg border border-gray-800 space-y-1.5">
-                        <div class="flex items-center space-x-1.5">
-                            <span class="text-[9px] text-gray-400 font-bold uppercase shrink-0">Lens Set:</span>
-                            <input type="text" id="lensSetupInput" value="18, 25, 35, 50, 85" class="flex-1 text-xs py-1">
-                            <button onclick="generateLensButtons()" class="bg-gray-800 px-2.5 py-1 rounded text-[10px] font-bold border border-gray-700 btn-press">Set</button>
-                        </div>
-                        <div class="flex items-center space-x-1.5 pt-1 border-t border-gray-900">
-                            <span class="text-[9px] text-gray-400 font-bold uppercase shrink-0">Active Lens:</span>
-                            <div id="lensButtonsContainer" class="flex space-x-1.5 overflow-x-auto py-0.5"></div>
-                            <input type="hidden" id="activeLens" value="35mm">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-4 gap-2">
-                        <div><label class="text-[9px] text-yellow-300 font-bold block mb-0.5">T-Stop / F-Stop</label><input type="text" id="camTStop" value="T2.8" class="w-full text-xs py-1"></div>
-                        <div><label class="text-[9px] text-yellow-300 font-bold block mb-0.5">ISO</label><input type="text" id="camISO" value="800" class="w-full text-xs py-1"></div>
-                        <div><label class="text-[9px] text-gray-400 block mb-0.5">WB</label><input type="text" id="camWB" value="5600K" class="w-full text-xs py-1"></div>
-                        <div>
-                            <label class="text-[9px] text-gray-400 block mb-0.5">ND Filter</label>
-                            <input type="text" id="camND" value="Clear" onclick="cycleND()" readonly class="w-full text-[10px] py-1 text-center font-bold cursor-pointer bg-gray-800">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-4 gap-2">
-                        <div>
-                            <label class="text-[9px] text-gray-400 block mb-0.5">Active Cam</label>
-                            <select id="camID" class="w-full text-[10px] py-1 bg-gray-800 border-gray-700 text-yellow-400 font-bold">
-                                <option value="A-Cam">A-Cam</option>
-                                <option value="B-Cam">B-Cam</option>
-                                <option value="C-Cam">C-Cam</option>
-                                <option value="D-Cam">D-Cam</option>
-                                <option value="A+B Cam">A+B Cam</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="text-[9px] text-yellow-300 font-bold block mb-0.5">FPS (High-Speed)</label>
-                            <input type="text" id="camSensorFPS" list="fpsPresetList" value="24 fps" placeholder="24 fps" class="w-full text-[10px] py-1 bg-gray-800 border-gray-700 text-blue-300 font-bold">
-                            <datalist id="fpsPresetList">
-                                <option value="23.976 fps"></option>
-                                <option value="24 fps"></option>
-                                <option value="25 fps"></option>
-                                <option value="29.97 fps"></option>
-                                <option value="30 fps"></option>
-                                <option value="48 fps"></option>
-                                <option value="50 fps"></option>
-                                <option value="60 fps"></option>
-                                <option value="72 fps"></option>
-                                <option value="75 fps"></option>
-                                <option value="96 fps"></option>
-                                <option value="100 fps"></option>
-                                <option value="120 fps"></option>
-                                <option value="150 fps"></option>
-                                <option value="200 fps"></option>
-                                <option value="240 fps"></option>
-                            </datalist>
-                        </div>
-                        <div>
-                            <label class="text-[9px] text-gray-400 block mb-0.5">Shutter</label>
-                            <select id="camShutter" class="w-full text-[10px] py-1 bg-gray-800 border-gray-700">
-                                <option value="180°">180°</option>
-                                <option value="172.8°">172.8°</option>
-                                <option value="90°">90°</option>
-                                <option value="45°">45°</option>
-                                <option value="360°">360°</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="text-[9px] text-gray-400 block mb-0.5">Squeeze</label>
-                            <select id="camSqueeze" class="w-full text-[10px] py-1 bg-gray-800 border-gray-700">
-                                <option value="1.0x">1.0x (Sph.)</option>
-                                <option value="1.33x">1.33x Ana</option>
-                                <option value="1.5x">1.5x Ana</option>
-                                <option value="1.8x">1.8x Ana</option>
-                                <option value="2.0x">2.0x Ana</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
             </div>
 
             <!-- ===================================================================== -->
@@ -618,7 +411,6 @@
                                 <option value="24.00 fps">24.00 fps</option>
                                 <option value="25.00 fps">25.00 fps</option>
                                 <option value="29.97 fps">29.97 fps</option>
-                                <option value="30.00 fps">30.00 fps</option>
                             </select>
                         </div>
                     </div>
@@ -682,7 +474,7 @@
             </div>
 
             <!-- ===================================================================== -->
-            <!-- TAB 3: PRODUCTION & CREW INFO -->
+            <!-- TAB 3: CAM SPECS & CREW -->
             <!-- ===================================================================== -->
             <div id="view-specs" class="absolute inset-0 flex flex-col p-3 gap-3 bg-[#0f0f11] overflow-y-auto scroll-custom hidden">
                 
@@ -700,15 +492,97 @@
                     </div>
                 </div>
 
-                <div class="glass-panel p-3 text-[10px] text-gray-400 space-y-1">
-                    <div class="text-yellow-400 font-bold"><i class="fa-solid fa-circle-info mr-1"></i> หมายเหตุตำแหน่งตั้งค่ากล้องและรูปแบบ PDF</div>
-                    <p>• แผง <b>Camera & Exposure Specs</b> อยู่ที่ด้านล่างของหน้า <b>1. CAM SLATE</b></p>
-                    <p>• ตอนส่งออก PDF หน้าแรกจะเป็น <b>Scene Summary</b> เต็มแผ่น ส่วน <b>Detailed Take Log</b> จะเริ่มหน้า 2 และเรียงลำดับจาก <b>1 → มากสุด</b> แบ่งหน้าพอดีทุกแถวไม่ตัดครึ่งช่องและไม่ขึ้นหัวข้อคั่น</p>
+                <div class="glass-panel p-3 space-y-2.5 shrink-0">
+                    <div class="text-[10px] font-bold text-yellow-400 uppercase tracking-wider border-b border-gray-800 pb-1">
+                        <i class="fa-solid fa-video mr-1"></i> Camera & Exposure Specs (ฝังลงใน Report อัตโนมัติ)
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-[9px] text-gray-400 block mb-0.5">Camera Type / Model</label>
+                            <input type="text" id="camType" value="ARRI Alexa 35" placeholder="เช่น ARRI, RED, Sony" class="w-full text-xs py-1.5">
+                        </div>
+                        <div>
+                            <label class="text-[9px] text-blue-400 font-bold block mb-0.5">Multi-Cam Mode</label>
+                            <select id="multiCamMode" class="w-full text-xs py-1.5 bg-gray-800 border-gray-700 text-blue-300 font-bold">
+                                <option value="Single Cam">Single Cam (1 กล้อง)</option>
+                                <option value="2 Cams (A+B)">2 Cams (A + B)</option>
+                                <option value="3 Cams (A+B+C)">3 Cams (A + B + C)</option>
+                                <option value="4 Cams (A-D)">4 Cams (A - D)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="bg-black p-2 rounded-lg border border-gray-800 space-y-1.5">
+                        <div class="flex items-center space-x-1.5">
+                            <span class="text-[9px] text-gray-400 font-bold uppercase shrink-0">Lens Set:</span>
+                            <input type="text" id="lensSetupInput" value="18, 25, 35, 50, 85" class="flex-1 text-xs py-1">
+                            <button onclick="generateLensButtons()" class="bg-gray-800 px-2.5 py-1 rounded text-[10px] font-bold border border-gray-700 btn-press">Set</button>
+                        </div>
+                        <div class="flex items-center space-x-1.5 pt-1 border-t border-gray-900">
+                            <span class="text-[9px] text-gray-400 font-bold uppercase shrink-0">Active Lens:</span>
+                            <div id="lensButtonsContainer" class="flex space-x-1.5 overflow-x-auto py-0.5"></div>
+                            <input type="hidden" id="activeLens" value="35mm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-2">
+                        <div><label class="text-[9px] text-yellow-300 font-bold block mb-0.5">T-Stop / F-Stop</label><input type="text" id="camTStop" value="T2.8" class="w-full text-xs py-1"></div>
+                        <div><label class="text-[9px] text-yellow-300 font-bold block mb-0.5">ISO</label><input type="text" id="camISO" value="800" class="w-full text-xs py-1"></div>
+                        <div><label class="text-[9px] text-gray-400 block mb-0.5">WB</label><input type="text" id="camWB" value="5600K" class="w-full text-xs py-1"></div>
+                        <div>
+                            <label class="text-[9px] text-gray-400 block mb-0.5">ND Filter</label>
+                            <input type="text" id="camND" value="Clear" onclick="cycleND()" readonly class="w-full text-[10px] py-1 text-center font-bold cursor-pointer bg-gray-800">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-2">
+                        <div>
+                            <label class="text-[9px] text-gray-400 block mb-0.5">Active Cam</label>
+                            <select id="camID" class="w-full text-[10px] py-1 bg-gray-800 border-gray-700 text-yellow-400 font-bold">
+                                <option value="A-Cam">A-Cam</option>
+                                <option value="B-Cam">B-Cam</option>
+                                <option value="C-Cam">C-Cam</option>
+                                <option value="D-Cam">D-Cam</option>
+                                <option value="A+B Cam">A+B Cam</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[9px] text-yellow-300 font-bold block mb-0.5">FPS</label>
+                            <select id="camSensorFPS" class="w-full text-[10px] py-1 bg-gray-800 border-gray-700">
+                                <option value="24 fps">24 fps</option>
+                                <option value="23.976 fps">23.976 fps</option>
+                                <option value="25 fps">25 fps</option>
+                                <option value="48 fps">48 fps</option>
+                                <option value="60 fps">60 fps</option>
+                                <option value="120 fps">120 fps</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[9px] text-gray-400 block mb-0.5">Shutter</label>
+                            <select id="camShutter" class="w-full text-[10px] py-1 bg-gray-800 border-gray-700">
+                                <option value="180°">180°</option>
+                                <option value="172.8°">172.8°</option>
+                                <option value="90°">90°</option>
+                                <option value="45°">45°</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[9px] text-gray-400 block mb-0.5">Squeeze</label>
+                            <select id="camSqueeze" class="w-full text-[10px] py-1 bg-gray-800 border-gray-700">
+                                <option value="1.0x">1.0x (Sph.)</option>
+                                <option value="1.33x">1.33x Ana</option>
+                                <option value="1.5x">1.5x Ana</option>
+                                <option value="1.8x">1.8x Ana</option>
+                                <option value="2.0x">2.0x Ana</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- ===================================================================== -->
-            <!-- TAB 4: WRAP REPORT (แก้ไขครบทุกช่อง + กดค้างลากสลับลำดับได้) -->
+            <!-- TAB 4: WRAP REPORT -->
             <!-- ===================================================================== -->
             <div id="view-log" class="absolute inset-0 flex flex-col p-2.5 bg-[#0f0f11] hidden">
                 
@@ -741,24 +615,20 @@
                     </button>
                 </div>
 
-                <!-- ค้นหาซีนด่วน + ปุ่มเรียงลำดับหน้าจอ -->
+                <!-- ค้นหาซีนด่วน + ปุ่มเรียงลำดับ 1-51 / 51-1 (มีผลกับ PDF & Export) -->
                 <div class="bg-[#16161c] border border-gray-800 rounded-xl p-2 mb-2 shrink-0 space-y-1.5">
                     <div class="flex items-center gap-1.5">
                         <div class="relative flex-1">
                             <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-gray-500 text-[10px]"></i>
                             <input type="text" id="wrapSearchInput" oninput="renderLogs()" placeholder="ค้นหาซีน, ช็อต, คลิป..." class="w-full bg-black border border-gray-700 rounded-lg pl-7 pr-2 py-1 text-[10px] text-white">
                         </div>
-                        <button type="button" id="btnSortOrder" onclick="toggleSortOrder()" class="px-2 py-1 rounded-lg border border-blue-700/80 bg-blue-950/60 text-blue-300 text-[9px] font-bold btn-press shrink-0 flex items-center gap-1" title="สลับลำดับแสดงผลบนหน้าจอ (ตอนส่งออก PDF จะเรียง 1 → มากสุดเสมอ)">
+                        <button type="button" id="btnSortOrder" onclick="toggleSortOrder()" class="px-2 py-1 rounded-lg border border-blue-700/80 bg-blue-950/60 text-blue-300 text-[9px] font-bold btn-press shrink-0 flex items-center gap-1" title="สลับลำดับการแสดงผลและส่งออก PDF">
                             <i class="fa-solid fa-arrow-down-9-1" id="sortOrderIcon"></i>
                             <span id="sortOrderText">ล่าสุด → 1</span>
                         </button>
                         <button type="button" id="btnFilterStarOnly" onclick="toggleStarFilter()" class="px-2 py-1 rounded-lg border border-gray-700 bg-gray-800 text-gray-300 text-[9px] font-bold btn-press shrink-0">
                             <i class="fa-solid fa-star text-yellow-400"></i> 1-5★
                         </button>
-                    </div>
-                    <div class="flex items-center justify-between text-[9px] text-gray-400 px-0.5">
-                        <span><i class="fa-solid fa-grip-vertical text-blue-400 mr-1"></i> กดค้างที่ <b class="text-white">⋮⋮</b> แล้วลากสลับลำดับ</span>
-                        <span class="text-emerald-400">ส่งออก PDF: เรียง 1 → มากสุด</span>
                     </div>
                     <div class="flex items-center space-x-1 overflow-x-auto pb-0.5" id="quickScenePillsContainer"></div>
                 </div>
@@ -772,7 +642,7 @@
                     <div id="sceneSummaryList" class="space-y-1 text-[9px] text-gray-300"></div>
                 </div>
 
-                <!-- ตารางแสดงผลแก้ไขได้ครบทุกช่อง + Drag & Drop -->
+                <!-- ตารางแสดงผลแบบกระชับสบายตา -->
                 <div id="logTableContainer" class="flex-1 overflow-auto scroll-custom border border-gray-800 rounded-lg bg-black relative">
                     <table class="w-full text-left text-xs whitespace-nowrap" id="logTable">
                         <thead class="bg-[#16161a] text-gray-400 border-b border-gray-800 sticky top-0 z-10" id="logTableHead"></thead>
@@ -785,50 +655,49 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- PDF PREVIEW & ZOOM MODAL -->
+    <!-- PDF PREVIEW & ZOOM MODAL (จัดเรียงเต็มหน้ากระดาษ A4 แนวนอน + ใช้นิ้วถ่างซูม/เลื่อนได้) -->
     <!-- ===================================================================== -->
     <div id="pdfPreviewModal" class="fixed inset-0 bg-black/95 z-50 hidden flex flex-col">
-        <div class="bg-[#16161c] border-b border-gray-800 px-2.5 py-2 flex items-center justify-between gap-1 shrink-0">
-            <div class="flex items-center space-x-1.5">
-                <button onclick="closePDFPreview()" class="px-2 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded-lg text-[10px] font-bold border border-gray-700 btn-press">
-                    <i class="fa-solid fa-xmark"></i> ปิด
+        <div class="bg-[#16161c] border-b border-gray-800 px-3 py-2 flex items-center justify-between shrink-0">
+            <div class="flex items-center space-x-2">
+                <button onclick="closePDFPreview()" class="px-2.5 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded-lg text-[10px] font-bold border border-gray-700 btn-press">
+                    <i class="fa-solid fa-xmark mr-1"></i> ปิด
                 </button>
-                <button onclick="togglePaperOrientation()" id="btnPaperOrientation" class="px-2 py-1.5 bg-gray-800 hover:bg-gray-700 text-emerald-300 rounded-lg text-[9px] font-bold border border-emerald-700/70 btn-press flex items-center gap-1" title="สลับแนวนอน / แนวตั้ง">
-                    <i class="fa-solid fa-file-lines"></i> <span id="paperOrientationText">A4 แนวนอน</span>
-                </button>
+                <span class="text-[10px] font-bold text-gray-400 hidden sm:inline" id="previewModalTitle">PDF PREVIEW (A4 Landscape)</span>
             </div>
 
-            <div class="flex items-center space-x-1 bg-black px-1.5 py-1 rounded-lg border border-gray-700">
-                <button onclick="adjustPreviewZoom(-0.15)" class="w-6 h-6 bg-gray-800 hover:bg-gray-700 rounded text-white font-bold btn-press" title="ซูมออก">
-                    <i class="fa-solid fa-magnifying-glass-minus text-[9px]"></i>
+            <div class="flex items-center space-x-1 bg-black px-2 py-1 rounded-lg border border-gray-700">
+                <button onclick="adjustPreviewZoom(-0.15)" class="w-7 h-7 bg-gray-800 hover:bg-gray-700 rounded text-white font-bold btn-press" title="ซูมออก">
+                    <i class="fa-solid fa-magnifying-glass-minus text-[10px]"></i>
                 </button>
-                <span id="previewZoomLevel" class="text-[9px] font-mono font-bold text-yellow-400 px-1.5">Fit</span>
-                <button onclick="adjustPreviewZoom(0.15)" class="w-6 h-6 bg-gray-800 hover:bg-gray-700 rounded text-white font-bold btn-press" title="ซูมเข้า">
-                    <i class="fa-solid fa-magnifying-glass-plus text-[9px]"></i>
+                <span id="previewZoomLevel" class="text-[10px] font-mono font-bold text-yellow-400 px-2">Fit</span>
+                <button onclick="adjustPreviewZoom(0.15)" class="w-7 h-7 bg-gray-800 hover:bg-gray-700 rounded text-white font-bold btn-press" title="ซูมเข้า">
+                    <i class="fa-solid fa-magnifying-glass-plus text-[10px]"></i>
                 </button>
-                <button onclick="resetPreviewZoom()" class="px-1.5 h-6 bg-blue-900/70 hover:bg-blue-800 border border-blue-600 rounded text-[9px] text-blue-200 font-bold btn-press">
+                <button onclick="resetPreviewZoom()" class="px-2 h-7 bg-blue-900/70 hover:bg-blue-800 border border-blue-600 rounded text-[9px] text-blue-200 font-bold btn-press ml-1">
                     Fit
                 </button>
             </div>
 
-            <button onclick="triggerPrintFromPreview()" class="px-2.5 py-1.5 bg-red-600 hover:bg-red-500 text-white rounded-lg text-[10px] font-black shadow-lg border border-red-400 btn-press flex items-center gap-1 shrink-0">
+            <button onclick="triggerPrintFromPreview()" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white rounded-lg text-[10px] font-black shadow-lg border border-red-400 btn-press flex items-center gap-1.5">
                 <i class="fa-solid fa-print"></i> ส่งออก PDF
             </button>
         </div>
 
-        <div class="bg-[#111115] text-[9px] text-gray-300 text-center py-1 border-b border-gray-800/80 shrink-0 px-2">
-            <i class="fa-solid fa-file-pdf text-red-400 mr-1"></i> หน้า 1: Scene Summary • หน้า 2+: Detailed Take Log (เรียง 1 → มากสุด แบ่งหน้าพอดีไม่ขาดแถว)
+        <div class="bg-[#111115] text-[9px] text-gray-400 text-center py-1 border-b border-gray-800/80 shrink-0">
+            <i class="fa-solid fa-hand-pointer text-blue-400 mr-1"></i> แสดงเต็มหน้ากระดาษ A4 แนวนอน • ใช้นิ้วถ่างซูม (Pinch) หรือลากเลื่อนดูได้อิสระ
         </div>
 
+        <!-- พื้นที่จำลองกระดาษ A4 แนวนอนเต็มแผ่น (1122px x 794px) -->
         <div class="flex-1 bg-[#26262e] p-1.5" id="previewScrollArea">
             <div id="previewSheetWrapper" style="margin: 0 auto; width: fit-content;">
-                <div id="previewSheetContent" class="bg-white text-black shadow-2xl border border-gray-400" style="width: 1122px; padding: 20px 24px; box-sizing: border-box;"></div>
+                <div id="previewSheetContent" class="bg-white text-black shadow-2xl border border-gray-400" style="width: 1122px; min-height: 794px; padding: 18px 22px; box-sizing: border-box;"></div>
             </div>
         </div>
     </div>
 
     <!-- Container สำหรับสั่งพิมพ์ PDF จริง -->
-    <div id="mobilePrintContainer" class="print-landscape" style="display: none;"></div>
+    <div id="mobilePrintContainer" style="display: none;"></div>
 
     <!-- Modals (Scene & Shot) -->
     <div id="sceneModal" class="fixed inset-0 bg-black/80 hidden z-50 flex items-center justify-center backdrop-blur-sm">
@@ -899,18 +768,11 @@
         let logsData = [];
         let soundLogsData = [];
         let wrapReportMode = 'camera';
-        let wrapSortOrder = 'desc';
-        let paperOrientation = 'landscape';
-        let currentPreviewReportMode = 'master';
+        let wrapSortOrder = 'desc'; // 'desc' = มากไปน้อย (51 -> 1), 'asc' = น้อยไปมาก (1 -> 51)
         let selectedSceneFilter = 'ALL';
         let filterStarOnly = false;
         let modalTarget = 'cam';
         let previewZoom = 1.0;
-
-        // Drag & Drop State
-        let draggedOrigIdx = null;
-        let touchDragTimer = null;
-        let touchDraggingActive = false;
 
         const stateFields = [
             'prodName', 'director', 'dop', 'sndMixer', 'camRoll', 'camClip', 'shootDate', 'shootDay', 
@@ -927,6 +789,7 @@
             return log.isStarred ? 1 : 0;
         }
 
+        // คืนค่ารายการตามลำดับที่เลือกไว้ ('asc' = 1 -> 51, 'desc' = 51 -> 1)
         function getOrderedEntries(rawList) {
             const total = rawList.length;
             const mapped = rawList.map((item, idx) => ({
@@ -935,17 +798,6 @@
                 seqNum: total - idx
             }));
             return wrapSortOrder === 'asc' ? mapped.reverse() : mapped;
-        }
-
-        // ดึงรายการสำหรับส่งออก PDF / CSV / ALE: เรียงจากต่ำสุดไปมากสุด (1 -> 2 -> 3 ... N) เสมอ
-        function getAscendingExportEntries(rawList) {
-            const total = rawList.length;
-            const mapped = rawList.map((item, idx) => ({
-                item,
-                origIdx: idx,
-                seqNum: total - idx
-            }));
-            return mapped.reverse();
         }
 
         window.onload = () => { openProjectLauncher(); };
@@ -1411,7 +1263,7 @@
                 lens: document.getElementById('activeLens').value || '-',
                 camTStop: document.getElementById('camTStop').value || '-',
                 camISO: document.getElementById('camISO').value || '-',
-                camSensorFPS: document.getElementById('camSensorFPS').value || '24 fps',
+                camSensorFPS: document.getElementById('camSensorFPS').value || '-',
                 camWB: document.getElementById('camWB').value || '-',
                 camND: document.getElementById('camND').value || '-',
                 camShutter: document.getElementById('camShutter').value || '-',
@@ -1470,7 +1322,7 @@
         }
 
         // =========================================================================
-        // 🔎 WRAP REPORT: EDIT ALL FIELDS & DRAG-AND-DROP REORDERING
+        // 🔎 WRAP REPORT & SORT ORDER (1-51 / 51-1)
         // =========================================================================
 
         function updateSortButtonUI() {
@@ -1532,22 +1384,6 @@
             renderLogs();
         }
 
-        function updateActiveLogStatus(origIndex, newStatus) {
-            const list = wrapReportMode === 'sound' ? soundLogsData : logsData;
-            list[origIndex].status = newStatus;
-            saveAppData();
-            renderLogs();
-        }
-
-        function cycleActiveLogSync(origIndex) {
-            const syncModes = ['SYNC', 'MOS', 'WILD', 'ROOM TONE'];
-            const current = soundLogsData[origIndex].soundSync || 'SYNC';
-            const nextIdx = (syncModes.indexOf(current) + 1) % syncModes.length;
-            soundLogsData[origIndex].soundSync = syncModes[nextIdx];
-            saveAppData();
-            renderLogs();
-        }
-
         function updateActiveLogField(origIndex, field, value) {
             const list = wrapReportMode === 'sound' ? soundLogsData : logsData;
             list[origIndex][field] = value;
@@ -1563,107 +1399,6 @@
             renderLogs();
         }
 
-        function moveActiveLogItem(fromOrigIdx, toOrigIdx) {
-            if (fromOrigIdx === null || toOrigIdx === null || fromOrigIdx === toOrigIdx) return;
-            const list = wrapReportMode === 'sound' ? soundLogsData : logsData;
-            if (fromOrigIdx < 0 || fromOrigIdx >= list.length || toOrigIdx < 0 || toOrigIdx >= list.length) return;
-            const [moved] = list.splice(fromOrigIdx, 1);
-            list.splice(toOrigIdx, 0, moved);
-            saveAppData();
-            renderLogs();
-        }
-
-        function handleRowDragStart(e, origIdx) {
-            draggedOrigIdx = origIdx;
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', String(origIdx));
-            const row = e.currentTarget.closest('tr');
-            if (row) row.classList.add('dragging-row');
-        }
-
-        function handleRowDragOver(e) {
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
-            const row = e.currentTarget.closest('tr');
-            document.querySelectorAll('#logBody tr').forEach(r => r.classList.remove('drag-over-target'));
-            if (row) row.classList.add('drag-over-target');
-        }
-
-        function handleRowDrop(e, targetOrigIdx) {
-            e.preventDefault();
-            document.querySelectorAll('#logBody tr').forEach(r => r.classList.remove('dragging-row', 'drag-over-target'));
-            if (draggedOrigIdx !== null && draggedOrigIdx !== targetOrigIdx) {
-                moveActiveLogItem(draggedOrigIdx, targetOrigIdx);
-            }
-            draggedOrigIdx = null;
-        }
-
-        function handleRowDragEnd() {
-            document.querySelectorAll('#logBody tr').forEach(r => r.classList.remove('dragging-row', 'drag-over-target'));
-            draggedOrigIdx = null;
-        }
-
-        function handleHandleTouchStart(e, origIdx) {
-            const row = e.currentTarget.closest('tr');
-            if (touchDragTimer) clearTimeout(touchDragTimer);
-            touchDragTimer = setTimeout(() => {
-                touchDraggingActive = true;
-                draggedOrigIdx = origIdx;
-                if (row) row.classList.add('dragging-row');
-                if (navigator.vibrate) {
-                    try { navigator.vibrate(35); } catch(err) {}
-                }
-            }, 220);
-        }
-
-        function handleHandleTouchMove(e) {
-            if (!touchDraggingActive) {
-                if (touchDragTimer) {
-                    clearTimeout(touchDragTimer);
-                    touchDragTimer = null;
-                }
-                return;
-            }
-            e.preventDefault();
-            const touch = e.touches[0];
-            const elBelow = document.elementFromPoint(touch.clientX, touch.clientY);
-            const targetRow = elBelow ? elBelow.closest('tr[data-orig-idx]') : null;
-            document.querySelectorAll('#logBody tr').forEach(r => r.classList.remove('drag-over-target'));
-            if (targetRow) {
-                targetRow.classList.add('drag-over-target');
-            }
-        }
-
-        function handleHandleTouchEnd(e) {
-            if (touchDragTimer) {
-                clearTimeout(touchDragTimer);
-                touchDragTimer = null;
-            }
-            if (!touchDraggingActive) return;
-
-            const touch = e.changedTouches[0];
-            const elBelow = document.elementFromPoint(touch.clientX, touch.clientY);
-            const targetRow = elBelow ? elBelow.closest('tr[data-orig-idx]') : null;
-            const targetOrigIdx = targetRow ? parseInt(targetRow.getAttribute('data-orig-idx'), 10) : null;
-
-            document.querySelectorAll('#logBody tr').forEach(r => r.classList.remove('dragging-row', 'drag-over-target'));
-            touchDraggingActive = false;
-
-            if (draggedOrigIdx !== null && targetOrigIdx !== null && !isNaN(targetOrigIdx) && draggedOrigIdx !== targetOrigIdx) {
-                moveActiveLogItem(draggedOrigIdx, targetOrigIdx);
-            }
-            draggedOrigIdx = null;
-        }
-
-        function getStatusSelectClass(status) {
-            if (status === 'B-Negative') return 'text-yellow-400 border-yellow-700/70 bg-yellow-950/40';
-            if (status === 'NGA') return 'text-orange-400 border-orange-700/70 bg-orange-950/40';
-            if (status === 'NGC') return 'text-pink-400 border-pink-700/70 bg-pink-950/40';
-            if (status === 'NGS') return 'text-purple-400 border-purple-700/70 bg-purple-950/40';
-            if (status === 'No Good') return 'text-red-400 border-red-700/70 bg-red-950/40';
-            return 'text-gray-400 border-gray-700 bg-gray-900';
-        }
-
         function buildSceneSummaryData(targetLogs, isSound = false) {
             const summaryMap = {};
             const chronologicalLogs = [...targetLogs].reverse();
@@ -1677,11 +1412,8 @@
                 summaryMap[sc].count += 1;
                 if (stars > 0) summaryMap[sc].circledCount += 1;
                 const starMark = stars > 0 ? '★'.repeat(stars) : '';
-                const issueShort = (log.status && log.status !== '-') 
-                    ? ` [${log.status === 'B-Negative' ? 'B-Neg' : (log.status === 'No Good' ? 'NG' : log.status)}]` 
-                    : '';
                 const clipCode = isSound ? `${log.soundRoll || ''}_${log.soundClip || 'S001'}` : `${log.camRoll || ''}_${log.camClip || 'C001'}`;
-                summaryMap[sc].clips.push(`${clipCode} (${log.shot}-T${log.take}${starMark}${issueShort})`);
+                summaryMap[sc].clips.push(`${clipCode} (${log.shot}-T${log.take}${starMark})`);
             });
 
             return Object.values(summaryMap);
@@ -1736,39 +1468,24 @@
 
             thead.innerHTML = isSound
                 ? `<tr>
-                    <th class="p-1.5 w-6 text-center bg-[#16161a]" title="กดค้างแล้วลากเพื่อสลับลำดับ">⋮⋮</th>
                     <th class="p-1.5 w-7 bg-[#16161a]">#</th>
-                    <th class="p-1.5 text-center bg-[#16161a]">★ (0-5)</th>
+                    <th class="p-1.5 text-center bg-[#16161a]">★ (1-5)</th>
                     <th class="p-1.5 bg-[#16161a]">Scene</th>
                     <th class="p-1.5 bg-[#16161a]">Shot</th>
                     <th class="p-1.5 text-center bg-[#16161a]">Take</th>
-                    <th class="p-1.5 text-center bg-[#16161a]">Status</th>
-                    <th class="p-1.5 bg-[#16161a]">Sound Roll</th>
-                    <th class="p-1.5 bg-[#16161a]">Sound File</th>
-                    <th class="p-1.5 text-center bg-[#16161a]">Sync</th>
-                    <th class="p-1.5 bg-[#16161a]">Audio Spec</th>
-                    <th class="p-1.5 bg-[#16161a]">TC FPS</th>
-                    <th class="p-1.5 w-44 bg-[#16161a]">Notes</th>
+                    <th class="p-1.5 bg-[#16161a]">Sound Roll / File</th>
+                    <th class="p-1.5 bg-[#16161a]">Sync</th>
+                    <th class="p-1.5 w-48 bg-[#16161a]">Notes</th>
                     <th class="p-1.5 text-center w-8 bg-[#16161a]">Del</th>
                 </tr>`
                 : `<tr>
-                    <th class="p-1.5 w-6 text-center bg-[#16161a]" title="กดค้างแล้วลากเพื่อสลับลำดับ">⋮⋮</th>
                     <th class="p-1.5 w-7 bg-[#16161a]">#</th>
-                    <th class="p-1.5 text-center bg-[#16161a]">★ (0-5)</th>
+                    <th class="p-1.5 text-center bg-[#16161a]">★ (1-5)</th>
                     <th class="p-1.5 bg-[#16161a]">Scene</th>
                     <th class="p-1.5 bg-[#16161a]">Shot</th>
                     <th class="p-1.5 text-center bg-[#16161a]">Take</th>
-                    <th class="p-1.5 text-center bg-[#16161a]">Status</th>
-                    <th class="p-1.5 bg-[#16161a]">Cam Roll</th>
-                    <th class="p-1.5 bg-[#16161a]">Clip #</th>
-                    <th class="p-1.5 bg-[#16161a]">Cam ID</th>
-                    <th class="p-1.5 bg-[#16161a]">Lens</th>
-                    <th class="p-1.5 bg-[#16161a]">T-Stop</th>
-                    <th class="p-1.5 bg-[#16161a]">ISO</th>
-                    <th class="p-1.5 bg-[#16161a]">FPS</th>
-                    <th class="p-1.5 bg-[#16161a]">WB</th>
-                    <th class="p-1.5 bg-[#16161a]">ND</th>
-                    <th class="p-1.5 w-44 bg-[#16161a]">Notes</th>
+                    <th class="p-1.5 bg-[#16161a]">Roll / Clip #</th>
+                    <th class="p-1.5 w-48 bg-[#16161a]">Notes</th>
                     <th class="p-1.5 text-center w-8 bg-[#16161a]">Del</th>
                 </tr>`;
 
@@ -1790,90 +1507,47 @@
 
             orderedEntries.forEach(({ item: log, origIdx, seqNum }) => {
                 const stars = getStarRating(log);
-                const curStatus = log.status || '-';
                 if (selectedSceneFilter !== 'ALL' && log.scene !== selectedSceneFilter) return;
                 if (filterStarOnly && stars <= 0) return;
                 if (searchQuery) {
-                    const hay = `${seqNum} ${log.scene} ${log.shot} ${log.take} ${curStatus} ${log.camRoll || ''} ${log.camClip || ''} ${log.lens || ''} ${log.camSensorFPS || ''} ${log.soundRoll || ''} ${log.soundClip || ''} ${log.notes || ''}`.toLowerCase();
+                    const hay = `${seqNum} ${log.scene} ${log.shot} ${log.take} ${log.camRoll || ''} ${log.camClip || ''} ${log.soundRoll || ''} ${log.soundClip || ''} ${log.notes || ''}`.toLowerCase();
                     if (!hay.includes(searchQuery)) return;
                 }
 
                 visibleCount++;
                 const tr = document.createElement('tr');
-                tr.setAttribute('data-orig-idx', origIdx);
-                tr.ondragover = handleRowDragOver;
-                tr.ondrop = (e) => handleRowDrop(e, origIdx);
                 tr.className = stars > 0 ? "bg-yellow-950/15 hover:bg-gray-900 border-b border-gray-800/40" : "hover:bg-gray-900 border-b border-gray-800/40";
                 
-                const starButtonHtml = stars > 0 
-                    ? `<button type="button" onclick="cycleActiveLogStar(${origIdx})" class="px-1.5 py-0.5 rounded bg-yellow-950/70 border border-yellow-600/60 text-yellow-400 font-bold text-[10px] tracking-tighter btn-press" title="แตะเพื่อเปลี่ยนระดับดาว 0-5">${'★'.repeat(stars)}</button>` 
-                    : `<button type="button" onclick="cycleActiveLogStar(${origIdx})" class="px-2 py-0.5 rounded bg-gray-900 border border-gray-800 text-gray-500 hover:text-yellow-400 text-[10px] btn-press" title="แตะเพื่อเพิ่มดาว">☆</button>`;
-
-                const statusSelectClass = getStatusSelectClass(curStatus);
-                const dragHandleCell = `
-                    <td class="p-1.5 text-center drag-handle text-gray-500 hover:text-blue-400 select-none"
-                        draggable="true"
-                        ondragstart="handleRowDragStart(event, ${origIdx})"
-                        ondragend="handleRowDragEnd()"
-                        ontouchstart="handleHandleTouchStart(event, ${origIdx})"
-                        ontouchmove="handleHandleTouchMove(event)"
-                        ontouchend="handleHandleTouchEnd(event)"
-                        title="กดค้างแล้วลากขึ้น/ลงเพื่อสลับลำดับ">
-                        <i class="fa-solid fa-grip-vertical"></i>
-                    </td>
-                `;
+                const starCellHtml = stars > 0 
+                    ? `<span class="text-yellow-400 font-bold text-[10px] tracking-tighter">${'★'.repeat(stars)}</span>` 
+                    : `<span class="text-gray-600 text-[10px]">☆</span>`;
 
                 if (isSound) {
                     tr.innerHTML = `
-                        ${dragHandleCell}
                         <td class="p-1.5 text-gray-400 font-mono font-bold">${seqNum}</td>
-                        <td class="p-1.5 text-center">${starButtonHtml}</td>
+                        <td class="p-1.5 text-center cursor-pointer" onclick="cycleActiveLogStar(${origIdx})" title="แตะเพื่อเปลี่ยนระดับดาว 1-5">${starCellHtml}</td>
                         <td class="p-1.5"><input type="text" value="${log.scene || ''}" onchange="updateActiveLogField(${origIdx}, 'scene', this.value)" class="w-16 bg-transparent border-b border-gray-800 font-bold text-white text-[10px] px-1 py-0.5"></td>
                         <td class="p-1.5"><input type="text" value="${log.shot || ''}" onchange="updateActiveLogField(${origIdx}, 'shot', this.value)" class="w-10 bg-transparent border-b border-gray-800 font-bold text-yellow-400 text-center text-[10px] px-1 py-0.5"></td>
                         <td class="p-1.5 text-center"><input type="text" value="${log.take || ''}" onchange="updateActiveLogField(${origIdx}, 'take', this.value)" class="w-9 bg-transparent border-b border-gray-800 font-mono font-bold text-purple-400 text-center text-[10px] px-1 py-0.5"></td>
-                        <td class="p-1.5 text-center">
-                            <select onchange="updateActiveLogStatus(${origIdx}, this.value)" class="text-[9px] font-bold py-0.5 px-1.5 rounded border ${statusSelectClass}">
-                                <option value="-" ${curStatus === '-' ? 'selected' : ''}>-</option>
-                                <option value="NGS" ${curStatus === 'NGS' ? 'selected' : ''}>NGS</option>
-                                <option value="No Good" ${curStatus === 'No Good' ? 'selected' : ''}>NG</option>
-                            </select>
+                        <td class="p-1.5 font-mono">
+                            <span class="text-purple-400">${log.soundRoll || '-'}</span> / 
+                            <input type="text" value="${log.soundClip || ''}" onchange="updateActiveLogField(${origIdx}, 'soundClip', this.value)" class="w-12 bg-transparent border-b border-gray-800 text-purple-200 font-bold text-[10px] px-1 py-0.5">
                         </td>
-                        <td class="p-1.5"><input type="text" value="${log.soundRoll || ''}" onchange="updateActiveLogField(${origIdx}, 'soundRoll', this.value)" class="w-14 bg-transparent border-b border-gray-800 font-mono text-purple-400 text-[10px] px-1 py-0.5"></td>
-                        <td class="p-1.5"><input type="text" value="${log.soundClip || ''}" onchange="updateActiveLogField(${origIdx}, 'soundClip', this.value)" class="w-14 bg-transparent border-b border-gray-800 font-mono text-purple-200 font-bold text-[10px] px-1 py-0.5"></td>
-                        <td class="p-1.5 text-center">
-                            <button type="button" onclick="cycleActiveLogSync(${origIdx})" class="px-1.5 py-0.5 rounded text-[8px] font-bold btn-press ${log.soundSync === 'SYNC' ? 'bg-green-950 text-green-400 border border-green-800' : 'bg-red-950 text-red-400 border border-red-800'}" title="แตะเพื่อเปลี่ยนประเภท Sync">${log.soundSync || 'SYNC'}</button>
-                        </td>
-                        <td class="p-1.5"><input type="text" value="${log.soundAudioSpec || ''}" onchange="updateActiveLogField(${origIdx}, 'soundAudioSpec', this.value)" class="w-24 bg-transparent border-b border-gray-800 text-[10px] text-gray-300 px-1 py-0.5"></td>
-                        <td class="p-1.5"><input type="text" value="${log.soundTCFps || ''}" onchange="updateActiveLogField(${origIdx}, 'soundTCFps', this.value)" class="w-16 bg-transparent border-b border-gray-800 text-[10px] text-gray-300 px-1 py-0.5"></td>
+                        <td class="p-1.5"><span class="px-1.5 py-0.5 rounded text-[8px] font-bold ${log.soundSync === 'SYNC' ? 'bg-green-950 text-green-400' : 'bg-red-950 text-red-400'}">${log.soundSync}</span></td>
                         <td class="p-1.5"><input type="text" value="${log.notes || ''}" onchange="updateActiveLogField(${origIdx}, 'notes', this.value)" placeholder="-" class="w-full bg-transparent border-b border-gray-800 text-[10px] text-gray-300 px-1 py-0.5"></td>
                         <td class="p-1.5 text-center"><button onclick="deleteActiveLog(${origIdx})" class="text-gray-600 hover:text-red-500"><i class="fa-solid fa-trash-can"></i></button></td>
                     `;
                 } else {
                     tr.innerHTML = `
-                        ${dragHandleCell}
                         <td class="p-1.5 text-gray-400 font-mono font-bold">${seqNum}</td>
-                        <td class="p-1.5 text-center">${starButtonHtml}</td>
+                        <td class="p-1.5 text-center cursor-pointer" onclick="cycleActiveLogStar(${origIdx})" title="แตะเพื่อเปลี่ยนระดับดาว 1-5">${starCellHtml}</td>
                         <td class="p-1.5"><input type="text" value="${log.scene || ''}" onchange="updateActiveLogField(${origIdx}, 'scene', this.value)" class="w-16 bg-transparent border-b border-gray-800 font-bold text-white text-[10px] px-1 py-0.5"></td>
                         <td class="p-1.5"><input type="text" value="${log.shot || ''}" onchange="updateActiveLogField(${origIdx}, 'shot', this.value)" class="w-10 bg-transparent border-b border-gray-800 font-bold text-yellow-400 text-center text-[10px] px-1 py-0.5"></td>
                         <td class="p-1.5 text-center"><input type="text" value="${log.take || ''}" onchange="updateActiveLogField(${origIdx}, 'take', this.value)" class="w-9 bg-transparent border-b border-gray-800 font-mono font-bold text-red-400 text-center text-[10px] px-1 py-0.5"></td>
-                        <td class="p-1.5 text-center">
-                            <select onchange="updateActiveLogStatus(${origIdx}, this.value)" class="text-[9px] font-bold py-0.5 px-1.5 rounded border ${statusSelectClass}">
-                                <option value="-" ${curStatus === '-' ? 'selected' : ''}>-</option>
-                                <option value="B-Negative" ${curStatus === 'B-Negative' ? 'selected' : ''}>B-Neg</option>
-                                <option value="NGA" ${curStatus === 'NGA' ? 'selected' : ''}>NGA</option>
-                                <option value="NGC" ${curStatus === 'NGC' ? 'selected' : ''}>NGC</option>
-                                <option value="No Good" ${curStatus === 'No Good' ? 'selected' : ''}>NG</option>
-                            </select>
+                        <td class="p-1.5 font-mono">
+                            <span class="text-blue-400">${log.camRoll || '-'}</span> / 
+                            <input type="text" value="${log.camClip || ''}" onchange="updateActiveLogField(${origIdx}, 'camClip', this.value)" class="w-12 bg-transparent border-b border-gray-800 text-emerald-300 font-bold text-[10px] px-1 py-0.5">
                         </td>
-                        <td class="p-1.5"><input type="text" value="${log.camRoll || ''}" onchange="updateActiveLogField(${origIdx}, 'camRoll', this.value)" class="w-14 bg-transparent border-b border-gray-800 font-mono text-blue-400 text-[10px] px-1 py-0.5"></td>
-                        <td class="p-1.5"><input type="text" value="${log.camClip || ''}" onchange="updateActiveLogField(${origIdx}, 'camClip', this.value)" class="w-14 bg-transparent border-b border-gray-800 font-mono text-emerald-300 font-bold text-[10px] px-1 py-0.5"></td>
-                        <td class="p-1.5"><input type="text" value="${log.camID || 'A-Cam'}" onchange="updateActiveLogField(${origIdx}, 'camID', this.value)" class="w-14 bg-transparent border-b border-gray-800 text-yellow-300 text-[10px] px-1 py-0.5"></td>
-                        <td class="p-1.5"><input type="text" value="${log.lens || ''}" onchange="updateActiveLogField(${origIdx}, 'lens', this.value)" class="w-12 bg-transparent border-b border-gray-800 text-white font-bold text-[10px] px-1 py-0.5"></td>
-                        <td class="p-1.5"><input type="text" value="${log.camTStop || ''}" onchange="updateActiveLogField(${origIdx}, 'camTStop', this.value)" class="w-12 bg-transparent border-b border-gray-800 text-gray-300 text-[10px] px-1 py-0.5"></td>
-                        <td class="p-1.5"><input type="text" value="${log.camISO || ''}" onchange="updateActiveLogField(${origIdx}, 'camISO', this.value)" class="w-11 bg-transparent border-b border-gray-800 font-mono text-gray-300 text-[10px] px-1 py-0.5"></td>
-                        <td class="p-1.5"><input type="text" value="${log.camSensorFPS || ''}" onchange="updateActiveLogField(${origIdx}, 'camSensorFPS', this.value)" class="w-14 bg-transparent border-b border-gray-800 text-blue-300 font-bold text-[10px] px-1 py-0.5"></td>
-                        <td class="p-1.5"><input type="text" value="${log.camWB || ''}" onchange="updateActiveLogField(${origIdx}, 'camWB', this.value)" class="w-12 bg-transparent border-b border-gray-800 text-gray-300 text-[10px] px-1 py-0.5"></td>
-                        <td class="p-1.5"><input type="text" value="${log.camND || 'Clear'}" onchange="updateActiveLogField(${origIdx}, 'camND', this.value)" class="w-14 bg-transparent border-b border-gray-800 text-gray-300 text-[10px] px-1 py-0.5"></td>
                         <td class="p-1.5"><input type="text" value="${log.notes || ''}" onchange="updateActiveLogField(${origIdx}, 'notes', this.value)" placeholder="-" class="w-full bg-transparent border-b border-gray-800 text-[10px] text-gray-300 px-1 py-0.5"></td>
                         <td class="p-1.5 text-center"><button onclick="deleteActiveLog(${origIdx})" class="text-gray-600 hover:text-red-500"><i class="fa-solid fa-trash-can"></i></button></td>
                     `;
@@ -1886,7 +1560,7 @@
         }
 
         // =========================================================================
-        // 🔍 PDF PREVIEW & SMART PAGE-CHUNKING (PAGE 1 = SUMMARY, PAGE 2+ = 1 -> MAX NO CUT ROWS)
+        // 🔍 PDF PREVIEW & FULL-PAGE A4 LANDSCAPE LAYOUT
         // =========================================================================
 
         function getIssueBadgeText(status) {
@@ -1898,21 +1572,10 @@
             return '-';
         }
 
-        // คำนวณความสูงโดยประมาณของแต่ละแถว (px) เพื่อแบ่งขึ้นหน้าใหม่ก่อนเต็มหน้า ป้องกันแถวขาดครึ่ง 100%
-        function estimateRowHeightPx(log, isSound) {
-            const notesLen = (log.notes || '').length;
-            const charsPerLine = paperOrientation === 'portrait' ? 16 : 24;
-            const noteLines = Math.max(1, Math.ceil(notesLen / charsPerLine));
-            const baseLines = isSound ? 2 : 2; // Roll/Clip และ Camera มี 2 บรรทัดย่อย
-            const effectiveLines = Math.max(baseLines, noteLines);
-            return 16 + (effectiveLines * 12); // padding 10px + line-height ~12px/บรรทัด
-        }
-
         function buildReportDocumentHTML(mode = 'master') {
             const isSound = mode === 'sound';
             const targetList = isSound ? soundLogsData : logsData;
-            // บังคับเรียงจากต่ำสุดไปมากสุด (1 -> 2 -> 3 ... N) เสมอเมื่อส่งออก PDF
-            const ascendingEntries = getAscendingExportEntries(targetList);
+            const orderedEntries = getOrderedEntries(targetList);
 
             const proj = getCurrentProject();
             const prodName = document.getElementById('prodName').value || proj.name || 'Project';
@@ -1925,134 +1588,93 @@
             const multiCamMode = document.getElementById('multiCamMode').value || 'Single Cam';
 
             const reportTitle = isSound ? 'DAILY SOUND REPORT' : 'DAILY MASTER CAMERA REPORT';
+            const sortBadge = wrapSortOrder === 'asc' ? 'Order: 1 → Latest' : 'Order: Latest → 1';
 
             const summaries = buildSceneSummaryData(targetList, isSound);
             const sceneSummaryRowsHtml = summaries.map(s => `
                 <tr>
-                    <td style="padding: 6px 8px; border: 1px solid #cbd5e1; font-weight: bold; width: 14%;">${s.scene}</td>
-                    <td style="padding: 6px 8px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #15803d; width: 14%;">${s.count} คลิป (★${s.circledCount})</td>
-                    <td style="padding: 6px 8px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 9.5px; color: #1e293b; width: 72%;">${s.clips.join(', ')}</td>
+                    <td style="padding: 5px 8px; border: 1px solid #cbd5e1; font-weight: bold; width: 14%;">${s.scene}</td>
+                    <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #15803d; width: 14%;">${s.count} คลิป (★${s.circledCount})</td>
+                    <td style="padding: 5px 8px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 9px; color: #1e293b; width: 72%; word-break: break-word;">${s.clips.join(', ')}</td>
                 </tr>
             `).join('');
 
-            const tableHeaderHtml = isSound
-                ? `<tr style="background-color: #1e293b; color: #ffffff; text-align: left; font-size: 9px;">
-                    <th style="padding: 6px 4px; border: 1px solid #0f172a; text-align: center; width: 4%;">#</th>
-                    <th style="padding: 6px 4px; border: 1px solid #0f172a; text-align: center; width: 7%;">Stars</th>
-                    <th style="padding: 6px 4px; border: 1px solid #0f172a; width: 8%;">Scene</th>
-                    <th style="padding: 6px 4px; border: 1px solid #0f172a; text-align: center; width: 5%;">Shot</th>
-                    <th style="padding: 6px 4px; border: 1px solid #0f172a; text-align: center; width: 5%;">Take</th>
-                    <th style="padding: 6px 4px; border: 1px solid #0f172a; text-align: center; width: 8%;">Status</th>
-                    <th style="padding: 6px 4px; border: 1px solid #0f172a; width: 12%;">Roll / File</th>
-                    <th style="padding: 6px 4px; border: 1px solid #0f172a; text-align: center; width: 6%;">Sync</th>
-                    <th style="padding: 6px 4px; border: 1px solid #0f172a; width: 12%;">Audio / TC</th>
-                    <th style="padding: 6px 4px; border: 1px solid #0f172a; width: 15%;">Track Map</th>
-                    <th style="padding: 6px 5px; border: 1px solid #0f172a; width: 18%;">Notes</th>
+            let tableHeaderHtml = isSound
+                ? `<tr style="background-color: #1e293b; color: #ffffff; text-align: left; font-size: 9.5px;">
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; text-align: center; width: 32px;">#</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; text-align: center; width: 64px;">Stars</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; width: 70px;">Scene</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; text-align: center; width: 46px;">Shot</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; text-align: center; width: 46px;">Take</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; text-align: center; width: 76px;">Status</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; width: 115px;">Sound Roll / File</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; text-align: center; width: 65px;">Sync</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; width: 120px;">Audio Spec / TC</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; width: 185px;">Track Map</th>
+                    <th style="padding: 6px 6px; border: 1px solid #0f172a;">Notes</th>
                 </tr>`
-                : `<tr style="background-color: #1e293b; color: #ffffff; text-align: left; font-size: 8.8px;">
-                    <th style="padding: 6px 3px; border: 1px solid #0f172a; text-align: center; width: 3.5%;">#</th>
-                    <th style="padding: 6px 3px; border: 1px solid #0f172a; text-align: center; width: 6.5%;">Stars</th>
-                    <th style="padding: 6px 4px; border: 1px solid #0f172a; width: 7.5%;">Scene</th>
-                    <th style="padding: 6px 3px; border: 1px solid #0f172a; text-align: center; width: 4.5%;">Shot</th>
-                    <th style="padding: 6px 3px; border: 1px solid #0f172a; text-align: center; width: 4.5%;">Take</th>
-                    <th style="padding: 6px 3px; border: 1px solid #0f172a; text-align: center; width: 7.5%;">Status</th>
-                    <th style="padding: 6px 4px; border: 1px solid #0f172a; width: 11%;">Roll / Clip #</th>
-                    <th style="padding: 6px 4px; border: 1px solid #0f172a; width: 11%;">Camera</th>
-                    <th style="padding: 6px 3px; border: 1px solid #0f172a; text-align: center; width: 5.5%;">Lens</th>
-                    <th style="padding: 6px 3px; border: 1px solid #0f172a; text-align: center; width: 5.5%;">T-Stop</th>
-                    <th style="padding: 6px 3px; border: 1px solid #0f172a; text-align: center; width: 4.5%;">ISO</th>
-                    <th style="padding: 6px 3px; border: 1px solid #0f172a; text-align: center; width: 5.5%;">FPS</th>
-                    <th style="padding: 6px 4px; border: 1px solid #0f172a; width: 8%;">WB / ND</th>
-                    <th style="padding: 6px 5px; border: 1px solid #0f172a; width: 15%;">Notes</th>
+                : `<tr style="background-color: #1e293b; color: #ffffff; text-align: left; font-size: 9.5px;">
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; text-align: center; width: 30px;">#</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; text-align: center; width: 62px;">Stars</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; width: 65px;">Scene</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; text-align: center; width: 42px;">Shot</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; text-align: center; width: 42px;">Take</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; text-align: center; width: 72px;">Status</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; width: 105px;">Roll / Clip #</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; width: 115px;">Camera / Multi</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; text-align: center; width: 52px;">Lens</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; text-align: center; width: 54px;">T/F-Stop</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; text-align: center; width: 46px;">ISO</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; text-align: center; width: 54px;">FPS</th>
+                    <th style="padding: 6px 5px; border: 1px solid #0f172a; width: 88px;">WB / ND</th>
+                    <th style="padding: 6px 6px; border: 1px solid #0f172a;">Notes</th>
                 </tr>`;
 
-            // แบ่งแถว Detailed Take Log ออกเป็นหน้าๆ ตามความสูงที่พิมพ์ได้จริงของ A4 (เหลือเผื่อขอบปลอดภัย 15% ไม่ให้ขาดแถว)
-            const printableHeightBudgetPx = paperOrientation === 'portrait' ? 930 : 620;
-            const tableHeaderHeightPx = 34;
-            const pageChunks = [];
-            let currentChunkRows = [];
-            let accumulatedHeight = tableHeaderHeightPx;
-
-            ascendingEntries.forEach(({ item: log }, rowIdx) => {
-                const runningNumber = rowIdx + 1; // 1, 2, 3, ..., 10, 11, ... รันเลขต่อเนื่องเสมอ
-                const rowHeight = estimateRowHeightPx(log, isSound);
-
-                if (currentChunkRows.length > 0 && (accumulatedHeight + rowHeight > printableHeightBudgetPx)) {
-                    pageChunks.push(currentChunkRows);
-                    currentChunkRows = [];
-                    accumulatedHeight = tableHeaderHeightPx;
-                }
-
+            let tableRowsHtml = orderedEntries.map(({ item: log, seqNum }, rowIdx) => {
                 const stars = getStarRating(log);
                 const rowBg = stars > 0 ? '#fefce8' : (rowIdx % 2 === 0 ? '#ffffff' : '#f8fafc');
                 const starCell = stars > 0 
-                    ? `<span style="color:#ca8a04; font-weight:bold; font-size:9.5px;">${'★'.repeat(stars)}</span>` 
+                    ? `<span style="color:#ca8a04; font-weight:bold; font-size:10px;">${'★'.repeat(stars)}</span> <small style="color:#854d0e;">(${stars})</small>` 
                     : '-';
                 const issueBadge = getIssueBadgeText(log.status);
 
-                const rowHtml = isSound
-                    ? `<tr style="background-color: ${rowBg}; border-bottom: 1px solid #cbd5e1; font-size: 8.8px; color: #000000;">
-                        <td style="padding: 5px 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #334155;">${runningNumber}</td>
-                        <td style="padding: 5px 4px; border: 1px solid #cbd5e1; text-align: center;">${starCell}</td>
-                        <td style="padding: 5px 4px; border: 1px solid #cbd5e1; font-weight: bold;">${log.scene}</td>
-                        <td style="padding: 5px 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #d97706;">${log.shot}</td>
-                        <td style="padding: 5px 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #7e22ce;">${log.take}</td>
-                        <td style="padding: 5px 4px; border: 1px solid #cbd5e1; text-align: center;">${issueBadge}</td>
-                        <td style="padding: 5px 4px; border: 1px solid #cbd5e1; font-family: monospace;">${log.soundRoll || '-'} / <b>${log.soundClip || '-'}</b></td>
-                        <td style="padding: 5px 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold;">${log.soundSync || 'SYNC'}</td>
-                        <td style="padding: 5px 4px; border: 1px solid #cbd5e1;">${log.soundAudioSpec || '-'}<br><small style="color:#475569;">${log.soundTCFps || '-'}</small></td>
-                        <td style="padding: 5px 4px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 8px;">${log.soundTrack || '-'}</td>
-                        <td style="padding: 5px 5px; border: 1px solid #cbd5e1; color: #0f172a;">${log.notes || ''}</td>
-                    </tr>`
-                    : `<tr style="background-color: ${rowBg}; border-bottom: 1px solid #cbd5e1; font-size: 8.6px; color: #000000;">
-                        <td style="padding: 5px 3px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #334155;">${runningNumber}</td>
-                        <td style="padding: 5px 3px; border: 1px solid #cbd5e1; text-align: center;">${starCell}</td>
-                        <td style="padding: 5px 4px; border: 1px solid #cbd5e1; font-weight: bold;">${log.scene}</td>
-                        <td style="padding: 5px 3px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #d97706;">${log.shot}</td>
-                        <td style="padding: 5px 3px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #dc2626;">${log.take}</td>
-                        <td style="padding: 5px 3px; border: 1px solid #cbd5e1; text-align: center;">${issueBadge}</td>
-                        <td style="padding: 5px 4px; border: 1px solid #cbd5e1; font-family: monospace;">${log.camRoll || '-'} / <b>${log.camClip || '-'}</b><br><small style="color:#64748b;">${log.camID || 'A-Cam'}</small></td>
-                        <td style="padding: 5px 4px; border: 1px solid #cbd5e1;"><b>${log.camType || '-'}</b><br><small style="color:#2563eb;">${log.multiCamMode || 'Single Cam'}</small></td>
-                        <td style="padding: 5px 3px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold;">${log.lens || '-'}</td>
-                        <td style="padding: 5px 3px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #0f172a;">${log.camTStop || '-'}</td>
-                        <td style="padding: 5px 3px; border: 1px solid #cbd5e1; text-align: center; font-family: monospace;">${log.camISO || '-'}</td>
-                        <td style="padding: 5px 3px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #1d4ed8;">${log.camSensorFPS || '-'}</td>
-                        <td style="padding: 5px 4px; border: 1px solid #cbd5e1; font-size: 8px;">${log.camWB || '-'}<br>ND: ${log.camND || 'Clear'}</td>
-                        <td style="padding: 5px 5px; border: 1px solid #cbd5e1; color: #0f172a;">${log.notes || ''}</td>
+                if (isSound) {
+                    return `<tr style="background-color: ${rowBg}; border-bottom: 1px solid #e2e8f0; font-size: 9px; color: #000000;">
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #475569;">${seqNum}</td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center;">${starCell}</td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; font-weight: bold;">${log.scene}</td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #d97706;">${log.shot}</td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #7e22ce;">${log.take}</td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center;">${issueBadge}</td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; font-family: monospace;">${log.soundRoll || '-'} / <b>${log.soundClip || '-'}</b></td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold;">${log.soundSync || 'SYNC'}</td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1;">${log.soundAudioSpec || '-'}<br><small style="color:#475569;">TC: ${log.soundTCFps || '-'}</small></td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 8px; word-break: break-word;">${log.soundTrack || '-'}</td>
+                        <td style="padding: 5px 6px; border: 1px solid #cbd5e1; color: #0f172a; word-break: break-word;">${log.notes || ''}</td>
                     </tr>`;
-
-                currentChunkRows.push(rowHtml);
-                accumulatedHeight += rowHeight;
-            });
-
-            if (currentChunkRows.length > 0) {
-                pageChunks.push(currentChunkRows);
-            }
-
-            // สร้างบล็อกของหน้า 2, 3, 4... โดยไม่ใส่หัวข้อใหม่คั่น รันเลขต่อเนื่องจากหน้าก่อนทันที
-            const detailedPagesHtml = pageChunks.map((rowsArr, chunkIdx) => {
-                const isLastChunk = (chunkIdx === pageChunks.length - 1);
-                return `
-                    <div class="pdf-page-block pdf-page-details-chunk">
-                        <table class="pdf-report-table" style="background: #ffffff;">
-                            <thead>${tableHeaderHtml}</thead>
-                            <tbody>${rowsArr.join('')}</tbody>
-                        </table>
-                        ${isLastChunk ? `
-                        <div style="margin-top: 10px; border-top: 1px solid #cbd5e1; padding-top: 6px; display: flex; justify-content: space-between; font-size: 8.5px; color: #64748b; width: 100%;">
-                            <span>Generated by Cine Report Pro System • Project: ${prodName} (${shootDay})</span>
-                            <span>Order: Lowest to Highest (1 → ${targetList.length})</span>
-                        </div>` : ''}
-                    </div>
-                `;
+                } else {
+                    return `<tr style="background-color: ${rowBg}; border-bottom: 1px solid #e2e8f0; font-size: 9px; color: #000000;">
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #475569;">${seqNum}</td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center;">${starCell}</td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; font-weight: bold;">${log.scene}</td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #d97706;">${log.shot}</td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #dc2626;">${log.take}</td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center;">${issueBadge}</td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; font-family: monospace;">${log.camRoll || '-'} / <b>${log.camClip || '-'}</b> <small style="color:#64748b;">(${log.camID || 'A-Cam'})</small></td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1;"><b>${log.camType || '-'}</b><br><small style="color:#2563eb;">${log.multiCamMode || 'Single Cam'}</small></td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold;">${log.lens || '-'}</td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #0f172a;">${log.camTStop || '-'}</td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; font-family: monospace;">${log.camISO || '-'}</td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #1d4ed8;">${log.camSensorFPS || '-'}</td>
+                        <td style="padding: 5px; border: 1px solid #cbd5e1; font-size: 8px;">WB: ${log.camWB || '-'}<br>ND: ${log.camND || 'Clear'}</td>
+                        <td style="padding: 5px 6px; border: 1px solid #cbd5e1; color: #0f172a; word-break: break-word;">${log.notes || ''}</td>
+                    </tr>`;
+                }
             }).join('');
 
             return `
-                <div class="pdf-doc-wrapper">
-                    <!-- ========================================================= -->
-                    <!-- PAGE 1: HEADER + SCENE SUMMARY ONLY (แยกหน้าแรกเต็มแผ่น) -->
-                    <!-- ========================================================= -->
-                    <div class="pdf-page-block pdf-page-summary">
+                <div class="report-paper-sheet" style="font-family: Arial, sans-serif;">
+                    <div style="width: 100%;">
                         <div style="border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-end; width: 100%;">
                             <div>
                                 <h1 style="margin: 0; font-size: 19px; font-weight: 900; letter-spacing: 0.5px; color: #0f172a;">${reportTitle}</h1>
@@ -2060,75 +1682,52 @@
                             </div>
                             <div style="text-align: right; font-size: 9.5px; color: #334155; line-height: 1.4;">
                                 <div><b>DATE:</b> ${date || '-'} &nbsp;|&nbsp; <b>SHOOT DAY:</b> ${shootDay}</div>
-                                <div><b>TOTAL SCENES:</b> ${summaries.length} &nbsp;|&nbsp; <b>TOTAL TAKES:</b> ${targetList.length} (Sorted 1 → ${targetList.length})</div>
+                                <div><b>TOTAL SCENES:</b> ${summaries.length} &nbsp;|&nbsp; <b>TOTAL TAKES:</b> ${targetList.length} (${sortBadge})</div>
                             </div>
                         </div>
 
-                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 9.5px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 8px 10px; margin-bottom: 14px; border-radius: 4px; color: #0f172a; width: 100%; box-sizing: border-box;">
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 9.5px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 7px 10px; margin-bottom: 10px; border-radius: 4px; color: #0f172a; width: 100%; box-sizing: border-box;">
                             <div><b>DIRECTOR:</b> ${director}</div>
                             <div><b>DOP:</b> ${dop}</div>
                             <div><b>SOUND MIXER:</b> ${sndMixer}</div>
                             <div><b>${isSound ? 'AUDIO SPEC:' : 'CAM SETUP:'}</b> ${isSound ? (document.getElementById('soundAudioSpec').value) : `${camType} (${multiCamMode})`}</div>
                         </div>
 
-                        <div style="width: 100%;">
-                            <div style="font-size: 11px; font-weight: 900; color: #0f172a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px;">
-                                PAGE 1: SCENE SUMMARY (สรุปรายการคลิปรายซีน)
-                            </div>
-                            <table class="pdf-report-table" style="font-size: 9.5px; background: #ffffff;">
+                        <div style="margin-bottom: 12px; width: 100%;">
+                            <div style="font-size: 10px; font-weight: bold; color: #0f172a; margin-bottom: 4px; text-transform: uppercase;">Scene Summary (สรุปรายการคลิปรายซีน)</div>
+                            <table style="width: 100%; border-collapse: collapse; text-align: left; background: #ffffff; font-size: 9.5px;">
                                 <thead>
-                                    <tr style="background-color: #1e293b; color: #ffffff;">
-                                        <th style="padding: 6px 8px; border: 1px solid #0f172a; width: 14%; text-align: left;">Scene</th>
-                                        <th style="padding: 6px 8px; border: 1px solid #0f172a; width: 14%; text-align: center;">Total Clips</th>
-                                        <th style="padding: 6px 8px; border: 1px solid #0f172a; width: 72%; text-align: left;">Clip List (Roll_Clip / Shot-Take)</th>
+                                    <tr style="background-color: #e2e8f0; color: #0f172a;">
+                                        <th style="padding: 5px 8px; border: 1px solid #cbd5e1; width: 14%;">Scene</th>
+                                        <th style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: center; width: 14%;">Total Clips</th>
+                                        <th style="padding: 5px 8px; border: 1px solid #cbd5e1; width: 72%;">Clip List (Roll_Clip / Shot-Take)</th>
                                     </tr>
                                 </thead>
                                 <tbody>${sceneSummaryRowsHtml}</tbody>
                             </table>
                         </div>
+
+                        <div style="width: 100%;">
+                            <div style="font-size: 10px; font-weight: bold; color: #0f172a; margin-bottom: 4px; text-transform: uppercase;">Detailed ${isSound ? 'Sound' : 'Camera'} Take Log (${sortBadge})</div>
+                            <table style="width: 100%; border-collapse: collapse; text-align: left; background: #ffffff;">
+                                <thead>${tableHeaderHtml}</thead>
+                                <tbody>${tableRowsHtml}</tbody>
+                            </table>
+                        </div>
                     </div>
 
-                    <!-- ========================================================= -->
-                    <!-- PAGE 2+: DETAILED TAKE LOG (เรียง 1 -> มากสุด แบ่งหน้าพอดีทุกแถว) -->
-                    <!-- ========================================================= -->
-                    ${detailedPagesHtml}
+                    <div style="margin-top: 16px; border-top: 1px solid #cbd5e1; padding-top: 6px; display: flex; justify-content: space-between; font-size: 8.5px; color: #64748b; width: 100%;">
+                        <span>Generated by Cine Report Pro System</span>
+                        <span>Confidential - For Internal Production Use Only</span>
+                    </div>
                 </div>
             `;
-        }
-
-        function updatePaperDimensions() {
-            const sheet = document.getElementById('previewSheetContent');
-            const printBox = document.getElementById('mobilePrintContainer');
-            const pageStyle = document.getElementById('dynamicPrintPageStyle');
-            const btnText = document.getElementById('paperOrientationText');
-
-            if (paperOrientation === 'portrait') {
-                sheet.style.width = '794px';
-                printBox.className = 'print-portrait';
-                btnText.innerText = 'A4 แนวตั้ง';
-                pageStyle.innerHTML = `@page { size: A4 portrait; margin: 6mm; }`;
-            } else {
-                sheet.style.width = '1122px';
-                printBox.className = 'print-landscape';
-                btnText.innerText = 'A4 แนวนอน';
-                pageStyle.innerHTML = `@page { size: A4 landscape; margin: 6mm; }`;
-            }
-        }
-
-        function togglePaperOrientation() {
-            paperOrientation = (paperOrientation === 'landscape') ? 'portrait' : 'landscape';
-            updatePaperDimensions();
-            // สร้างโครงสร้างแบ่งหน้าใหม่ให้ตรงกับแนวกระดาษที่เลือก
-            const html = buildReportDocumentHTML(currentPreviewReportMode);
-            document.getElementById('previewSheetContent').innerHTML = html;
-            document.getElementById('mobilePrintContainer').innerHTML = html;
-            resetPreviewZoom();
         }
 
         function calculateFitZoom() {
             const scrollArea = document.getElementById('previewScrollArea');
             const availableW = (scrollArea && scrollArea.clientWidth > 0 ? scrollArea.clientWidth : window.innerWidth) - 12;
-            const paperW = paperOrientation === 'portrait' ? 794 : 1122;
+            const paperW = 1122; // A4 Landscape 96 DPI width
             return Math.min(1.0, Math.max(0.25, +(availableW / paperW).toFixed(3)));
         }
 
@@ -2138,12 +1737,11 @@
                 return alert(mode === 'sound' ? 'ยังไม่มีข้อมูล Sound Take ในโปรเจกต์นี้' : 'ยังไม่มีข้อมูล Camera Take ในโปรเจกต์นี้');
             }
 
-            currentPreviewReportMode = mode;
             const html = buildReportDocumentHTML(mode);
+            document.getElementById('previewModalTitle').innerText = mode === 'sound' ? 'SOUND REPORT (A4)' : 'MASTER CAMERA REPORT (A4)';
             document.getElementById('previewSheetContent').innerHTML = html;
             document.getElementById('mobilePrintContainer').innerHTML = html;
 
-            updatePaperDimensions();
             document.getElementById('pdfPreviewModal').classList.remove('hidden');
 
             requestAnimationFrame(() => {
@@ -2176,40 +1774,12 @@
             document.getElementById('previewZoomLevel').innerText = `${Math.round(previewZoom * 100)}%`;
         }
 
-        function prepareFullPagePrint() {
-            const viewportMeta = document.getElementById('appViewportMeta');
-            const printBox = document.getElementById('mobilePrintContainer');
-            const targetPaperPx = paperOrientation === 'portrait' ? 794 : 1122;
-
-            if (viewportMeta) {
-                viewportMeta.setAttribute('content', `width=${targetPaperPx}, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes`);
-            }
-            if (printBox) {
-                printBox.style.width = '100%';
-                printBox.style.zoom = '1';
-            }
-        }
-
-        function restoreNormalViewport() {
-            const viewportMeta = document.getElementById('appViewportMeta');
-            if (viewportMeta) {
-                viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover');
-            }
-        }
-
-        window.addEventListener('beforeprint', prepareFullPagePrint);
-        window.addEventListener('afterprint', restoreNormalViewport);
-
         function triggerPrintFromPreview() {
-            prepareFullPagePrint();
-            setTimeout(() => {
-                window.print();
-                setTimeout(restoreNormalViewport, 800);
-            }, 120);
+            window.print();
         }
 
         // =========================================================================
-        // 🚀 EXPORT CSV & AVID ALE (เรียงจาก 1 -> มากสุดเสมอ)
+        // 🚀 EXPORT CSV & AVID ALE (เรียงลำดับตามที่เลือกไว้ใน Wrap Report)
         // =========================================================================
 
         async function exportCSV(mode = 'master') {
@@ -2217,7 +1787,7 @@
             const targetList = isSound ? soundLogsData : logsData;
             if (!targetList || targetList.length === 0) return alert('ไม่มีข้อมูล Take ในหมวดนี้');
 
-            const ascendingEntries = getAscendingExportEntries(targetList);
+            const orderedEntries = getOrderedEntries(targetList);
             const proj = getCurrentProject();
             const projName = proj.name || 'Project';
             const date = (proj.state && proj.state.shootDate) ? proj.state.shootDate : '';
@@ -2227,19 +1797,18 @@
                 ? ["#", "Scene", "Shot", "Take", "Star Rating (1-5)", "Issue Status", "Sound Roll", "Sound File", "Sound Sync", "Audio Format", "TC FPS", "Track Map", "Notes"]
                 : ["#", "Scene", "Shot", "Take", "Star Rating (1-5)", "Issue Status", "Cam Type", "Multi-Cam", "Cam ID", "Cam Roll", "Cam Clip", "Lens", "T/F-Stop", "ISO", "FPS", "WB", "ND", "Notes"];
 
-            let rows = ascendingEntries.map(({ item: log }, idx) => {
-                const runningNumber = idx + 1;
+            let rows = orderedEntries.map(({ item: log, seqNum }) => {
                 const stars = getStarRating(log);
                 const starTxt = stars > 0 ? `${stars} Star (${'★'.repeat(stars)})` : '-';
                 if (isSound) {
                     return [
-                        runningNumber, log.scene || '-', log.shot || '-', log.take || '-', starTxt, log.status || '-',
+                        seqNum, log.scene || '-', log.shot || '-', log.take || '-', starTxt, log.status || '-',
                         log.soundRoll || '-', log.soundClip || '-', log.soundSync || 'SYNC',
                         log.soundAudioSpec || '-', log.soundTCFps || '-', log.soundTrack || '-', log.notes || ''
                     ];
                 } else {
                     return [
-                        runningNumber, log.scene || '-', log.shot || '-', log.take || '-', starTxt, log.status || '-',
+                        seqNum, log.scene || '-', log.shot || '-', log.take || '-', starTxt, log.status || '-',
                         log.camType || '-', log.multiCamMode || 'Single Cam', log.camID || 'A-Cam', 
                         log.camRoll || '-', log.camClip || '-', log.lens || '-', log.camTStop || '-',
                         log.camISO || '-', log.camSensorFPS || '-', log.camWB || '-', log.camND || 'Clear', log.notes || ''
@@ -2269,14 +1838,14 @@
         async function exportALE() {
             if (!logsData || logsData.length === 0) return alert('ไม่มีข้อมูล Take สำหรับสร้าง ALE');
 
-            const ascendingEntries = getAscendingExportEntries(logsData);
+            const orderedEntries = getOrderedEntries(logsData);
             const proj = getCurrentProject();
             const projName = proj.name || 'PROJECT';
             const dateStr = (proj.state && proj.state.shootDate) ? proj.state.shootDate : new Date().toISOString().split('T')[0];
             const fileName = `${projName}_${dateStr}.ale`.replace(/\s+/g, '_');
 
             let ale = `Heading\nFIELD_DELIM\tTABS\nVIDEO_FORMAT\t1080\nFPS\t24\n\nColumn\nName\tScene\tTake\tTape\tClip\tCircled\tRating\tCamera\tTStop\tISO\tNotes\n\nData\n`;
-            ascendingEntries.forEach(({ item: row }) => {
+            orderedEntries.forEach(({ item: row }) => {
                 const stars = getStarRating(row);
                 const clipName = `${row.camRoll || 'A001'}_${row.camClip || 'C001'}_${row.scene}_${row.shot}_T${row.take}`;
                 ale += `${clipName}\t${row.scene}${row.shot}\t${row.take}\t${row.camRoll || 'A001'}\t${row.camClip || 'C001'}\t${stars > 0 ? 'YES' : 'NO'}\t${stars}\t${row.camType || '-'}\t${row.camTStop || '-'}\t${row.camISO || '-'}\t${row.notes || ''}\n`;
@@ -2292,7 +1861,7 @@
                 } catch (e) { console.log(e); }
             }
 
-            const link = document.createElement("a");
+            const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
             link.download = fileName;
             document.body.appendChild(link);
