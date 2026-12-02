@@ -15,21 +15,31 @@
         }
     </style>
     <style>
-        html, body { 
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            width: 100%; height: 100%;
-            background-color: #0d0d0f; color: #e0e0e0; 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
-            overscroll-behavior: none !important;
-            overflow: hidden; margin: 0; padding: 0;
+        :root {
+            /* เผื่อระยะด้านบนให้พ้น Dynamic Island / กล้องหน้าของ iPhone 17 Pro Max ทั้งใน Safari และโหมดเต็มจอ */
+            --iphone-top-clearance: max(76px, calc(env(safe-area-inset-top, 59px) + 34px));
+            --iphone-bottom-clearance: max(18px, calc(env(safe-area-inset-bottom, 20px) + 6px));
         }
 
-        /* Safe-area padding for iPhone Notch / Dynamic Island & Home Indicator */
+        html, body { 
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            background-color: #0d0d0f;
+            color: #e0e0e0; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            overscroll-behavior: none !important;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* แถบด้านบนที่ดันลงมาพ้นแนวกล้องหน้าและ Status Bar ของ iPhone 17 Pro Max */
         .safe-top-bar {
-            padding-top: max(42px, calc(env(safe-area-inset-top) + 12px));
+            padding-top: var(--iphone-top-clearance) !important;
         }
         .floating-bottom-export {
-            bottom: max(14px, env(safe-area-inset-bottom));
+            bottom: var(--iphone-bottom-clearance) !important;
         }
         
         .scroll-custom {
@@ -231,7 +241,7 @@
 <body class="flex flex-col text-xs select-none">
 
     <!-- 1. INITIAL LANDING SCREEN: PROJECT LAUNCHER -->
-    <div id="view-project-launcher" class="absolute inset-0 bg-[#0d0d10] z-50 flex flex-col px-4 pb-4 safe-top-bar overflow-hidden">
+    <div id="view-project-launcher" class="fixed inset-0 bg-[#0d0d10] z-50 flex flex-col px-4 pb-4 safe-top-bar overflow-hidden">
         <div class="flex justify-between items-center mb-3 pb-3 border-b border-gray-800 shrink-0">
             <div class="flex items-center space-x-2">
                 <div class="w-9 h-9 rounded-xl bg-red-600 flex items-center justify-center text-white font-black text-base">
@@ -242,7 +252,7 @@
                     <p class="text-[10px] text-gray-500">Multi-Q Production Logger</p>
                 </div>
             </div>
-            <span class="text-[10px] bg-red-950 text-red-400 border border-red-800 px-2.5 py-0.5 rounded font-mono font-bold">v5.0</span>
+            <span class="text-[10px] bg-red-950 text-red-400 border border-red-800 px-2.5 py-0.5 rounded font-mono font-bold">v5.1</span>
         </div>
 
         <!-- กล่องสร้างโปรเจกต์ใหม่พร้อมเลือก วันเดียว / หลายวัน (Multi-Q) -->
@@ -286,13 +296,13 @@
     <!-- 2. MAIN WORKSPACE APP -->
     <div id="view-workspace" class="flex-1 flex flex-col w-full h-full relative overflow-hidden hidden">
 
-        <!-- TOP BAR (เว้นระยะขอบด้านบนสำหรับ iPhone) -->
-        <header class="bg-[#121215] border-b border-gray-800 px-3 pb-2 safe-top-bar shrink-0 z-10 flex justify-between items-center">
+        <!-- TOP BAR (เว้นระยะขอบด้านบนพ้นกล้องหน้า / Dynamic Island ของ iPhone 17 Pro Max) -->
+        <header class="bg-[#121215] border-b border-gray-800 px-3 pb-2.5 safe-top-bar shrink-0 z-10 flex justify-between items-center">
             <div class="flex items-center space-x-2">
                 <h1 class="text-sm font-black text-red-500 tracking-wider flex items-center gap-1.5">
                     <i class="fa-solid fa-clapperboard"></i> CINE REPORT
                 </h1>
-                <span class="text-[9px] bg-gray-800 text-gray-300 border border-gray-700 px-1.5 py-0.5 rounded font-mono" id="headerQuickSpecBadge">A001 • C001</span>
+                <span class="text-[9px] bg-gray-800 text-gray-300 border border-gray-700 px-1.5 py-0.5 rounded font-mono" id="headerQuickSpecBadge">Q1 • A001 • C001</span>
             </div>
             <button onclick="openProjectLauncher()" class="text-[10px] bg-blue-900/40 text-blue-300 border border-blue-500/40 px-2.5 py-1.5 rounded-lg hover:border-blue-400 btn-press flex items-center shadow gap-1.5">
                 <i class="fa-solid fa-folder-open text-blue-400"></i> 
@@ -812,10 +822,10 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- PDF PREVIEW & ZOOM MODAL (ปุ่มลอยโปร่งแสงใกล้ขอบล่างสุดของหน้าจอ) -->
+    <!-- PDF PREVIEW & ZOOM MODAL (เว้นระยะด้านบนพ้น Dynamic Island / กล้องหน้า) -->
     <!-- ===================================================================== -->
     <div id="pdfPreviewModal" class="fixed inset-0 bg-black/95 z-50 hidden flex flex-col">
-        <!-- แถบควบคุมด้านบน เว้นระยะ safe-top-bar ให้พ้นบาก iPhone -->
+        <!-- แถบควบคุมด้านบน เว้นระยะ safe-top-bar ให้พ้นกล้องหน้า iPhone 17 Pro Max -->
         <div class="bg-[#16161c] border-b border-gray-800 px-3 pb-2.5 safe-top-bar flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center space-x-2">
                 <button onclick="closePDFPreview()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-100 rounded-xl text-xs font-bold border border-gray-700 btn-press flex items-center gap-1.5">
