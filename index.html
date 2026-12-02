@@ -26,7 +26,7 @@
 
         /* Safe-area padding for iPhone Notch / Dynamic Island & Home Indicator */
         .safe-top-bar {
-            padding-top: max(10px, env(safe-area-inset-top));
+            padding-top: max(42px, calc(env(safe-area-inset-top) + 12px));
         }
         .floating-bottom-export {
             bottom: max(14px, env(safe-area-inset-bottom));
@@ -179,7 +179,7 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            #view-project-launcher, #view-workspace, #pdfPreviewModal, #sceneModal, #shotModal, .no-print { 
+            #view-project-launcher, #view-workspace, #pdfPreviewModal, #sceneModal, #shotModal, #fpsModal, #queueSetupModal, .no-print { 
                 display: none !important; 
             }
             #mobilePrintContainer { 
@@ -232,25 +232,47 @@
 
     <!-- 1. INITIAL LANDING SCREEN: PROJECT LAUNCHER -->
     <div id="view-project-launcher" class="absolute inset-0 bg-[#0d0d10] z-50 flex flex-col px-4 pb-4 safe-top-bar overflow-hidden">
-        <div class="flex justify-between items-center mb-4 pb-3 border-b border-gray-800 shrink-0">
+        <div class="flex justify-between items-center mb-3 pb-3 border-b border-gray-800 shrink-0">
             <div class="flex items-center space-x-2">
                 <div class="w-9 h-9 rounded-xl bg-red-600 flex items-center justify-center text-white font-black text-base">
                     <i class="fa-solid fa-clapperboard"></i>
                 </div>
                 <div>
                     <h1 class="text-base font-black text-white tracking-wider">CINE REPORT PRO</h1>
-                    <p class="text-[10px] text-gray-500">Select or Create a Project to Start</p>
+                    <p class="text-[10px] text-gray-500">Multi-Q Production Logger</p>
                 </div>
             </div>
-            <span class="text-[10px] bg-red-950 text-red-400 border border-red-800 px-2.5 py-0.5 rounded font-mono font-bold">v4.2</span>
+            <span class="text-[10px] bg-red-950 text-red-400 border border-red-800 px-2.5 py-0.5 rounded font-mono font-bold">v5.0</span>
         </div>
 
-        <div class="bg-[#16161c] border border-gray-800 p-3 rounded-2xl mb-4 shrink-0 shadow-lg flex space-x-2">
-            <input type="text" id="newProjectName" class="flex-1 bg-black border border-gray-700 text-xs py-2.5 px-3 rounded-xl text-white focus:border-blue-500" placeholder="พิมพ์ชื่อโปรเจกต์ใหม่ที่นี่...">
-            <button onclick="createNewProject()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 rounded-xl font-bold text-xs shadow-lg btn-press flex items-center gap-1.5 shrink-0">
-                <i class="fa-solid fa-plus"></i>
-                <span>สร้างโปรเจกต์</span>
-            </button>
+        <!-- กล่องสร้างโปรเจกต์ใหม่พร้อมเลือก วันเดียว / หลายวัน (Multi-Q) -->
+        <div class="bg-[#16161c] border border-gray-800 p-3 rounded-2xl mb-3 shrink-0 shadow-lg space-y-2.5">
+            <div class="flex space-x-2">
+                <input type="text" id="newProjectName" class="flex-1 bg-black border border-gray-700 text-xs py-2.5 px-3 rounded-xl text-white focus:border-blue-500" placeholder="พิมพ์ชื่อโปรเจกต์ใหม่ที่นี่...">
+                <button onclick="createNewProject()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 rounded-xl font-bold text-xs shadow-lg btn-press flex items-center gap-1.5 shrink-0">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>สร้างโปรเจกต์</span>
+                </button>
+            </div>
+
+            <!-- เลือกรูปแบบจำนวนวันถ่ายก่อนเข้าใช้งาน -->
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-gray-800/80">
+                <div class="grid grid-cols-2 gap-1.5 flex-1 bg-black p-1 rounded-xl border border-gray-800">
+                    <button type="button" id="btnModeSingleDay" onclick="setNewProjectDayMode('single')" class="py-1.5 rounded-lg text-[10px] font-bold bg-blue-600 text-white btn-press">
+                        วันเดียว (1 Q)
+                    </button>
+                    <button type="button" id="btnModeMultiDay" onclick="setNewProjectDayMode('multi')" class="py-1.5 rounded-lg text-[10px] font-bold text-gray-400 hover:text-white btn-press">
+                        หลายวัน (Multi-Q)
+                    </button>
+                </div>
+
+                <div id="multiDayInitialCountBox" class="hidden flex items-center gap-1.5 bg-black border border-gray-700 px-2.5 py-1 rounded-xl">
+                    <span class="text-[10px] text-gray-400 font-bold">จำนวนวัน:</span>
+                    <button type="button" onclick="adjustInitialQCount(-1)" class="w-6 h-6 bg-gray-800 rounded text-white font-bold btn-press">-</button>
+                    <input type="number" id="initialQCountInput" value="3" min="2" max="99" class="w-10 text-center bg-transparent border-0 text-xs font-black text-blue-400 p-0">
+                    <button type="button" onclick="adjustInitialQCount(1)" class="w-6 h-6 bg-gray-800 rounded text-white font-bold btn-press">+</button>
+                </div>
+            </div>
         </div>
 
         <div class="flex justify-between items-center mb-2 px-1 shrink-0">
@@ -264,7 +286,7 @@
     <!-- 2. MAIN WORKSPACE APP -->
     <div id="view-workspace" class="flex-1 flex flex-col w-full h-full relative overflow-hidden hidden">
 
-        <!-- TOP BAR -->
+        <!-- TOP BAR (เว้นระยะขอบด้านบนสำหรับ iPhone) -->
         <header class="bg-[#121215] border-b border-gray-800 px-3 pb-2 safe-top-bar shrink-0 z-10 flex justify-between items-center">
             <div class="flex items-center space-x-2">
                 <h1 class="text-sm font-black text-red-500 tracking-wider flex items-center gap-1.5">
@@ -277,6 +299,20 @@
                 <span id="currentProjectNameDisplay" class="font-bold truncate max-w-[120px]">Project</span>
             </button>
         </header>
+
+        <!-- MULTI-Q / SHOOT DAY SWITCHER BAR -->
+        <div class="bg-[#101014] border-b border-gray-800 px-2.5 py-1.5 shrink-0 z-10 flex items-center gap-1.5">
+            <span class="text-[9px] font-black text-emerald-400 uppercase tracking-wider shrink-0 flex items-center gap-1">
+                <i class="fa-solid fa-calendar-day"></i> คิวถ่าย:
+            </span>
+            <div id="queueTabsContainer" class="flex-1 flex items-center space-x-1 overflow-x-auto py-0.5"></div>
+            <button type="button" onclick="addQueueToCurrentProject()" class="px-2.5 py-1 bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/80 rounded-lg text-[9px] font-black shrink-0 btn-press flex items-center gap-1" title="เพิ่มคิวถ่ายใหม่ในโปรเจกต์นี้">
+                <i class="fa-solid fa-plus"></i> เพิ่ม Q
+            </button>
+            <button type="button" onclick="openQueueManagerModal()" class="w-7 h-7 bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 rounded-lg text-[10px] shrink-0 btn-press flex items-center justify-center" title="จัดการคิวถ่ายทั้งหมด">
+                <i class="fa-solid fa-sliders"></i>
+            </button>
+        </div>
 
         <!-- 4-TAB NAVIGATION BAR -->
         <nav class="grid grid-cols-4 bg-[#141418] border-b border-gray-800 shrink-0 z-10">
@@ -487,26 +523,8 @@
                             </select>
                         </div>
                         <div>
-                            <label class="text-[9px] text-yellow-300 font-bold block mb-0.5">FPS (High-Speed)</label>
-                            <input type="text" id="camSensorFPS" list="fpsPresetList" value="24 fps" placeholder="24 fps" class="w-full text-[10px] py-1 bg-gray-800 border-gray-700 text-blue-300 font-bold">
-                            <datalist id="fpsPresetList">
-                                <option value="23.976 fps"></option>
-                                <option value="24 fps"></option>
-                                <option value="25 fps"></option>
-                                <option value="29.97 fps"></option>
-                                <option value="30 fps"></option>
-                                <option value="48 fps"></option>
-                                <option value="50 fps"></option>
-                                <option value="60 fps"></option>
-                                <option value="72 fps"></option>
-                                <option value="75 fps"></option>
-                                <option value="96 fps"></option>
-                                <option value="100 fps"></option>
-                                <option value="120 fps"></option>
-                                <option value="150 fps"></option>
-                                <option value="200 fps"></option>
-                                <option value="240 fps"></option>
-                            </datalist>
+                            <label class="text-[9px] text-yellow-300 font-bold block mb-0.5">FPS (แตะเลือก)</label>
+                            <input type="text" id="camSensorFPS" value="24 fps" onclick="openFpsModal()" readonly class="w-full text-[10px] py-1 bg-black border border-gray-700 hover:border-blue-500 text-blue-300 font-bold text-center cursor-pointer">
                         </div>
                         <div>
                             <label class="text-[9px] text-gray-400 block mb-0.5">Shutter</label>
@@ -690,18 +708,19 @@
             </div>
 
             <!-- ===================================================================== -->
-            <!-- TAB 3: PRODUCTION & CREW INFO -->
+            <!-- TAB 3: PRODUCTION & CREW INFO (แยกตามคิวถ่ายปัจจุบัน) -->
             <!-- ===================================================================== -->
             <div id="view-specs" class="absolute inset-0 flex flex-col p-3 gap-3 bg-[#0f0f11] overflow-y-auto scroll-custom hidden">
                 
                 <div class="glass-panel p-3 space-y-2.5 shrink-0">
-                    <div class="text-[10px] font-bold text-red-400 uppercase tracking-wider border-b border-gray-800 pb-1">
-                        <i class="fa-solid fa-film mr-1"></i> Production & Crew Info
+                    <div class="text-[10px] font-bold text-red-400 uppercase tracking-wider border-b border-gray-800 pb-1 flex justify-between items-center">
+                        <span><i class="fa-solid fa-film mr-1"></i> Production & Crew Info</span>
+                        <span id="crewQueueBadge" class="text-[9px] bg-emerald-950 text-emerald-300 border border-emerald-700 px-2 py-0.5 rounded font-mono">Q1</span>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div><label class="text-[9px] text-gray-400 block mb-0.5">Production Name</label><input type="text" id="prodName" placeholder="Project Name" class="w-full text-xs py-1.5"></div>
-                        <div><label class="text-[9px] text-gray-400 block mb-0.5">Shoot Day</label><input type="text" id="shootDay" value="Day 1" class="w-full text-xs py-1.5 font-bold"></div>
-                        <div><label class="text-[9px] text-gray-400 block mb-0.5">Shoot Date</label><input type="date" id="shootDate" class="w-full text-xs py-1.5"></div>
+                        <div><label class="text-[9px] text-emerald-400 font-bold block mb-0.5">Queue / Shoot Day Label</label><input type="text" id="shootDay" value="Q1" oninput="updateActiveQueueLabel(this.value)" class="w-full text-xs py-1.5 font-bold text-emerald-300"></div>
+                        <div><label class="text-[9px] text-gray-400 block mb-0.5">Shoot Date (วันที่ของคิวนี้)</label><input type="date" id="shootDate" class="w-full text-xs py-1.5"></div>
                         <div><label class="text-[9px] text-gray-400 block mb-0.5">Director</label><input type="text" id="director" placeholder="Director" class="w-full text-xs py-1.5"></div>
                         <div><label class="text-[9px] text-gray-400 block mb-0.5">DoP / DP</label><input type="text" id="dop" placeholder="DoP" class="w-full text-xs py-1.5"></div>
                         <div><label class="text-[9px] text-gray-400 block mb-0.5">Sound Mixer</label><input type="text" id="sndMixer" placeholder="Sound Mixer" class="w-full text-xs py-1.5"></div>
@@ -709,9 +728,9 @@
                 </div>
 
                 <div class="glass-panel p-3 text-[10px] text-gray-400 space-y-1">
-                    <div class="text-yellow-400 font-bold"><i class="fa-solid fa-circle-info mr-1"></i> หมายเหตุตำแหน่งตั้งค่ากล้องและรูปแบบ PDF</div>
-                    <p>• แผง <b>Camera & Exposure Specs</b> อยู่ที่ด้านล่างของหน้า <b>1. CAM SLATE</b></p>
-                    <p>• ตอนส่งออก PDF หน้าแรกจะเป็น <b>Scene Summary</b> เต็มแผ่น ส่วน <b>Detailed Take Log</b> จะเริ่มหน้า 2 และเรียงลำดับจาก <b>1 → มากสุด</b> แบ่งหน้าพอดีทุกแถวไม่ตัดครึ่งช่องและไม่ขึ้นหัวข้อคั่น</p>
+                    <div class="text-yellow-400 font-bold"><i class="fa-solid fa-circle-info mr-1"></i> การจัดการหลายคิว (Multi-Q) ในโปรเจกต์เดียว</div>
+                    <p>• ข้อมูล Take, Roll และวันที่ถ่ายจะถูกแยกเก็บตามคิวที่เลือกด้านบน (Q1, Q2, Q3...) อัตโนมัติ</p>
+                    <p>• สามารถกดปุ่ม <b>+ เพิ่ม Q</b> ที่แถบคิวถ่ายด้านบนได้ตลอดเวลาเมื่อต้องการเพิ่มวันถ่ายใหม่</p>
                 </div>
             </div>
 
@@ -766,7 +785,7 @@
                     </div>
                     <div class="flex items-center justify-between text-[9px] text-gray-400 px-0.5">
                         <span><i class="fa-solid fa-grip-vertical text-blue-400 mr-1"></i> กดค้างที่ <b class="text-white">⋮⋮</b> แล้วลากสลับลำดับ</span>
-                        <span class="text-emerald-400">ส่งออก PDF: เรียง 1 → มากสุด</span>
+                        <span id="wrapQueueIndicator" class="text-emerald-400 font-bold">คิวปัจจุบัน: Q1</span>
                     </div>
                     <div class="flex items-center space-x-1 overflow-x-auto pb-0.5" id="quickScenePillsContainer"></div>
                 </div>
@@ -825,14 +844,13 @@
             <i class="fa-solid fa-file-pdf text-red-400 mr-1"></i> หน้า 1: Scene Summary • หน้า 2+: Detailed Take Log (เรียง 1 → มากสุด แบ่งหน้าพอดีไม่ขาดแถว)
         </div>
 
-        <!-- พื้นที่เลื่อนดูเอกสาร (เพิ่ม pb-24 ด้านล่างเพื่อไม่ให้ปุ่มลอยทับบรรทัดสุดท้ายเวลาเลื่อนสุด) -->
         <div class="flex-1 bg-[#26262e] p-2 pb-24 relative" id="previewScrollArea">
             <div id="previewSheetWrapper" style="margin: 0 auto; width: fit-content;">
                 <div id="previewSheetContent" class="bg-white text-black shadow-2xl border border-gray-400" style="width: 1122px; padding: 20px 24px; box-sizing: border-box;"></div>
             </div>
         </div>
 
-        <!-- ปุ่มลอยโปร่งแสงจางๆ ใกล้ขอบล่างสุดของหน้าจอ (กดง่ายและมองทะลุเห็นเอกสารด้านหลัง) -->
+        <!-- ปุ่มลอยโปร่งแสงจางๆ ใกล้ขอบล่างสุดของหน้าจอ -->
         <div class="fixed left-0 right-0 floating-bottom-export z-50 px-5 flex justify-center pointer-events-none">
             <button onclick="triggerPrintFromPreview()" class="pointer-events-auto w-full max-w-md py-3.5 px-6 rounded-full bg-red-600/35 hover:bg-red-600/65 active:bg-red-600/90 backdrop-blur-md text-white/95 font-black text-sm tracking-wide border border-red-400/45 shadow-lg btn-press flex items-center justify-center gap-2 transition-all duration-150">
                 <i class="fa-solid fa-file-export text-base opacity-90"></i>
@@ -844,39 +862,71 @@
     <!-- Container สำหรับสั่งพิมพ์ PDF จริง -->
     <div id="mobilePrintContainer" class="print-landscape" style="display: none;"></div>
 
-    <!-- Modals (Scene & Shot) -->
-    <div id="sceneModal" class="fixed inset-0 bg-black/80 hidden z-50 flex items-center justify-center backdrop-blur-sm">
-        <div class="bg-[#1a1a1a] border border-gray-700 rounded-xl w-[300px] overflow-hidden shadow-2xl p-3 space-y-2">
-            <h3 class="font-bold text-white uppercase tracking-wider text-xs text-center mb-1">Input Scene</h3>
-            <input type="text" id="sceneCustomInput" class="w-full bg-black border border-gray-700 text-lg text-center py-2 font-bold rounded text-white" placeholder="e.g. 14A">
-            <div class="grid grid-cols-5 gap-1 mt-1">
-                <button onclick="setModalValue('sceneCustomInput', '1')" class="bg-gray-800 text-white font-bold py-1.5 rounded border border-gray-700 btn-press">1</button>
-                <button onclick="setModalValue('sceneCustomInput', '2')" class="bg-gray-800 text-white font-bold py-1.5 rounded border border-gray-700 btn-press">2</button>
-                <button onclick="setModalValue('sceneCustomInput', '3')" class="bg-gray-800 text-white font-bold py-1.5 rounded border border-gray-700 btn-press">3</button>
-                <button onclick="setModalValue('sceneCustomInput', '4')" class="bg-gray-800 text-white font-bold py-1.5 rounded border border-gray-700 btn-press">4</button>
-                <button onclick="setModalValue('sceneCustomInput', '5')" class="bg-gray-800 text-white font-bold py-1.5 rounded border border-gray-700 btn-press">5</button>
-            </div>
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: INPUT SCENE (1-20 + พิมพ์เองได้) -->
+    <!-- ===================================================================== -->
+    <div id="sceneModal" class="fixed inset-0 bg-black/80 hidden z-50 flex items-center justify-center backdrop-blur-sm p-3">
+        <div class="bg-[#1a1a1a] border border-gray-700 rounded-2xl w-full max-w-[340px] overflow-hidden shadow-2xl p-3.5 space-y-2.5">
+            <h3 class="font-bold text-white uppercase tracking-wider text-xs text-center">Input Scene (พิมพ์หรือเลือกด่วน)</h3>
+            <input type="text" id="sceneCustomInput" class="w-full bg-black border border-gray-700 text-lg text-center py-2 font-black rounded-xl text-white" placeholder="เช่น 14A, 25">
+            <div id="sceneQuickButtonsGrid" class="grid grid-cols-5 gap-1.5 max-h-48 overflow-y-auto scroll-custom pr-0.5"></div>
             <div class="flex space-x-2 pt-1">
-                <button onclick="closeSceneModal()" class="flex-1 bg-gray-800 text-white font-bold py-1.5 rounded btn-press">CANCEL</button>
-                <button onclick="confirmSceneModal()" class="flex-1 bg-red-600 text-white font-bold py-1.5 rounded btn-press">APPLY</button>
+                <button onclick="closeSceneModal()" class="flex-1 bg-gray-800 text-white font-bold py-2 rounded-xl btn-press">CANCEL</button>
+                <button onclick="confirmSceneModal()" class="flex-1 bg-red-600 text-white font-bold py-2 rounded-xl btn-press">APPLY</button>
             </div>
         </div>
     </div>
 
-    <div id="shotModal" class="fixed inset-0 bg-black/80 hidden z-50 flex items-center justify-center backdrop-blur-sm">
-        <div class="bg-[#1a1a1a] border border-gray-700 rounded-xl w-[300px] overflow-hidden shadow-2xl p-3 space-y-2">
-            <h3 class="font-bold text-white uppercase tracking-wider text-xs text-center mb-1">Input Shot</h3>
-            <input type="text" id="shotCustomInput" class="w-full bg-black border border-gray-700 text-lg text-center py-2 font-bold rounded text-yellow-400 uppercase" placeholder="e.g. A">
-            <div class="grid grid-cols-5 gap-1 mt-1">
-                <button onclick="setModalValue('shotCustomInput', 'A')" class="bg-gray-800 text-yellow-400 font-bold py-1.5 rounded border border-gray-700 btn-press">A</button>
-                <button onclick="setModalValue('shotCustomInput', 'B')" class="bg-gray-800 text-yellow-400 font-bold py-1.5 rounded border border-gray-700 btn-press">B</button>
-                <button onclick="setModalValue('shotCustomInput', 'C')" class="bg-gray-800 text-yellow-400 font-bold py-1.5 rounded border border-gray-700 btn-press">C</button>
-                <button onclick="setModalValue('shotCustomInput', 'D')" class="bg-gray-800 text-yellow-400 font-bold py-1.5 rounded border border-gray-700 btn-press">D</button>
-                <button onclick="setModalValue('shotCustomInput', 'E')" class="bg-gray-800 text-yellow-400 font-bold py-1.5 rounded border border-gray-700 btn-press">E</button>
-            </div>
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: INPUT SHOT (A-Z + พิมพ์เองได้) -->
+    <!-- ===================================================================== -->
+    <div id="shotModal" class="fixed inset-0 bg-black/80 hidden z-50 flex items-center justify-center backdrop-blur-sm p-3">
+        <div class="bg-[#1a1a1a] border border-gray-700 rounded-2xl w-full max-w-[340px] overflow-hidden shadow-2xl p-3.5 space-y-2.5">
+            <h3 class="font-bold text-white uppercase tracking-wider text-xs text-center">Input Shot (A-Z หรือพิมพ์เอง)</h3>
+            <input type="text" id="shotCustomInput" class="w-full bg-black border border-gray-700 text-lg text-center py-2 font-black rounded-xl text-yellow-400 uppercase" placeholder="เช่น A, AA, 12">
+            <div id="shotQuickButtonsGrid" class="grid grid-cols-6 gap-1.5 max-h-48 overflow-y-auto scroll-custom pr-0.5"></div>
             <div class="flex space-x-2 pt-1">
-                <button onclick="closeShotModal()" class="flex-1 bg-gray-800 text-white font-bold py-1.5 rounded btn-press">CANCEL</button>
-                <button onclick="confirmShotModal()" class="flex-1 bg-red-600 text-white font-bold py-1.5 rounded btn-press">APPLY</button>
+                <button onclick="closeShotModal()" class="flex-1 bg-gray-800 text-white font-bold py-2 rounded-xl btn-press">CANCEL</button>
+                <button onclick="confirmShotModal()" class="flex-1 bg-red-600 text-white font-bold py-2 rounded-xl btn-press">APPLY</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: INPUT FRAME RATE / FPS (สไตล์เดียวกับ Scene + พิมพ์เองได้) -->
+    <!-- ===================================================================== -->
+    <div id="fpsModal" class="fixed inset-0 bg-black/80 hidden z-50 flex items-center justify-center backdrop-blur-sm p-3">
+        <div class="bg-[#1a1a1a] border border-gray-700 rounded-2xl w-full max-w-[340px] overflow-hidden shadow-2xl p-3.5 space-y-2.5">
+            <h3 class="font-bold text-blue-300 uppercase tracking-wider text-xs text-center">Input Frame Rate (FPS)</h3>
+            <input type="text" id="fpsCustomInput" class="w-full bg-black border border-gray-700 text-lg text-center py-2 font-black rounded-xl text-blue-300" placeholder="เช่น 24 fps, 120 fps">
+            <div id="fpsQuickButtonsGrid" class="grid grid-cols-4 gap-1.5 max-h-52 overflow-y-auto scroll-custom pr-0.5"></div>
+            <div class="flex space-x-2 pt-1">
+                <button onclick="closeFpsModal()" class="flex-1 bg-gray-800 text-white font-bold py-2 rounded-xl btn-press">CANCEL</button>
+                <button onclick="confirmFpsModal()" class="flex-1 bg-blue-600 text-white font-bold py-2 rounded-xl btn-press">APPLY</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: MANAGE QUEUES / SHOOT DAYS (เพิ่ม/สลับ/แก้ไขชื่อคิวในโปรเจกต์) -->
+    <!-- ===================================================================== -->
+    <div id="queueSetupModal" class="fixed inset-0 bg-black/85 hidden z-50 flex items-center justify-center backdrop-blur-sm p-3">
+        <div class="bg-[#18181f] border border-gray-700 rounded-2xl w-full max-w-[380px] overflow-hidden shadow-2xl p-4 space-y-3">
+            <div class="flex justify-between items-center border-b border-gray-800 pb-2">
+                <h3 class="font-black text-white uppercase tracking-wider text-xs"><i class="fa-solid fa-calendar-days text-emerald-400 mr-1.5"></i> จัดการคิวถ่าย (Multi-Q)</h3>
+                <button onclick="closeQueueManagerModal()" class="text-gray-400 hover:text-white text-sm px-2"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-[10px] text-gray-400">เพิ่มวันถ่าย (Q1, Q2, Q3...) หรือแตะเลือกคิวที่ต้องการเข้าใช้งาน</p>
+            
+            <div id="queueManagerList" class="space-y-1.5 max-h-60 overflow-y-auto scroll-custom pr-1"></div>
+
+            <div class="flex gap-2 pt-2 border-t border-gray-800">
+                <button onclick="addQueueToCurrentProject(true)" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs btn-press flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i> เพิ่มคิวใหม่ (Q ถัดไป)
+                </button>
+                <button onclick="closeQueueManagerModal()" class="px-4 bg-gray-800 hover:bg-gray-700 text-white font-bold py-2 rounded-xl text-xs btn-press">
+                    เข้าใช้งาน
+                </button>
             </div>
         </div>
     </div>
@@ -890,23 +940,61 @@
             try { localStorage.setItem(key, val); } catch(e) {}
         }
 
+        function createQueueObject(indexNumber, defaultProdName = '', baseState = null) {
+            const label = `Q${indexNumber}`;
+            const todayStr = new Date().toISOString().split('T')[0];
+            const clonedState = baseState ? JSON.parse(JSON.stringify(baseState)) : {};
+            clonedState.shootDay = label;
+            if (!clonedState.shootDate) clonedState.shootDate = todayStr;
+            if (defaultProdName && !clonedState.prodName) clonedState.prodName = defaultProdName;
+            return {
+                id: 'q_' + Date.now() + '_' + indexNumber + '_' + Math.random().toString(36).slice(2, 6),
+                label: label,
+                logs: [],
+                soundLogs: [],
+                state: clonedState
+            };
+        }
+
+        function migrateProjectToQueues(project) {
+            if (!project.queues || !Array.isArray(project.queues) || project.queues.length === 0) {
+                const initialLabel = (project.state && project.state.shootDay) ? project.state.shootDay : 'Q1';
+                const q1 = {
+                    id: 'q_' + Date.now() + '_1',
+                    label: initialLabel,
+                    logs: Array.isArray(project.logs) ? project.logs : [],
+                    soundLogs: Array.isArray(project.soundLogs) ? project.soundLogs : [],
+                    state: project.state || {}
+                };
+                q1.state.shootDay = initialLabel;
+                project.queues = [q1];
+                project.currentQueueId = q1.id;
+            }
+            if (!project.currentQueueId || !project.queues.some(q => q.id === project.currentQueueId)) {
+                project.currentQueueId = project.queues[0].id;
+            }
+        }
+
         let appData = null;
         try {
             appData = JSON.parse(getSafeItem('cine_app_data'));
         } catch(e) { appData = null; }
 
         if (!appData || !appData.projects || !appData.projects.length) {
-            appData = {
-                projects: [{
-                    id: 'proj_' + Date.now(),
-                    name: 'Default Project',
-                    logs: [],
-                    soundLogs: [],
-                    state: {}
-                }],
-                currentProjectId: null
+            const defaultProj = {
+                id: 'proj_' + Date.now(),
+                name: 'Default Project',
+                queues: [createQueueObject(1, 'Default Project')],
+                currentQueueId: null
             };
-            appData.currentProjectId = appData.projects[0].id;
+            defaultProj.currentQueueId = defaultProj.queues[0].id;
+            appData = {
+                projects: [defaultProj],
+                currentProjectId: defaultProj.id
+            };
+            saveAppData();
+        } else {
+            appData.projects.forEach(migrateProjectToQueues);
             saveAppData();
         }
 
@@ -920,6 +1008,7 @@
         let filterStarOnly = false;
         let modalTarget = 'cam';
         let previewZoom = 1.0;
+        let newProjectDayMode = 'single';
 
         // Drag & Drop State
         let draggedOrigIdx = null;
@@ -934,7 +1023,15 @@
         ];
 
         function saveAppData() { setSafeItem('cine_app_data', JSON.stringify(appData)); }
-        function getCurrentProject() { return appData.projects.find(p => p.id === appData.currentProjectId) || appData.projects[0]; }
+        function getCurrentProject() {
+            const proj = appData.projects.find(p => p.id === appData.currentProjectId) || appData.projects[0];
+            migrateProjectToQueues(proj);
+            return proj;
+        }
+        function getCurrentQueue() {
+            const proj = getCurrentProject();
+            return proj.queues.find(q => q.id === proj.currentQueueId) || proj.queues[0];
+        }
 
         function getStarRating(log) {
             if (typeof log.starRating === 'number') return Math.max(0, Math.min(5, log.starRating));
@@ -951,7 +1048,6 @@
             return wrapSortOrder === 'asc' ? mapped.reverse() : mapped;
         }
 
-        // ดึงรายการสำหรับส่งออก PDF / CSV / ALE: เรียงจากต่ำสุดไปมากสุด (1 -> 2 -> 3 ... N) เสมอ
         function getAscendingExportEntries(rawList) {
             const total = rawList.length;
             const mapped = rawList.map((item, idx) => ({
@@ -962,7 +1058,73 @@
             return mapped.reverse();
         }
 
-        window.onload = () => { openProjectLauncher(); };
+        window.onload = () => {
+            populateQuickPickerGrids();
+            openProjectLauncher();
+        };
+
+        // สร้างปุ่มลัด Scene (1-20), Shot (A-Z) และ FPS ครบทุกค่า
+        function populateQuickPickerGrids() {
+            const sceneGrid = document.getElementById('sceneQuickButtonsGrid');
+            if (sceneGrid) {
+                let html = '';
+                for (let i = 1; i <= 20; i++) {
+                    html += `<button type="button" onclick="setModalValue('sceneCustomInput', '${i}')" class="bg-gray-800 hover:bg-gray-700 text-white font-bold py-2 rounded-lg border border-gray-700 btn-press text-xs">${i}</button>`;
+                }
+                sceneGrid.innerHTML = html;
+            }
+
+            const shotGrid = document.getElementById('shotQuickButtonsGrid');
+            if (shotGrid) {
+                let html = '';
+                for (let c = 65; c <= 90; c++) {
+                    const ch = String.fromCharCode(c);
+                    html += `<button type="button" onclick="setModalValue('shotCustomInput', '${ch}')" class="bg-gray-800 hover:bg-gray-700 text-yellow-400 font-bold py-2 rounded-lg border border-gray-700 btn-press text-xs">${ch}</button>`;
+                }
+                shotGrid.innerHTML = html;
+            }
+
+            const fpsGrid = document.getElementById('fpsQuickButtonsGrid');
+            if (fpsGrid) {
+                const fpsOptions = [
+                    '23.976 fps', '24 fps', '25 fps', '29.97 fps',
+                    '30 fps', '48 fps', '50 fps', '60 fps',
+                    '72 fps', '75 fps', '96 fps', '100 fps',
+                    '120 fps', '150 fps', '200 fps', '240 fps'
+                ];
+                fpsGrid.innerHTML = fpsOptions.map(val => {
+                    const shortLabel = val.replace(' fps', '');
+                    return `<button type="button" onclick="setModalValue('fpsCustomInput', '${val}')" class="bg-gray-800 hover:bg-gray-700 text-blue-300 font-bold py-2 rounded-lg border border-gray-700 btn-press text-[11px]">${shortLabel}</button>`;
+                }).join('');
+            }
+        }
+
+        // =========================================================================
+        // PROJECT LAUNCHER & MULTI-Q CREATION
+        // =========================================================================
+
+        function setNewProjectDayMode(mode) {
+            newProjectDayMode = mode;
+            const btnSingle = document.getElementById('btnModeSingleDay');
+            const btnMulti = document.getElementById('btnModeMultiDay');
+            const countBox = document.getElementById('multiDayInitialCountBox');
+
+            if (mode === 'multi') {
+                btnMulti.className = "py-1.5 rounded-lg text-[10px] font-bold bg-emerald-600 text-white btn-press";
+                btnSingle.className = "py-1.5 rounded-lg text-[10px] font-bold text-gray-400 hover:text-white btn-press";
+                countBox.classList.remove('hidden');
+            } else {
+                btnSingle.className = "py-1.5 rounded-lg text-[10px] font-bold bg-blue-600 text-white btn-press";
+                btnMulti.className = "py-1.5 rounded-lg text-[10px] font-bold text-gray-400 hover:text-white btn-press";
+                countBox.classList.add('hidden');
+            }
+        }
+
+        function adjustInitialQCount(delta) {
+            const input = document.getElementById('initialQCountInput');
+            const cur = parseInt(input.value, 10) || 2;
+            input.value = Math.min(99, Math.max(2, cur + delta));
+        }
 
         function openProjectLauncher() {
             renderProjectGrid();
@@ -977,11 +1139,14 @@
             totalBadge.innerText = `${appData.projects.length} Projects`;
 
             appData.projects.forEach(p => {
+                migrateProjectToQueues(p);
                 const isActive = p.id === appData.currentProjectId;
-                const camCount = p.logs ? p.logs.length : 0;
-                const sndCount = p.soundLogs ? p.soundLogs.length : 0;
+                const totalCam = p.queues.reduce((sum, q) => sum + (q.logs ? q.logs.length : 0), 0);
+                const totalSnd = p.queues.reduce((sum, q) => sum + (q.soundLogs ? q.soundLogs.length : 0), 0);
+                const qCount = p.queues.length;
+
                 const card = document.createElement('div');
-                card.className = `sidus-card p-4 rounded-2xl flex flex-col justify-between cursor-pointer btn-press min-h-[110px] relative overflow-hidden`;
+                card.className = `sidus-card p-4 rounded-2xl flex flex-col justify-between cursor-pointer btn-press min-h-[115px] relative overflow-hidden`;
                 card.onclick = () => selectProjectAndOpen(p.id);
 
                 card.innerHTML = `
@@ -990,7 +1155,8 @@
                             <i class="fa-solid fa-clapperboard"></i>
                         </div>
                         <div class="flex items-center space-x-1.5">
-                            ${isActive ? '<span class="text-[8px] bg-blue-950 text-blue-400 border border-blue-800 px-2 py-0.5 rounded-full font-bold">LAST ACTIVE</span>' : ''}
+                            <span class="text-[9px] bg-emerald-950 text-emerald-300 border border-emerald-700/80 px-2 py-0.5 rounded-full font-mono font-bold">${qCount} Q</span>
+                            ${isActive ? '<span class="text-[8px] bg-blue-950 text-blue-400 border border-blue-800 px-2 py-0.5 rounded-full font-bold">ACTIVE</span>' : ''}
                             <button onclick="deleteProject('${p.id}', event)" class="w-7 h-7 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-950/40 flex items-center justify-center border border-gray-800">
                                 <i class="fa-solid fa-trash-can text-[10px]"></i>
                             </button>
@@ -999,8 +1165,8 @@
                     <div>
                         <h3 class="font-black text-sm text-white truncate mb-1">${p.name}</h3>
                         <div class="flex items-center justify-between text-[9px] text-gray-500 font-mono">
-                            <span><i class="fa-solid fa-camera mr-1 text-red-400"></i>${camCount} Cam | <i class="fa-solid fa-microphone mr-1 text-purple-400"></i>${sndCount} Snd</span>
-                            <span><i class="fa-regular fa-calendar mr-1 text-gray-600"></i>${(p.state && p.state.shootDate) ? p.state.shootDate : 'No Date'}</span>
+                            <span><i class="fa-solid fa-camera mr-1 text-red-400"></i>${totalCam} Cam | <i class="fa-solid fa-microphone mr-1 text-purple-400"></i>${totalSnd} Snd</span>
+                            <span>${p.queues.map(q => q.label).slice(0, 4).join(', ')}${qCount > 4 ? '...' : ''}</span>
                         </div>
                     </div>
                 `;
@@ -1012,15 +1178,34 @@
             const name = document.getElementById('newProjectName').value.trim();
             if(!name) return alert('กรุณาพิมพ์ชื่อโปรเจกต์');
             
-            const newProj = { id: 'proj_' + Date.now(), name: name, logs: [], soundLogs: [], state: {} };
+            const count = newProjectDayMode === 'multi'
+                ? Math.min(99, Math.max(2, parseInt(document.getElementById('initialQCountInput').value, 10) || 2))
+                : 1;
+
+            const queues = [];
+            for (let i = 1; i <= count; i++) {
+                queues.push(createQueueObject(i, name));
+            }
+
+            const newProj = {
+                id: 'proj_' + Date.now(),
+                name: name,
+                queues: queues,
+                currentQueueId: queues[0].id
+            };
             appData.projects.push(newProj);
             appData.currentProjectId = newProj.id;
             saveAppData();
             document.getElementById('newProjectName').value = '';
-            selectProjectAndOpen(newProj.id);
+
+            if (newProjectDayMode === 'multi') {
+                selectProjectAndOpen(newProj.id, true);
+            } else {
+                selectProjectAndOpen(newProj.id, false);
+            }
         }
 
-        function selectProjectAndOpen(id) {
+        function selectProjectAndOpen(id, openQueueSetup = false) {
             appData.currentProjectId = id;
             selectedSceneFilter = 'ALL';
             filterStarOnly = false;
@@ -1030,12 +1215,16 @@
             document.getElementById('view-project-launcher').classList.add('hidden');
             document.getElementById('view-workspace').classList.remove('hidden');
             switchMainTab('slate');
+
+            if (openQueueSetup) {
+                openQueueManagerModal();
+            }
         }
 
         function deleteProject(id, e) {
             e.stopPropagation();
             if(appData.projects.length <= 1) return alert('ต้องมีอย่างน้อย 1 โปรเจกต์ในระบบ');
-            if(confirm('ลบโปรเจกต์นี้ถาวร? ข้อมูล Take ทั้งหมดจะถูกลบ')) {
+            if(confirm('ลบโปรเจกต์นี้ถาวร? ข้อมูลทุกคิวในโปรเจกต์จะถูกลบ')) {
                 appData.projects = appData.projects.filter(p => p.id !== id);
                 if(appData.currentProjectId === id) appData.currentProjectId = appData.projects[0].id;
                 saveAppData();
@@ -1043,12 +1232,156 @@
             }
         }
 
+        // =========================================================================
+        // QUEUE / SHOOT DAY SWITCHING & MANAGEMENT
+        // =========================================================================
+
+        function renderQueueTabs() {
+            const proj = getCurrentProject();
+            const container = document.getElementById('queueTabsContainer');
+            if (!container) return;
+
+            container.innerHTML = proj.queues.map(q => {
+                const isActive = q.id === proj.currentQueueId;
+                const count = (q.logs ? q.logs.length : 0) + (q.soundLogs ? q.soundLogs.length : 0);
+                return `
+                    <button type="button" onclick="switchQueue('${q.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-black shrink-0 btn-press flex items-center gap-1 ${isActive ? 'bg-emerald-600 text-white shadow' : 'bg-gray-800/90 text-gray-300 border border-gray-700 hover:text-white'}">
+                        <span>${q.label}</span>
+                        <span class="text-[8px] opacity-80 font-mono">(${count})</span>
+                    </button>
+                `;
+            }).join('');
+
+            const activeQ = getCurrentQueue();
+            const badge = document.getElementById('crewQueueBadge');
+            const wrapInd = document.getElementById('wrapQueueIndicator');
+            if (badge) badge.innerText = activeQ.label;
+            if (wrapInd) wrapInd.innerText = `คิวปัจจุบัน: ${activeQ.label}`;
+        }
+
+        function switchQueue(queueId) {
+            const proj = getCurrentProject();
+            if (!proj.queues.some(q => q.id === queueId)) return;
+            proj.currentQueueId = queueId;
+            selectedSceneFilter = 'ALL';
+            saveAppData();
+            loadProjectData();
+            if (!document.getElementById('queueSetupModal').classList.contains('hidden')) {
+                renderQueueManagerList();
+            }
+        }
+
+        function addQueueToCurrentProject(stayInModal = false) {
+            const proj = getCurrentProject();
+            const activeQ = getCurrentQueue();
+            const nextNum = proj.queues.length + 1;
+            const baseState = activeQ ? {
+                prodName: activeQ.state.prodName || proj.name,
+                director: activeQ.state.director || '',
+                dop: activeQ.state.dop || '',
+                sndMixer: activeQ.state.sndMixer || '',
+                camType: activeQ.state.camType || 'ARRI Alexa 35',
+                multiCamMode: activeQ.state.multiCamMode || 'Single Cam',
+                lensSetupInput: activeQ.state.lensSetupInput || '18, 25, 35, 50, 85',
+                camTStop: activeQ.state.camTStop || 'T2.8',
+                camISO: activeQ.state.camISO || '800',
+                camWB: activeQ.state.camWB || '5600K',
+                camSensorFPS: activeQ.state.camSensorFPS || '24 fps',
+                camShutter: activeQ.state.camShutter || '180°',
+                camSqueeze: activeQ.state.camSqueeze || '1.0x',
+                soundAudioSpec: activeQ.state.soundAudioSpec || '48kHz / 24-bit',
+                soundTCFps: activeQ.state.soundTCFps || '24.00 fps',
+                soundTrackMap: activeQ.state.soundTrackMap || 'Tr1: Mix | Tr2: Boom | Tr3: Lav A | Tr4: Lav B'
+            } : null;
+
+            const newQ = createQueueObject(nextNum, proj.name, baseState);
+            proj.queues.push(newQ);
+            proj.currentQueueId = newQ.id;
+            selectedSceneFilter = 'ALL';
+            saveAppData();
+            loadProjectData();
+
+            if (stayInModal) {
+                renderQueueManagerList();
+            }
+        }
+
+        function updateActiveQueueLabel(newLabel) {
+            const q = getCurrentQueue();
+            q.label = newLabel.trim() || 'Q1';
+            q.state.shootDay = q.label;
+            saveAppData();
+            renderQueueTabs();
+        }
+
+        function renameQueueById(queueId, newLabel) {
+            const proj = getCurrentProject();
+            const q = proj.queues.find(item => item.id === queueId);
+            if (!q) return;
+            q.label = newLabel.trim() || q.label;
+            q.state.shootDay = q.label;
+            if (q.id === proj.currentQueueId) {
+                document.getElementById('shootDay').value = q.label;
+            }
+            saveAppData();
+            renderQueueTabs();
+        }
+
+        function deleteQueueById(queueId) {
+            const proj = getCurrentProject();
+            if (proj.queues.length <= 1) return alert('ต้องมีอย่างน้อย 1 คิวถ่ายในโปรเจกต์');
+            if (!confirm('ลบคิวถ่ายนี้ถาวร? ข้อมูล Take ในคิวนี้จะถูกลบ')) return;
+
+            proj.queues = proj.queues.filter(q => q.id !== queueId);
+            if (proj.currentQueueId === queueId) {
+                proj.currentQueueId = proj.queues[0].id;
+            }
+            saveAppData();
+            loadProjectData();
+            renderQueueManagerList();
+        }
+
+        function openQueueManagerModal() {
+            renderQueueManagerList();
+            document.getElementById('queueSetupModal').classList.remove('hidden');
+        }
+
+        function closeQueueManagerModal() {
+            document.getElementById('queueSetupModal').classList.add('hidden');
+        }
+
+        function renderQueueManagerList() {
+            const proj = getCurrentProject();
+            const listEl = document.getElementById('queueManagerList');
+            listEl.innerHTML = proj.queues.map(q => {
+                const isActive = q.id === proj.currentQueueId;
+                const camC = q.logs ? q.logs.length : 0;
+                const sndC = q.soundLogs ? q.soundLogs.length : 0;
+                return `
+                    <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${isActive ? 'bg-emerald-950/40 border-emerald-600' : 'bg-black border-gray-800'}">
+                        <div class="flex items-center gap-2 flex-1">
+                            <button type="button" onclick="switchQueue('${q.id}')" class="px-2.5 py-1.5 rounded-lg text-[10px] font-black btn-press ${isActive ? 'bg-emerald-600 text-white' : 'bg-gray-800 text-gray-300'}">
+                                ${isActive ? 'กำลังใช้งาน' : 'เลือก'}
+                            </button>
+                            <input type="text" value="${q.label}" onchange="renameQueueById('${q.id}', this.value)" class="w-20 bg-gray-900 border border-gray-700 text-xs font-bold text-white px-2 py-1 rounded-lg">
+                            <span class="text-[9px] text-gray-400 font-mono">${camC} Cam • ${sndC} Snd</span>
+                        </div>
+                        <button type="button" onclick="deleteQueueById('${q.id}')" class="w-7 h-7 rounded-lg text-gray-500 hover:text-red-400 border border-gray-800 flex items-center justify-center btn-press">
+                            <i class="fa-solid fa-trash-can text-[10px]"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
         function loadProjectData() {
             const project = getCurrentProject();
-            if (!project.logs) project.logs = [];
-            if (!project.soundLogs) project.soundLogs = [];
-            logsData = project.logs;
-            soundLogsData = project.soundLogs;
+            const activeQueue = getCurrentQueue();
+
+            if (!activeQueue.logs) activeQueue.logs = [];
+            if (!activeQueue.soundLogs) activeQueue.soundLogs = [];
+            logsData = activeQueue.logs;
+            soundLogsData = activeQueue.soundLogs;
 
             logsData.forEach(l => {
                 if (l.starRating === undefined) {
@@ -1063,25 +1396,33 @@
             });
 
             document.getElementById('currentProjectNameDisplay').innerText = project.name;
+            renderQueueTabs();
             
             stateFields.forEach(id => { 
                 const el = document.getElementById(id);
                 if(el && el.defaultValue !== undefined) el.value = el.defaultValue;
             });
-            if(!project.state || !project.state.shootDate) document.getElementById('shootDate').valueAsDate = new Date();
 
-            if(project.state) {
+            document.getElementById('prodName').value = project.name;
+            document.getElementById('shootDay').value = activeQueue.label || 'Q1';
+            if(!activeQueue.state || !activeQueue.state.shootDate) {
+                document.getElementById('shootDate').valueAsDate = new Date();
+            }
+
+            if(activeQueue.state) {
                 stateFields.forEach(id => {
-                    if(document.getElementById(id) && project.state[id]) document.getElementById(id).value = project.state[id];
+                    if(document.getElementById(id) && activeQueue.state[id]) {
+                        document.getElementById(id).value = activeQueue.state[id];
+                    }
                 });
-                if(project.state.prefix) document.getElementById('prefixBtn').innerText = project.state.prefix;
-                if(project.state.sndPrefix) document.getElementById('sndPrefixBtn').innerText = project.state.sndPrefix;
-                if(project.state.shotMode) {
-                    shotMode = project.state.shotMode;
+                if(activeQueue.state.prefix) document.getElementById('prefixBtn').innerText = activeQueue.state.prefix;
+                if(activeQueue.state.sndPrefix) document.getElementById('sndPrefixBtn').innerText = activeQueue.state.sndPrefix;
+                if(activeQueue.state.shotMode) {
+                    shotMode = activeQueue.state.shotMode;
                     document.getElementById('shotModeBtn').innerText = `Shot: ${shotMode === 'letter' ? 'Letters' : 'Numbers'}`;
                 }
-                if(project.state.activeLens) document.getElementById('activeLens').value = project.state.activeLens;
-                if(project.state.camND) document.getElementById('camND').value = project.state.camND;
+                if(activeQueue.state.activeLens) document.getElementById('activeLens').value = activeQueue.state.activeLens;
+                if(activeQueue.state.camND) document.getElementById('camND').value = activeQueue.state.camND;
             }
             updateQuickHeader();
             generateLensButtons();
@@ -1092,7 +1433,8 @@
         function updateQuickHeader() {
             const r = document.getElementById('camRoll').value || 'A001';
             const c = document.getElementById('camClip').value || 'C001';
-            document.getElementById('headerQuickSpecBadge').innerText = `${r} • ${c}`;
+            const q = getCurrentQueue();
+            document.getElementById('headerQuickSpecBadge').innerText = `${q.label} • ${r} • ${c}`;
         }
 
         function saveState() {
@@ -1104,8 +1446,9 @@
             state.activeLens = document.getElementById('activeLens').value;
             state.camND = document.getElementById('camND').value;
             
-            const project = getCurrentProject();
-            project.state = state;
+            const activeQueue = getCurrentQueue();
+            activeQueue.state = state;
+            if (state.shootDay) activeQueue.label = state.shootDay;
             saveAppData();
             updateQuickHeader();
         }
@@ -1365,7 +1708,12 @@
             saveState();
         }
 
+        // =========================================================================
+        // MODALS: SCENE, SHOT & FPS
+        // =========================================================================
+
         function setModalValue(i, v) { document.getElementById(i).value = v; }
+
         function openSceneModal(target = 'cam') {
             modalTarget = target;
             const val = target === 'snd' ? document.getElementById('sndSceneVal').value : document.getElementById('sceneVal').value;
@@ -1386,6 +1734,7 @@
             }
             closeSceneModal();
         }
+
         function openShotModal(target = 'cam') {
             modalTarget = target;
             const val = target === 'snd' ? document.getElementById('sndShotVal').value : document.getElementById('shotVal').value;
@@ -1406,6 +1755,28 @@
             }
             closeShotModal();
         }
+
+        function openFpsModal() {
+            const currentVal = document.getElementById('camSensorFPS').value || '24 fps';
+            document.getElementById('fpsCustomInput').value = currentVal;
+            document.getElementById('fpsModal').classList.remove('hidden');
+        }
+        function closeFpsModal() { document.getElementById('fpsModal').classList.add('hidden'); }
+        function confirmFpsModal() {
+            let v = document.getElementById('fpsCustomInput').value.trim();
+            if (v) {
+                if (/^\d+(\.\d+)?$/.test(v)) {
+                    v = `${v} fps`;
+                }
+                document.getElementById('camSensorFPS').value = v;
+                saveState();
+            }
+            closeFpsModal();
+        }
+
+        // =========================================================================
+        // LOGGING TAKES INTO CURRENT QUEUE
+        // =========================================================================
 
         function logTake() {
             const prefix = document.getElementById('prefixBtn').innerText;
@@ -1433,9 +1804,9 @@
                 id: Date.now()
             };
 
-            const project = getCurrentProject();
-            project.logs.unshift(logEntry);
-            logsData = project.logs;
+            const activeQueue = getCurrentQueue();
+            activeQueue.logs.unshift(logEntry);
+            logsData = activeQueue.logs;
             saveAppData();
             
             document.getElementById('takeNote').value = '';
@@ -1443,6 +1814,7 @@
             document.getElementById('issueStatusVal').value = '-';
             document.querySelectorAll('.issue-btn').forEach(b => b.classList.remove('ring-2', 'ring-white', 'bg-gray-700'));
             
+            renderQueueTabs();
             renderLogs();
             updateTake(1);
             updateCamClip(1);
@@ -1468,9 +1840,9 @@
                 id: Date.now()
             };
 
-            const project = getCurrentProject();
-            project.soundLogs.unshift(sndEntry);
-            soundLogsData = project.soundLogs;
+            const activeQueue = getCurrentQueue();
+            activeQueue.soundLogs.unshift(sndEntry);
+            soundLogsData = activeQueue.soundLogs;
             saveAppData();
 
             document.getElementById('sndTakeNote').value = '';
@@ -1478,6 +1850,7 @@
             document.getElementById('sndIssueStatusVal').value = '-';
             document.querySelectorAll('.snd-issue-btn').forEach(b => b.classList.remove('ring-2', 'ring-white', 'bg-gray-700'));
 
+            renderQueueTabs();
             renderLogs();
             updateSndTake(1);
             updateSoundClip(1);
@@ -1574,6 +1947,7 @@
             const list = wrapReportMode === 'sound' ? soundLogsData : logsData;
             list.splice(origIndex, 1);
             saveAppData();
+            renderQueueTabs();
             renderLogs();
         }
 
@@ -1927,9 +2301,10 @@
             const ascendingEntries = getAscendingExportEntries(targetList);
 
             const proj = getCurrentProject();
+            const activeQ = getCurrentQueue();
             const prodName = document.getElementById('prodName').value || proj.name || 'Project';
-            const date = document.getElementById('shootDate').value || (proj.state ? proj.state.shootDate : '');
-            const shootDay = document.getElementById('shootDay').value || 'Day 1';
+            const date = document.getElementById('shootDate').value || (activeQ.state ? activeQ.state.shootDate : '');
+            const shootDay = document.getElementById('shootDay').value || activeQ.label || 'Q1';
             const director = document.getElementById('director').value || '-';
             const dop = document.getElementById('dop').value || '-';
             const sndMixer = document.getElementById('sndMixer').value || '-';
@@ -2064,10 +2439,10 @@
                         <div style="border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-end; width: 100%;">
                             <div>
                                 <h1 style="margin: 0; font-size: 19px; font-weight: 900; letter-spacing: 0.5px; color: #0f172a;">${reportTitle}</h1>
-                                <div style="font-size: 12px; font-weight: bold; color: ${isSound ? '#7e22ce' : '#dc2626'}; margin-top: 2px;">PROJECT: ${prodName.toUpperCase()}</div>
+                                <div style="font-size: 12px; font-weight: bold; color: ${isSound ? '#7e22ce' : '#dc2626'}; margin-top: 2px;">PROJECT: ${prodName.toUpperCase()} (${shootDay})</div>
                             </div>
                             <div style="text-align: right; font-size: 9.5px; color: #334155; line-height: 1.4;">
-                                <div><b>DATE:</b> ${date || '-'} &nbsp;|&nbsp; <b>SHOOT DAY:</b> ${shootDay}</div>
+                                <div><b>DATE:</b> ${date || '-'} &nbsp;|&nbsp; <b>QUEUE:</b> ${shootDay}</div>
                                 <div><b>TOTAL SCENES:</b> ${summaries.length} &nbsp;|&nbsp; <b>TOTAL TAKES:</b> ${targetList.length} (Sorted 1 → ${targetList.length})</div>
                             </div>
                         </div>
@@ -2081,7 +2456,7 @@
 
                         <div style="width: 100%;">
                             <div style="font-size: 11px; font-weight: 900; color: #0f172a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px;">
-                                PAGE 1: SCENE SUMMARY (สรุปรายการคลิปรายซีน)
+                                PAGE 1: SCENE SUMMARY — ${shootDay} (สรุปรายการคลิปรายซีน)
                             </div>
                             <table class="pdf-report-table" style="font-size: 9.5px; background: #ffffff;">
                                 <thead>
@@ -2140,7 +2515,7 @@
         function openPDFPreview(mode = 'master') {
             const targetList = mode === 'sound' ? soundLogsData : logsData;
             if (!targetList || targetList.length === 0) {
-                return alert(mode === 'sound' ? 'ยังไม่มีข้อมูล Sound Take ในโปรเจกต์นี้' : 'ยังไม่มีข้อมูล Camera Take ในโปรเจกต์นี้');
+                return alert(mode === 'sound' ? 'ยังไม่มีข้อมูล Sound Take ในคิวนี้' : 'ยังไม่มีข้อมูล Camera Take ในคิวนี้');
             }
 
             currentPreviewReportMode = mode;
@@ -2214,23 +2589,25 @@
         }
 
         // =========================================================================
-        // 🚀 EXPORT CSV & AVID ALE (เรียงจาก 1 -> มากสุดเสมอ)
+        // 🚀 EXPORT CSV & AVID ALE (แยกตามคิวถ่ายปัจจุบัน + เรียงจาก 1 -> มากสุดเสมอ)
         // =========================================================================
 
         async function exportCSV(mode = 'master') {
             const isSound = mode === 'sound';
             const targetList = isSound ? soundLogsData : logsData;
-            if (!targetList || targetList.length === 0) return alert('ไม่มีข้อมูล Take ในหมวดนี้');
+            if (!targetList || targetList.length === 0) return alert('ไม่มีข้อมูล Take ในคิวนี้');
 
             const ascendingEntries = getAscendingExportEntries(targetList);
             const proj = getCurrentProject();
+            const activeQ = getCurrentQueue();
             const projName = proj.name || 'Project';
-            const date = (proj.state && proj.state.shootDate) ? proj.state.shootDate : '';
-            const fileName = `${isSound ? 'Sound_Report' : 'Master_Camera_Report'}_${projName}_${date}.csv`.replace(/\s+/g, '_');
+            const qLabel = activeQ.label || 'Q1';
+            const date = (activeQ.state && activeQ.state.shootDate) ? activeQ.state.shootDate : '';
+            const fileName = `${isSound ? 'Sound_Report' : 'Master_Camera_Report'}_${projName}_${qLabel}_${date}.csv`.replace(/\s+/g, '_');
 
             let headers = isSound
-                ? ["#", "Scene", "Shot", "Take", "Star Rating (1-5)", "Issue Status", "Sound Roll", "Sound File", "Sound Sync", "Audio Format", "TC FPS", "Track Map", "Notes"]
-                : ["#", "Scene", "Shot", "Take", "Star Rating (1-5)", "Issue Status", "Cam Type", "Multi-Cam", "Cam ID", "Cam Roll", "Cam Clip", "Lens", "T/F-Stop", "ISO", "FPS", "WB", "ND", "Notes"];
+                ? ["#", "Queue", "Scene", "Shot", "Take", "Star Rating (1-5)", "Issue Status", "Sound Roll", "Sound File", "Sound Sync", "Audio Format", "TC FPS", "Track Map", "Notes"]
+                : ["#", "Queue", "Scene", "Shot", "Take", "Star Rating (1-5)", "Issue Status", "Cam Type", "Multi-Cam", "Cam ID", "Cam Roll", "Cam Clip", "Lens", "T/F-Stop", "ISO", "FPS", "WB", "ND", "Notes"];
 
             let rows = ascendingEntries.map(({ item: log }, idx) => {
                 const runningNumber = idx + 1;
@@ -2238,13 +2615,13 @@
                 const starTxt = stars > 0 ? `${stars} Star (${'★'.repeat(stars)})` : '-';
                 if (isSound) {
                     return [
-                        runningNumber, log.scene || '-', log.shot || '-', log.take || '-', starTxt, log.status || '-',
+                        runningNumber, qLabel, log.scene || '-', log.shot || '-', log.take || '-', starTxt, log.status || '-',
                         log.soundRoll || '-', log.soundClip || '-', log.soundSync || 'SYNC',
                         log.soundAudioSpec || '-', log.soundTCFps || '-', log.soundTrack || '-', log.notes || ''
                     ];
                 } else {
                     return [
-                        runningNumber, log.scene || '-', log.shot || '-', log.take || '-', starTxt, log.status || '-',
+                        runningNumber, qLabel, log.scene || '-', log.shot || '-', log.take || '-', starTxt, log.status || '-',
                         log.camType || '-', log.multiCamMode || 'Single Cam', log.camID || 'A-Cam', 
                         log.camRoll || '-', log.camClip || '-', log.lens || '-', log.camTStop || '-',
                         log.camISO || '-', log.camSensorFPS || '-', log.camWB || '-', log.camND || 'Clear', log.notes || ''
@@ -2272,19 +2649,21 @@
         }
 
         async function exportALE() {
-            if (!logsData || logsData.length === 0) return alert('ไม่มีข้อมูล Take สำหรับสร้าง ALE');
+            if (!logsData || logsData.length === 0) return alert('ไม่มีข้อมูล Take สำหรับสร้าง ALE ในคิวนี้');
 
             const ascendingEntries = getAscendingExportEntries(logsData);
             const proj = getCurrentProject();
+            const activeQ = getCurrentQueue();
             const projName = proj.name || 'PROJECT';
-            const dateStr = (proj.state && proj.state.shootDate) ? proj.state.shootDate : new Date().toISOString().split('T')[0];
-            const fileName = `${projName}_${dateStr}.ale`.replace(/\s+/g, '_');
+            const qLabel = activeQ.label || 'Q1';
+            const dateStr = (activeQ.state && activeQ.state.shootDate) ? activeQ.state.shootDate : new Date().toISOString().split('T')[0];
+            const fileName = `${projName}_${qLabel}_${dateStr}.ale`.replace(/\s+/g, '_');
 
-            let ale = `Heading\nFIELD_DELIM\tTABS\nVIDEO_FORMAT\t1080\nFPS\t24\n\nColumn\nName\tScene\tTake\tTape\tClip\tCircled\tRating\tCamera\tTStop\tISO\tNotes\n\nData\n`;
+            let ale = `Heading\nFIELD_DELIM\tTABS\nVIDEO_FORMAT\t1080\nFPS\t24\n\nColumn\nName\tQueue\tScene\tTake\tTape\tClip\tCircled\tRating\tCamera\tTStop\tISO\tNotes\n\nData\n`;
             ascendingEntries.forEach(({ item: row }) => {
                 const stars = getStarRating(row);
                 const clipName = `${row.camRoll || 'A001'}_${row.camClip || 'C001'}_${row.scene}_${row.shot}_T${row.take}`;
-                ale += `${clipName}\t${row.scene}${row.shot}\t${row.take}\t${row.camRoll || 'A001'}\t${row.camClip || 'C001'}\t${stars > 0 ? 'YES' : 'NO'}\t${stars}\t${row.camType || '-'}\t${row.camTStop || '-'}\t${row.camISO || '-'}\t${row.notes || ''}\n`;
+                ale += `${clipName}\t${qLabel}\t${row.scene}${row.shot}\t${row.take}\t${row.camRoll || 'A001'}\t${row.camClip || 'C001'}\t${stars > 0 ? 'YES' : 'NO'}\t${stars}\t${row.camType || '-'}\t${row.camTStop || '-'}\t${row.camISO || '-'}\t${row.notes || ''}\n`;
             });
 
             const blob = new Blob([ale], { type: 'text/plain;charset=utf-8;' });
