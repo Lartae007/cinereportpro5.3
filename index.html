@@ -8,15 +8,20 @@
     <meta name="theme-color" content="#09090b">
     <title>Cine Report Pro — Production Logger</title>
 
-    <!-- PWA Manifest & App Icons (ย้ายเข้ามาไว้ใน <head> แล้ว) -->
+    <!-- PWA Manifest & App Icons -->
     <link rel="manifest" href="./manifest.json">
     <link rel="apple-touch-icon" href="./icon-512.png">
     <link rel="icon" type="image/png" href="./icon-512.png">
-    <meta charset="UTF-8">
-    <meta id="appViewportMeta" name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Cine Report Pro — Production Logger</title>
+
+    <!-- Register Service Worker for Offline Mode & PWA Install -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+    </script>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <!-- Google Identity Services (Standard Google Sign-In OAuth 2.0 SDK) -->
@@ -3588,73 +3593,79 @@
             const exportBtnText = document.getElementById('btnTriggerExportPdfText');
 
             if (isSound) {
-                if (scopeBadge) scopeBadge.innerText = 'SOUND REPORT';
-                if (exportBtnText) exportBtnText.innerText = 'ส่งออก Sound PDF';
-            } else if (selectedCamUnitFilter === 'ALL') {
-                if (scopeBadge) scopeBadge.innerText = 'MASTER (ทุกกล้อง)';
-                if (exportBtnText) exportBtnText.innerText = 'ส่งออก Master Cam PDF';
+                scopeBadge.innerText = 'SOUND REPORT';
+                exportBtnText.innerText = 'ส่งออก Sound PDF';
+            } else if (selectedCamUnitFilter !== 'ALL') {
+                scopeBadge.innerText = `UNIT: ${selectedCamUnitFilter.toUpperCase()}`;
+                exportBtnText.innerText = `ส่งออก PDF (${selectedCamUnitFilter})`;
             } else {
-                if (scopeBadge) scopeBadge.innerText = `CAMERA: ${selectedCamUnitFilter.toUpperCase()}`;
-                if (exportBtnText) exportBtnText.innerText = `ส่งออก PDF (${selectedCamUnitFilter})`;
+                scopeBadge.innerText = 'ALL CAMERAS (MASTER)';
+                exportBtnText.innerText = 'ส่งออก Master Cam PDF';
             }
 
+            updatePaperDimensions();
             const html = buildReportDocumentHTML(mode);
             document.getElementById('previewSheetContent').innerHTML = html;
             document.getElementById('mobilePrintContainer').innerHTML = html;
-
-            updatePaperDimensions();
             document.getElementById('pdfPreviewModal').classList.remove('hidden');
 
             requestAnimationFrame(() => {
                 previewZoom = calculateFitZoom();
                 applyPreviewZoom();
                 const scrollArea = document.getElementById('previewScrollArea');
-                if (scrollArea) { scrollArea.scrollTop = 0; scrollArea.scrollLeft = 0; }
+                if (scrollArea) {
+                    scrollArea.scrollTop = 0;
+                    scrollArea.scrollLeft = 0;
+                }
             });
         }
 
-        function closePDFPreview() { document.getElementById('pdfPreviewModal').classList.add('hidden'); }
-        function adjustPreviewZoom(delta) { previewZoom = Math.min(2.5, Math.max(0.25, +(previewZoom + delta).toFixed(2))); applyPreviewZoom(); }
-        function resetPreviewZoom() { previewZoom = calculateFitZoom(); applyPreviewZoom(); }
+        function closePDFPreview() {
+            document.getElementById('pdfPreviewModal').classList.add('hidden');
+        }
+
+        function adjustPreviewZoom(delta) {
+            previewZoom = Math.min(2.5, Math.max(0.25, +(previewZoom + delta).toFixed(2)));
+            applyPreviewZoom();
+        }
+
+        function resetPreviewZoom() {
+            previewZoom = calculateFitZoom();
+            applyPreviewZoom();
+            const scrollArea = document.getElementById('previewScrollArea');
+            if (scrollArea) {
+                scrollArea.scrollTop = 0;
+                scrollArea.scrollLeft = 0;
+            }
+        }
 
         function triggerPrintFromPreview() {
             const proj = getCurrentProject();
             const activeQ = getCurrentQueue();
-            const prod = (document.getElementById('prodName').value || proj.name || 'Project').replace(/[^a-zA-Z0-9ก-๙_-]/g, '_');
-            const qLabel = (document.getElementById('shootDay').value || activeQ.label || 'Q1').replace(/[^a-zA-Z0-9ก-๙_-]/g, '_');
-            const date = document.getElementById('shootDate').value || new Date().toISOString().split('T')[0];
-
-            const camTag = currentPreviewReportMode === 'sound'
-                ? 'SoundReport'
-                : (selectedCamUnitFilter === 'ALL' ? 'MasterCamReport' : `${selectedCamUnitFilter.replace(/[^a-zA-Z0-9ก-๙_-]/g, '_')}_Report`);
-
+            const prod = (document.getElementById('prodName').value || proj.name || 'Report').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const qLabel = (document.getElementById('shootDay').value || activeQ.label || 'Q1').replace(/[^a-zA-Z0-9_-]/g, '_');
             const origTitle = document.title;
-            document.title = `${prod}_${qLabel}_${camTag}_${date}`;
-            
-            setTimeout(() => {
-                window.print();
-                setTimeout(() => { document.title = origTitle; }, 1000);
-            }, 120);
+
+            let suffix = 'MasterCam';
+            if (currentPreviewReportMode === 'sound') suffix = 'SoundReport';
+            else if (selectedCamUnitFilter !== 'ALL') suffix = selectedCamUnitFilter.replace(/[^a-zA-Z0-9_-]/g, '_');
+
+            document.title = `${prod}_${qLabel}_${suffix}`;
+            window.print();
+            setTimeout(() => { document.title = origTitle; }, 1000);
         }
 
         // =========================================================================
-        // CSV & AVID ALE EXPORTS (RESPECTS PER-CAMERA UNIT FILTER)
+        // CSV & AVID ALE EXPORT
         // =========================================================================
 
         async function shareOrDownloadFile(content, fileName, mimeType) {
             const blob = new Blob([content], { type: mimeType });
             const file = new File([blob], fileName, { type: mimeType });
-
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                try {
-                    await navigator.share({ files: [file], title: fileName });
-                    return;
-                } catch (err) {
-                    if (err && err.name === 'AbortError') return;
-                }
+                try { await navigator.share({ files: [file], title: fileName }); return; } catch (err) { if (err.name === 'AbortError') return; }
             }
-
-            const link = document.createElement("a");
+            const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
             link.download = fileName;
             document.body.appendChild(link);
@@ -3665,64 +3676,53 @@
         function exportCSV(mode = 'master') {
             const isSound = mode === 'sound';
             const targetList = isSound ? soundLogsData : getFilteredCameraLogs();
-            if (!targetList || targetList.length === 0) {
-                return alert(isSound
-                    ? "ไม่มีข้อมูล Sound Take สำหรับส่งออก"
-                    : (selectedCamUnitFilter === 'ALL' ? "ไม่มีข้อมูล Camera Take สำหรับส่งออก" : `ไม่มีข้อมูล Take ของกล้อง ${selectedCamUnitFilter}`));
-            }
+            if (!targetList || targetList.length === 0) return alert("ยังไม่มีข้อมูลให้ส่งออก CSV");
 
-            const ascendingEntries = getAscendingExportEntries(targetList);
+            const proj = getCurrentProject();
             const activeQ = getCurrentQueue();
-            const qLabel = (document.getElementById('shootDay').value || activeQ.label || 'Q1').replace(/[^a-zA-Z0-9ก-๙_-]/g, '_');
-            const prod = (document.getElementById('prodName').value || "Project").replace(/[^a-zA-Z0-9ก-๙_-]/g, '_');
-            const date = document.getElementById('shootDate').value || "Date";
+            const prod = (document.getElementById('prodName').value || proj.name || 'Project').replace(/\s+/g, '_');
+            const qLabel = (document.getElementById('shootDay').value || activeQ.label || 'Q1').replace(/\s+/g, '_');
+            const ascendingEntries = getAscendingExportEntries(targetList);
 
-            let csv = isSound
-                ? "\uFEFFNo,Stars,Scene,Shot,Take,Status,SoundRoll,SoundFile,Sync,AudioSpec,TC_FPS,TrackMap,Notes\n"
-                : "\uFEFFNo,Stars,Scene,Shot,Take,Status,CamUnit,CamBody,CamRoll,ClipNumber,Lens,TStop,ISO,FPS,WB,ND,Shutter,Notes\n";
+            let suffix = 'MasterCam';
+            if (isSound) suffix = 'Sound';
+            else if (selectedCamUnitFilter !== 'ALL') suffix = selectedCamUnitFilter.replace(/\s+/g, '_');
 
+            let csv = "\uFEFF";
+            csv += isSound
+                ? "No,Queue,Stars,Scene,Shot,Take,Status,Sound_Roll,Sound_File,Sync_Mode,Audio_Spec,TC_FPS,Track_Map,Notes\n"
+                : "No,Queue,Stars,Scene,Shot,Take,Status,Cam_Unit,Cam_Body,Cam_Roll,Cam_Clip,Lens,T_Stop,ISO,FPS,WB,ND,Shutter,Notes\n";
+            
             ascendingEntries.forEach(({ item: l }, idx) => {
-                const runningNumber = idx + 1;
+                const runningNum = idx + 1;
                 const stars = getStarRating(l);
-                const starStr = stars > 0 ? '★'.repeat(stars) : '-';
-                const note = (l.notes || "").replace(/"/g, '""');
-                if (isSound) {
-                    csv += `${runningNumber},"${starStr}","${l.scene}","${l.shot}","${l.take}","${l.status || '-'}","${l.soundRoll || ''}","${l.soundClip || ''}","${l.soundSync || ''}","${l.soundAudioSpec || ''}","${l.soundTCFps || ''}","${(l.soundTrack || '').replace(/"/g, '""')}","${note}"\n`;
-                } else {
-                    csv += `${runningNumber},"${starStr}","${l.scene}","${l.shot}","${l.take}","${l.status || '-'}","${l.camID || 'A-Cam'}","${(l.camType || '').replace(/"/g, '""')}","${l.camRoll || ''}","${l.camClip || ''}","${l.lens || ''}","${l.camTStop || ''}","${l.camISO || ''}","${l.camSensorFPS || ''}","${l.camWB || ''}","${l.camND || ''}","${l.camShutter || ''}","${note}"\n`;
-                }
+                const starTxt = stars > 0 ? `${stars} Star (${'★'.repeat(stars)})` : '-';
+                csv += isSound
+                    ? `"${runningNum}","${qLabel}","${starTxt}","${l.scene}","${l.shot}","${l.take}","${l.status || '-'}","${l.soundRoll || ''}","${l.soundClip || ''}","${l.soundSync || 'SYNC'}","${l.soundAudioSpec || ''}","${l.soundTCFps || ''}","${(l.soundTrack || '').replace(/"/g, '""')}","${(l.notes || '').replace(/"/g, '""')}"\n`
+                    : `"${runningNum}","${qLabel}","${starTxt}","${l.scene}","${l.shot}","${l.take}","${l.status || '-'}","${l.camID || 'A-Cam'}","${(l.camType || '').replace(/"/g, '""')}","${l.camRoll || ''}","${l.camClip || ''}","${l.lens || ''}","${l.camTStop || ''}","${l.camISO || ''}","${l.camSensorFPS || ''}","${l.camWB || ''}","${l.camND || 'Clear'}","${l.camShutter || ''}","${(l.notes || '').replace(/"/g, '""')}"\n`;
             });
-
-            const camTag = isSound
-                ? 'SoundReport'
-                : (selectedCamUnitFilter === 'ALL' ? 'MasterCamReport' : `${selectedCamUnitFilter.replace(/[^a-zA-Z0-9ก-๙_-]/g, '_')}_Report`);
-
-            shareOrDownloadFile(csv, `${prod}_${qLabel}_${camTag}_${date}.csv`, "text/csv;charset=utf-8;");
+            shareOrDownloadFile(csv, `${prod}_${qLabel}_${suffix}_Report.csv`, "text/csv;charset=utf-8;");
         }
 
         function exportALE() {
             const targetList = getFilteredCameraLogs();
-            if (!targetList.length) {
-                return alert(selectedCamUnitFilter === 'ALL'
-                    ? "ไม่มีข้อมูล Camera Take สำหรับส่งออก ALE"
-                    : `ไม่มีข้อมูล Take ของกล้อง ${selectedCamUnitFilter}`);
-            }
-
-            const ascendingEntries = getAscendingExportEntries(targetList);
+            if (!targetList || targetList.length === 0) return alert("ยังไม่มีข้อมูล Camera Take ให้ส่งออก Avid ALE");
+            const proj = getCurrentProject();
             const activeQ = getCurrentQueue();
-            const qLabel = (document.getElementById('shootDay').value || activeQ.label || 'Q1').replace(/[^a-zA-Z0-9ก-๙_-]/g, '_');
-            const prod = (document.getElementById('prodName').value || "Project").replace(/[^a-zA-Z0-9ก-๙_-]/g, '_');
-            const date = document.getElementById('shootDate').value || "Date";
-            const camTag = selectedCamUnitFilter === 'ALL' ? 'AllCams' : selectedCamUnitFilter.replace(/[^a-zA-Z0-9ก-๙_-]/g, '_');
+            const prod = (document.getElementById('prodName').value || proj.name || 'Project').replace(/\s+/g, '_');
+            const qLabel = (document.getElementById('shootDay').value || activeQ.label || 'Q1').replace(/\s+/g, '_');
+            const suffix = selectedCamUnitFilter === 'ALL' ? 'AllCams' : selectedCamUnitFilter.replace(/\s+/g, '_');
+            const ascendingEntries = getAscendingExportEntries(targetList);
 
-            let ale = "Heading\nFIELD_DELIM\tTABS\nVIDEO_FORMAT\t1080p\nFPS\t24\n\nColumn\nName\tTape\tScene\tTake\tCamroll\tClip\tCamera\tCameraModel\tLens\tTStop\tISO\tSensorFPS\tRating\tStatus\tComments\n\nData\n";
-            ascendingEntries.forEach(({ item: l }) => {
+            let ale = "Heading\nFIELD_DELIM\tTABS\nVIDEO_FORMAT\t1080\nFPS\t24\n\nColumn\nName\tScene\tTake\tCamera\tCamroll\tTracks\tComments\n\nData\n";
+            ascendingEntries.forEach(({ item: l }, idx) => {
+                const runningNum = idx + 1;
                 const stars = getStarRating(l);
-                const starStr = stars > 0 ? '*'.repeat(stars) : '';
-                const name = `${l.camRoll || 'A001'}_${l.camClip || 'C001'}`;
-                ale += `${name}\t${l.camRoll || 'A001'}\t${l.scene}_${l.shot}\t${l.take}\t${l.camRoll || 'A001'}\t${l.camClip || 'C001'}\t${l.camID || 'A-Cam'}\t${l.camType || ''}\t${l.lens || ''}\t${l.camTStop || ''}\t${l.camISO || ''}\t${l.camSensorFPS || ''}\t${starStr}\t${l.status || ''}\t${l.notes || ''}\n`;
+                const starPrefix = stars > 0 ? `[${stars} STAR] ` : '';
+                const statusTag = (l.status && l.status !== '-') ? `[${l.status}] ` : '';
+                ale += `${l.camRoll}_${l.camClip}_${l.scene}_${l.shot}_T${l.take}\t${l.scene} ${l.shot}\t${l.take}\t${l.camID || 'A-Cam'}\t${l.camRoll}\tV\t#${runningNum} [${qLabel}] ${starPrefix}${statusTag}[${l.camType || ''} | ${l.lens} | ${l.camTStop} | ISO ${l.camISO} | ${l.camSensorFPS}] ${l.notes || ''}\n`;
             });
-            shareOrDownloadFile(ale, `${prod}_${qLabel}_${camTag}_${date}.ale`, "text/plain;charset=utf-8;");
+            shareOrDownloadFile(ale, `${prod}_${qLabel}_${suffix}_Avid.ale`, "text/plain;charset=utf-8;");
         }
     </script>
 </body>
